@@ -152,7 +152,7 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
     if (!resp?.result || !request || !draft.title.trim()) return
     const saved = await whatIfApi.save(request, resp.result, { ...draft, title: draft.title.trim() }, asked)
     if (active()) {
-      setTick((n) => n + 1); setOffset(0); notify({ kind: 'ok', text: `실험 저장됨: ${saved.title} · ${saved.visibility === 'private' ? '개인' : '공유'}` })
+      setTick((n) => n + 1); setOffset(0); notify({ kind: 'ok', text: saved.visibility === 'private' ? '실험 저장됨 · 개인 (제목은 실험 목록에서 확인)' : `실험 저장됨: ${saved.title} · 공유` })
       const context = readExperimentContext(scope)
       if (context) updateExperimentContext(scope, { candidates: context.candidates.map((candidate) => candidate.condition_hash === resp.result!.condition_hash ? { ...candidate, saved_experiment_id: saved.id } : candidate) })
     }

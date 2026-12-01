@@ -6,7 +6,7 @@ type State = { pageKey: string; error: Error | null }
 
 function isChunkLoadError(error: Error): boolean {
   return error.name === 'ChunkLoadError'
-    || /failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|loading (?:css )?chunk .+ failed/i.test(error.message)
+    || /failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|loading (?:css )?chunk .+ failed|unable to preload css/i.test(error.message)
 }
 
 export class ErrorBoundary extends Component<Props, State> {

@@ -32,3 +32,20 @@ it('reuses the layout of the same structure and keeps the current labels', async
   await layoutGraph(wider)                              // another size: another layout
   expect(layoutCacheSize()).toBe(2)
 })
+
+it('rejects a pending layout when the ELK worker fails, so the caller can fall back', async () => {
+  const { failFastElk } = await import('./graph')
+  const worker = new EventTarget() as EventTarget & { terminate: () => void }
+  let terminated = false
+  worker.terminate = () => { terminated = true }
+  class NeverLays {
+    constructor(opts?: { workerFactory?: (url?: string) => Worker }) { opts?.workerFactory?.() }
+    layout() { return new Promise<never>(() => {}) }   // elk-api: a worker error never settles this
+  }
+  const elk = failFastElk(NeverLays as never, () => worker as unknown as Worker)
+  const pending = elk.layout({ id: 'root' })
+  worker.dispatchEvent(new Event('error'))
+  await expect(pending).rejects.toThrow('ELK worker failed')
+  expect(terminated).toBe(true)
+  await expect(elk.layout({ id: 'root' })).rejects.toThrow('ELK worker failed')   // later layouts too
+})

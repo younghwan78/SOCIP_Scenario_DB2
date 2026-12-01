@@ -15,6 +15,7 @@ const chunkErrors = [
   new TypeError('Importing a module script failed.'),
   new TypeError('error loading dynamically imported module: /assets/page.js'),
   new Error('Loading chunk 7 failed.'),
+  new Error('Unable to preload CSS for /assets/ScenarioWhatIf.css'),
 ]
 const expectedRenderError = (event: ErrorEvent) => {
   if (event.error?.message === 'page render failed' || chunkErrors.some((error) => error.message === event.error?.message)) event.preventDefault()

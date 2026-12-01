@@ -308,12 +308,31 @@ function bundledElk(): Promise<ElkApi> {
   bundledPromise ??= import('elkjs/lib/elk.bundled.js').then((m) => new ((m as unknown as { default: ElkCtor }).default)())
   return bundledPromise
 }
+/** elk-api does not turn a Worker `error` (script 404, runtime error) into a rejected layout: the request
+ * would stay pending. Every layout races a promise that rejects on the worker's first error, so the
+ * caller falls back to the bundled build instead of waiting forever. */
+export function failFastElk(Ctor: ElkCtor, makeWorker: () => Worker): ElkApi {
+  let fail: (reason: unknown) => void = () => {}
+  const failed = new Promise<never>((_, reject) => { fail = reject })
+  failed.catch(() => {})                         // observed by the races below; no unhandled rejection
+  const elk = new Ctor({
+    workerFactory: () => {
+      const worker = makeWorker()
+      const onError = (event: Event) => { worker.terminate(); fail(event instanceof ErrorEvent && event.error ? event.error : new Error('ELK worker failed')) }
+      worker.addEventListener('error', onError)
+      worker.addEventListener('messageerror', onError)
+      return worker
+    },
+  })
+  return { layout: (g) => Promise.race([elk.layout(g), failed]) }
+}
+
 let workerPromise: Promise<ElkApi> | null = null
 function workerElk(): Promise<ElkApi> {
   workerPromise ??= Promise.all([import('elkjs/lib/elk-api.js'), import('elkjs/lib/elk-worker.min.js?url')]).then(([api, url]) => {
     const Ctor = (api as unknown as { default: ElkCtor }).default
     const workerUrl = (url as { default: string }).default
-    return new Ctor({ workerFactory: () => new Worker(workerUrl) })
+    return failFastElk(Ctor, () => new Worker(workerUrl))
   })
   return workerPromise
 }
