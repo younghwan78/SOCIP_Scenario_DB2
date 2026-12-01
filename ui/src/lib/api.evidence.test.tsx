@@ -11,10 +11,10 @@ beforeEach(() => {
   host = document.createElement('div'); root = createRoot(host)
 })
 afterEach(() => { act(() => root.unmount()); vi.unstubAllGlobals(); invalidateCache('/evidence') })
-const response = (id: string) => new Response(JSON.stringify({ id, kind: 'evidence.simulation', calculation_trace: { full: true } }), { status: 200 })
-function Reader({ id }: { id?: string }) {
-  const q = useEvidenceDetail(id)
-  return <span>{q.loading ? '불러오는 중…' : q.data?.id ?? '선택 없음'}</span>
+const response = (id: string, rev = 'r1') => new Response(JSON.stringify({ id, kind: 'evidence.simulation', yaml_sha256: rev, calculation_trace: { full: true } }), { status: 200 })
+function Reader({ id, rev }: { id?: string; rev?: string }) {
+  const q = useEvidenceDetail(id ? { id, yaml_sha256: rev } : undefined)
+  return <span>{q.loading ? '불러오는 중…' : q.data ? `${q.data.id}@${q.data.yaml_sha256}` : '선택 없음'}</span>
 }
 
 it('evidenceList requests the summary view with scenario, variant and project filters', async () => {
@@ -31,14 +31,14 @@ it('selected detail hooks share one HTTP request and reuse cached detail when se
   vi.stubGlobal('fetch', fetcher)
   await act(async () => { root.render(<><Reader id="one" /><Reader id="one" /></>) })
   expect(fetcher).toHaveBeenCalledTimes(1)
-  expect(host.textContent).toBe('oneone')
+  expect(host.textContent).toBe('one@r1one@r1')
   expect(fetcher.mock.calls[0][0]).toBe('/api/v1/evidence/one')
   await act(async () => { root.render(<><Reader id="two" /><Reader id="two" /></>) })
   expect(fetcher).toHaveBeenCalledTimes(2)
-  expect(host.textContent).toBe('twotwo')
+  expect(host.textContent).toBe('two@r1two@r1')
   await act(async () => { root.render(<><Reader id="one" /><Reader id="one" /></>) })
   expect(fetcher).toHaveBeenCalledTimes(2)
-  expect(host.textContent).toBe('oneone')
+  expect(host.textContent).toBe('one@r1one@r1')
 })
 
 it('does not fetch without a selected evidence', async () => {
@@ -47,4 +47,19 @@ it('does not fetch without a selected evidence', async () => {
   await act(async () => { root.render(<Reader />) })
   expect(fetcher).not.toHaveBeenCalled()
   expect(host.textContent).toBe('선택 없음')
+})
+
+it('reads the detail again past the cache when the list item is a newer revision of the same id', async () => {
+  let rev = 'r1'
+  const fetcher = vi.fn().mockImplementation(async (url: string) => response(url.split('/').pop()!, rev))
+  vi.stubGlobal('fetch', fetcher)
+  await act(async () => { root.render(<Reader id="one" rev="r1" />) })
+  expect(host.textContent).toBe('one@r1')
+  rev = 'r2'                                                     // the row was reloaded; the detail cache still holds r1
+  await act(async () => { root.render(<Reader id="one" rev="r2" />) })
+  expect(fetcher).toHaveBeenCalledTimes(2)
+  expect(host.textContent).toBe('one@r2')
+  await act(async () => { root.render(<Reader id="one" rev="r1" />) })
+  await act(async () => { root.render(<Reader id="one" rev="r2" />) })
+  expect(host.textContent).toBe('one@r2')
 })

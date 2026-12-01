@@ -45,6 +45,8 @@ class EvidenceListFields(BaseModel):
     metric_observations: list | None = None
     artifacts: list | None = None
     sw_version_hint: str | None = None
+    # content version of the row: a list item and a detail read of the same id agree only when this matches
+    yaml_sha256: str | None = None
 
 
 class EvidenceHeavyField(BaseModel):
@@ -55,9 +57,9 @@ class EvidenceHeavyField(BaseModel):
 class TraceIndex(BaseModel):
     """What list views read from a timeline (computed in SQL; the events stay in the detail).
 
-    ``frames``: distinct numeric frame indices; ``frame_values``: distinct frame_index values with a
-    missing one counted once (the older client-side count); ``layered``: some event has a layer
-    (full-stack trace)."""
+    The same numbers as ``traceIndex`` in ui/src/lib/api.ts. ``frames``: distinct non-null frame_index
+    values; ``frame_values``: distinct frame_index values with a missing one counted once (the older
+    client-side count); ``layered``: some event has a truthy layer (full-stack trace)."""
 
     events: int
     nodes: list[str]

@@ -100,6 +100,8 @@ export interface ViewResponse {
 export interface Evidence {
   id: string
   kind: string
+  /** content version of the row (list item and detail of one revision share it) */
+  yaml_sha256?: string | null
   scenario_ref?: string
   variant_ref?: string
   project_ref?: string
@@ -148,9 +150,16 @@ export function hasHeavy(e: EvidenceSummary | Evidence, field: EvidenceHeavyFiel
   return (e as unknown as Record<string, unknown>)[field] != null
 }
 
-/** Selected reads share cancellation, in-flight requests and the existing API cache. */
-export function useEvidenceDetail(id: string | undefined) {
-  return useAsync(() => id ? api.evidence(id) : Promise.resolve(undefined), [id])
+/** Selected reads share cancellation, in-flight requests and the existing API cache. The detail must be the
+ * list item's revision: when the cached detail's content hash differs from the item's (the row was reloaded
+ * with the same id), it is read again past the cache. */
+export async function evidenceDetail(item: { id: string; yaml_sha256?: string | null }): Promise<Evidence> {
+  const detail = await api.evidence(item.id)
+  return item.yaml_sha256 && detail.yaml_sha256 && detail.yaml_sha256 !== item.yaml_sha256 ? api.evidence(item.id, false) : detail
+}
+export function useEvidenceDetail(item: { id: string; yaml_sha256?: string | null } | undefined) {
+  const id = item?.id, version = item?.yaml_sha256 ?? null
+  return useAsync(() => (id ? evidenceDetail({ id, yaml_sha256: version }) : Promise.resolve(undefined)), [id, version])
 }
 
 /** sdb.handoff/1 — docs/design/handoff-flow-ko.md (validated on import; layer / kind values as in the backend model) */
@@ -381,7 +390,7 @@ export const api = {
   behaviorIndex: (project?: string) => getJson<BehaviorEntry[]>(`/behavior/index${project ? `?project_ref=${enc(project)}` : ''}`),
   ipCatalog: (ipId: string) => getJson<IpCatalog>(`/ip-catalogs/${enc(ipId)}`),
   evidenceList: (scenarioId: string, variantId: string, projectRef?: string) => allPages<EvidenceSummary>('/evidence', { scenario_ref: scenarioId, variant_ref: variantId, project_ref: projectRef, view: 'summary' }, 200),
-  evidence: (id: string) => getJson<Evidence>(`/evidence/${enc(id)}`),
+  evidence: (id: string, useCache = true) => getJson<Evidence>(`/evidence/${enc(id)}`, {}, useCache),
   simConfigs: (projectRef: string) => getJson<Paged<{ id: string; status?: string; version?: number; description?: string | null; approved_by?: string | null; run_config?: { vbat?: number | null; pmic_efficiency?: number | null; [k: string]: unknown } }>>('/sim-config-profiles', { project_ref: projectRef, limit: 50 }),
   simulate: (req: SimRunRequest) => postJson<SimRunResponse>('/simulation/run', { persist: false, ...req }),
   predMeas: (predictionId: string, measurementId: string) => getJson<{ rows: Dict[]; summary: Dict; context: Dict }>('/compare/prediction-measurement', { prediction_id: predictionId, measurement_id: measurementId }),

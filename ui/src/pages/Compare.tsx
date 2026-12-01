@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
-import { api, traceIndex, type Dict, type EvidenceSummary, type ScenarioDef, type VariantRow, type ViewResponse } from '../lib/api'
+import { api, evidenceDetail, traceIndex, type Dict, type EvidenceSummary, type ScenarioDef, type VariantRow, type ViewResponse } from '../lib/api'
 
 import { useAsync } from '../lib/route'
 import { MISSING, evidenceSource, valueText, varyingKeys } from '../lib/conditions'
@@ -106,11 +106,12 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   const detailsQ = useAsync(() => Promise.all(cItems.map((it) => api.variant(it.scenario, it.variant))), [key])
   const [evTick, setEvTick] = useState(0)
   const evQ = useAsync(() => Promise.all(cItems.map((it) => api.evidenceList(it.scenario, it.variant, catOf(it.scenario)?.project_id).then((r) => r.items))), [key, ctx.allCatalog.length, evTick])
-  const traceIds = (evQ.data ?? []).map((items) => pickTrace(items)?.id)
+  const picked = (evQ.data ?? []).map((items) => pickTrace(items))
+  const traceIds = picked.map((t) => t?.id)
   // each column reads its own trace: one missing evidence (404) marks that column, the others keep their timing
   const traceQ = useAsync(() => Promise.all(traceIds.map((id) => (id
-    ? api.evidence(id).catch((e: unknown): TraceFailure => ({ id, failed: e instanceof Error ? e.message : String(e) }))
-    : Promise.resolve(undefined)))), [key, JSON.stringify(traceIds)])
+    ? evidenceDetail({ id, yaml_sha256: picked.find((t) => t?.id === id)?.yaml_sha256 }).catch((e: unknown): TraceFailure => ({ id, failed: e instanceof Error ? e.message : String(e) }))
+    : Promise.resolve(undefined)))), [key, JSON.stringify(picked.map((t) => t && [t.id, t.yaml_sha256]))])
   const traceErrors = (traceQ.data ?? []).flatMap((t, i) => (t && 'failed' in t ? [`${cItems[i].scenario} · ${cItems[i].variant}: trace ${t.id} — ${t.failed}`] : []))
   const [onlyDiff, setOnlyDiff] = usePref('compare.onlyDiff', true)
   const [orient, setOrient] = usePref<'items' | 'variants'>('compare.orient', 'items')

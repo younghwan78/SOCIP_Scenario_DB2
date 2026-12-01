@@ -117,7 +117,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
     [evidenceQ.data])
   const selectedTrace = traces.find((t) => t.id === traceId) ?? traces[0]
   // the selected trace's events (also in compare mode: the stage timings of the graph side read them)
-  const detailQ = useEvidenceDetail(selectedTrace?.id)
+  const detailQ = useEvidenceDetail(selectedTrace)
   const trace = detailQ.data
   const canCompare = traces.some((t) => evidenceSource(t) === 'calculated') && traces.some((t) => evidenceSource(t) !== 'calculated')
   const timeline = useMemo(() => (trace ? buildTimeline(trace.timeline_events ?? [], { maxFrames: 16 }) : null), [trace])

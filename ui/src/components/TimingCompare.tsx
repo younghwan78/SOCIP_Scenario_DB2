@@ -47,7 +47,7 @@ export function TimingCompare({ traces, view, fps, laneOfPid, onPickPid }: {
   const meas = traces.filter((t) => evidenceSource(t) !== 'calculated')
   const [aId, setA] = useState(''), [bId, setB] = useState('')
   const A = preds.find((t) => t.id === aId) ?? preds[0], B = meas.find((t) => t.id === bId) ?? meas[0]
-  const aQ = useEvidenceDetail(A && B ? A.id : undefined), bQ = useEvidenceDetail(A && B ? B.id : undefined)
+  const aQ = useEvidenceDetail(A && B ? A : undefined), bQ = useEvidenceDetail(A && B ? B : undefined)
   const [copied, setCopied] = useState(false)
   const cmp = useMemo(() => (aQ.data && bQ.data ? compareTimelines(buildTimeline(aQ.data.timeline_events ?? [], { maxFrames: 16 }), buildTimeline(bQ.data.timeline_events ?? [], { maxFrames: 16 }), view, fps, laneOfPid) : null),
     [aQ.data, bQ.data, view, fps, laneOfPid])

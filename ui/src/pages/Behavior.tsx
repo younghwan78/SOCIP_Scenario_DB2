@@ -29,7 +29,7 @@ export function BehaviorPage({ ctx }: { ctx: Ctx }) {
   const traces = useMemo(() => (evQ.data?.items ?? []).filter((e) => traceIndex(e).layered || hasHeavy(e, 'handoff_flows')), [evQ.data])
   const [traceId, setTraceId] = useState('')
   const selectedTrace = traces.find((t) => t.id === traceId) ?? traces[0]
-  const detailQ = useEvidenceDetail(selectedTrace?.id)
+  const detailQ = useEvidenceDetail(selectedTrace)
   const trace = detailQ.data
   const timeline = useMemo(() => (trace && isFullStack(trace.timeline_events) ? buildTimeline(trace.timeline_events ?? [], { maxFrames: 64, groupOrder: FULLSTACK_GROUPS }) : null), [trace])
   // 'layer' | 'participant' (stored by earlier versions) or the layers spread per process
