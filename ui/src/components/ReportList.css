@@ -1,0 +1,3 @@
+/* R-2: report list table above the report */
+.rpt-list { display: grid; gap: 6px; padding: 8px 12px; }
+.rpt-list-others summary { cursor: pointer; font-size: 12px; padding: 2px 0; }

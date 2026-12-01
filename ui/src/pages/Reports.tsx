@@ -6,6 +6,9 @@ import { archApi, type ReportMeta } from '../lib/archExplore'
 import { reportsForProject } from '../lib/provenance'
 import { RiskRegisterCard } from '../components/RiskRegister'
 import { latestProjectReports } from '../lib/reportPortfolio'
+import { ReportList } from '../components/ReportList'
+import { ReportToc, frameDocument } from '../components/ReportToc'
+import { stripCommonPrefix } from '../lib/idLabels'
 
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [tick, setTick] = useState(0)
@@ -22,7 +25,6 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
   // RPT-01: the project report (current predictions across runs) opens first; run snapshots stay selectable
   const id = ctx.params.report ?? (mine.find((r) => r.scope === 'project') ?? mine[0])?.id
   const cur = list.data?.find((r) => r.id === id)
-  const label = (r: ReportMeta) => `[${r.status}] ${r.scope === 'project' ? '과제 · ' : 'run · '}${r.title} · ${r.generated_at?.slice(0, 16).replace('T', ' ')} · spec ${r.spec_ok}/${r.explored}`
   const stale = useAsync(() => (id ? archApi.reportStale(id) : Promise.resolve(null)), [id, tick])
   const [msg, setMsg] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -35,7 +37,8 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [review, setReview] = useState<{ reviewer: string; note: string; acknowledge_gaps?: boolean } | null>(null)
   const [showStale, setShowStale] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
-  useEffect(() => { setReview(null); setMsg(undefined); setShowStale(false) }, [id]) // a review draft belongs to one report
+  const [frameDoc, setFrameDoc] = useState<Document | null>(null)   // R-1: the loaded report, for its table of contents
+  useEffect(() => { setReview(null); setMsg(undefined); setShowStale(false); setFrameDoc(null) }, [id]) // a review draft belongs to one report
   const publish = async (r: ReportMeta) => {
     if (r.status === 'draft' && !review) { setReview({ reviewer: '', note: '' }); return }
     try {
@@ -73,13 +76,11 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
           })}</tbody>
         </table></div>
       </section>}
+      {(mine.length > 0 || others.length > 0) && <ReportList mine={mine} others={others} currentId={id} tick={tick}
+        onPick={(rid) => ctx.navigate(undefined, { report: rid }, true)} />}
       <div className="toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
         <span className="muted" style={{ fontSize: 13 }}>보고서</span>
-        <select className="input" value={id ?? ''} onChange={(e) => ctx.navigate(undefined, { report: e.target.value }, true)} style={{ minWidth: 420 }} aria-label="보고서 선택">
-          {!cur && <option value="">{mine.length ? '보고서 선택' : '이 과제의 보고서 없음'}</option>}
-          {mine.length > 0 && <optgroup label="현재 과제">{mine.map((r) => <option key={r.id} value={r.id}>{label(r)}</option>)}</optgroup>}
-          {others.length > 0 && <optgroup label="다른 과제">{others.map((r) => <option key={r.id} value={r.id}>{r.project_ref ?? '과제 미정'} · {label(r)}</option>)}</optgroup>}
-        </select>
+        {cur ? <b style={{ fontSize: 13 }}>{cur.title}</b> : <span className="faint" style={{ fontSize: 13 }}>{mine.length ? '목록에서 선택' : '이 과제의 보고서 없음'}</span>}
         {ctx.project && <button className="btn primary" disabled={busy} onClick={() => created(archApi.createProjectReport(ctx.project))}
           title="과제의 현재 등록 예측 전체(여러 run) + 실측 · 전과제 기준 · 발열 대응 · 모델 신뢰도로 보고서 생성, risk register 갱신">{busy ? '생성 중…' : '과제 보고서 생성'}</button>}
         {cur && <>
@@ -99,7 +100,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
         </>}
       </div>
       {cur && showStale && stale.data && (stale.data.stale || (stale.data.old_engine?.length ?? 0) > 0) && <div className="lib-note warn">
-        {stale.data.changed.length > 0 && <div>보고서 이후 바뀐 예측: {stale.data.changed.slice(0, 12).map((c) => `${c.variant_id.replace(/^cam-rec-/, '')}${c.snapshot ? '' : ' (신규 등록)'}${c.current ? '' : ' (등록 해제)'}`).join(', ')}{stale.data.changed.length > 12 ? ` 외 ${stale.data.changed.length - 12}` : ''} — “재생성”으로 새 snapshot을 만드세요.</div>}
+        {stale.data.changed.length > 0 && <div>보고서 이후 바뀐 예측: {stale.data.changed.slice(0, 12).map((c, _i, shown) => `${stripCommonPrefix(shown.map((x) => x.variant_id))(c.variant_id)}${c.snapshot ? '' : ' (신규 등록)'}${c.current ? '' : ' (등록 해제)'}`).join(', ')}{stale.data.changed.length > 12 ? ` 외 ${stale.data.changed.length - 12}` : ''} — “재생성”으로 새 snapshot을 만드세요.</div>}
         {(stale.data.old_engine?.length ?? 0) > 0 && <div>이전 engine 예측 {stale.data.old_engine!.length}건 ({[...new Set(stale.data.old_engine!.map((o) => o.engine_rev))].join(', ')} → {stale.data.engine_rev}) — 조합 탐색 · 재등록 후 재생성해야 현재 계산 방식이 반영됩니다.</div>}
       </div>}
       {cur && review && <div className="panel" style={{ padding: '10px 12px', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -121,7 +122,11 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}
       {cur && cur.project_ref !== ctx.project && <div className="lib-note warn">선택한 보고서는 다른 과제({cur.project_ref ?? '미정'})의 보고서입니다.</div>}
       {cur && <div className="faint" style={{ fontSize: 12 }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
-      {cur && <section className="panel" style={{ padding: 0 }}><iframe ref={frame} key={cur.id} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)} /></section>}
+      {cur && <section className={`panel rpt-view${frameDoc ? ' with-toc' : ''}`}>
+        <ReportToc doc={frameDoc} />
+        <iframe ref={frame} key={cur.id} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)}
+          onLoad={() => setFrameDoc(frameDocument(frame.current))} />
+      </section>}
     </div>
   )
 }
