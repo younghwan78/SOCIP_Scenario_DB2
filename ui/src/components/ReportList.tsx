@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { archApi, type ReportMeta } from '../lib/archExplore'
-import { useAsync } from '../lib/route'
+import { withReadSignal } from '../lib/readRequestScope'
 import './ReportList.css'
 
 /** Newest first; a report without a generation time goes last. */
@@ -13,12 +13,41 @@ export const reportTime = (r: ReportMeta) => r.generated_at?.slice(0, 16).replac
 /** How the report differs from today's registrations (the existing stale API), or null when not checked. */
 export type StaleState = { changed: number; oldEngine: number } | null
 
-/** Stale checks for the shown reports only (one request each, newest first); a failed check reads as unknown. */
-export function useReportStale(ids: string[], tick: number) {
-  return useAsync(() => Promise.all(ids.map((id) => archApi.reportStale(id)
-    .then((s): StaleState => ({ changed: s.stale ? s.changed.length : 0, oldEngine: s.old_engine?.length ?? 0 }))
-    .catch((): StaleState => null)))
-    .then((states) => new Map(ids.map((id, i) => [id, states[i]]))), [ids.join(','), tick])
+const STALE_CONCURRENCY = 4
+
+/** Stale checks for the shown reports: each id is checked once per refresh tick, at most STALE_CONCURRENCY at a
+ * time, and each row fills in as its own answer arrives. Rows already checked keep their answer when more rows are
+ * shown, and a refresh keeps the previous answer on screen until the new one arrives. A failed check reads as unknown. */
+export function useReportStale(ids: string[], tick: number): Map<string, StaleState> {
+  const [states, setStates] = useState<Map<string, StaleState>>(() => new Map())
+  const checked = useRef<{ tick: number; ids: Set<string> }>({ tick, ids: new Set() })
+  const key = ids.join(',')
+  useEffect(() => {
+    if (checked.current.tick !== tick) checked.current = { tick, ids: new Set() }
+    const done = checked.current.ids
+    const todo = ids.filter((id) => !done.has(id))
+    todo.forEach((id) => done.add(id))
+    const controller = new AbortController()
+    const finished = new Set<string>()
+    let next = 0
+    const worker = async () => {
+      while (!controller.signal.aborted && next < todo.length) {
+        const id = todo[next++]
+        const state = await withReadSignal(controller.signal, () => archApi.reportStale(id))
+          .then((s): StaleState => ({ changed: s.stale ? s.changed.length : 0, oldEngine: s.old_engine?.length ?? 0 }))
+          .catch((): StaleState => null)
+        if (controller.signal.aborted) return
+        finished.add(id)
+        setStates((m) => new Map(m).set(id, state))
+      }
+    }
+    for (let i = 0; i < Math.min(STALE_CONCURRENCY, todo.length); i++) void worker()
+    return () => {
+      controller.abort()
+      for (const id of todo) if (!finished.has(id)) done.delete(id)   // not answered: ask again next time
+    }
+  }, [key, tick]) // eslint-disable-line react-hooks/exhaustive-deps
+  return states
 }
 
 export function staleText(s: StaleState | undefined): { text: string; warn: boolean; title?: string } {
@@ -42,7 +71,7 @@ export function ReportList({ mine, others, currentId, tick, onPick }: {
   const stale = useReportStale(shown.map((r) => r.id), tick)
   const otherSorted = sortReports(others)
   return <section className="panel rpt-list" aria-label="보고서 목록">
-    {sorted.length > 0 && <ReportTable reports={shown} currentId={currentId} stale={stale.data} onPick={onPick} />}
+    {sorted.length > 0 && <ReportTable reports={shown} currentId={currentId} stale={stale} onPick={onPick} />}
     {sorted.length > SHOWN && <button className="btn tb-mini" onClick={() => setShowAll((v) => !v)}>
       {showAll ? `최근 ${SHOWN}건만` : `이 과제 보고서 ${sorted.length}건 모두 보기`}</button>}
     {otherSorted.length > 0 && <details className="rpt-list-others">

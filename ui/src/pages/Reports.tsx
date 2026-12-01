@@ -13,6 +13,11 @@ import { stripCommonPrefix } from '../lib/idLabels'
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [tick, setTick] = useState(0)
   const list = useAsync(() => archApi.reports(), [tick])
+  // a refresh (focus, new report) keeps the last list on screen until it answers, so the open report frame and its
+  // table of contents are not torn down and the reader's place is kept
+  const kept = useRef<ReportMeta[] | undefined>(undefined)
+  if (list.data) kept.current = list.data
+  const reports = list.data ?? kept.current
   // AUTO-04: reports created elsewhere (another tab, API, automatic regeneration) appear when the page regains focus
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible') setTick((t) => t + 1) }
@@ -21,10 +26,10 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
     return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh) }
   }, [])
   // U7: only the selected 과제's reports open by default; others stay selectable under their own group.
-  const { mine, others } = reportsForProject(list.data ?? [], ctx.project)
+  const { mine, others } = reportsForProject(reports ?? [], ctx.project)
   // RPT-01: the project report (current predictions across runs) opens first; run snapshots stay selectable
   const id = ctx.params.report ?? (mine.find((r) => r.scope === 'project') ?? mine[0])?.id
-  const cur = list.data?.find((r) => r.id === id)
+  const cur = reports?.find((r) => r.id === id)
   const stale = useAsync(() => (id ? archApi.reportStale(id) : Promise.resolve(null)), [id, tick])
   const [msg, setMsg] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -47,7 +52,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
     } catch (e) { setMsg(e instanceof Error ? e.message : String(e)) }
   }
   const printPdf = () => { const w = frame.current?.contentWindow; if (w) { w.focus(); w.print() } }
-  const portfolio = latestProjectReports(list.data ?? [], ctx.projects)
+  const portfolio = latestProjectReports(reports ?? [], ctx.projects)
   return (
     <div className="page tb-page">
       <CandidateReview scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} exportable />
@@ -117,8 +122,8 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       </div>}
       {cur?.review && <div className="faint" style={{ fontSize: 12 }}>최근 검토: {cur.review.status} · {cur.review.reviewer ?? cur.review.by ?? '—'} · {cur.review.at.slice(0, 16).replace('T', ' ')}{cur.review.note ? ` — ${cur.review.note}` : ''}{(cur.review_count ?? 0) > 1 ? ` (이력 ${cur.review_count}건)` : ''}</div>}
       {list.error && <div className="err">{list.error}</div>}
-      {list.data && !list.data.length && <div className="empty">보고서가 없습니다. “과제 보고서 생성”을 누르거나 조합 탐색 run에서 “검토 보고서 생성”을 실행하세요.</div>}
-      {list.data && list.data.length > 0 && !cur && <div className="empty">이 과제의 보고서가 없습니다{others.length ? ` (다른 과제 ${others.length}건은 목록의 “다른 과제”에서 열 수 있음)` : ''}. “과제 보고서 생성”을 누르세요.</div>}
+      {reports && !reports.length && <div className="empty">보고서가 없습니다. “과제 보고서 생성”을 누르거나 조합 탐색 run에서 “검토 보고서 생성”을 실행하세요.</div>}
+      {reports && reports.length > 0 && !cur && <div className="empty">이 과제의 보고서가 없습니다{others.length ? ` (다른 과제 ${others.length}건은 목록의 “다른 과제”에서 열 수 있음)` : ''}. “과제 보고서 생성”을 누르세요.</div>}
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}
       {cur && cur.project_ref !== ctx.project && <div className="lib-note warn">선택한 보고서는 다른 과제({cur.project_ref ?? '미정'})의 보고서입니다.</div>}
       {cur && <div className="faint" style={{ fontSize: 12 }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}

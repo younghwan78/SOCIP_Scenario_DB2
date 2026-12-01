@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Ctx } from '../App'
 import { ReportsPage } from './Reports'
 import { archApi, type ReportMeta } from '../lib/archExplore'
-import { ReportToc, currentSection, frameDocument, readSections } from '../components/ReportToc'
-import { sortReports, staleText } from '../components/ReportList'
+import { ReportToc, currentSection, frameDocument, readSections, topInset } from '../components/ReportToc'
+import { sortReports, staleText, useReportStale } from '../components/ReportList'
 import { stripCommonPrefix } from '../lib/idLabels'
 
 vi.mock('../components/CandidateReview', () => ({ CandidateReview: () => null }))
@@ -102,4 +102,81 @@ it('lists the project reports as a table, checks each against current prediction
   expect(host.textContent).toContain('보고서 이후 바뀐 예측: f1-fhd30, r1-uhd30')
   await act(async () => (table.querySelector('tbody tr button') as HTMLButtonElement).click())
   expect(navigate).toHaveBeenCalledWith(undefined, { report: 'r-new' }, true)
+})
+
+/** A report in a real frame (its own window), with a sticky menu and a short closing section. */
+function framedReport() {
+  const iframe = document.createElement('iframe')
+  document.body.appendChild(iframe)
+  const doc = iframe.contentDocument!, win = doc.defaultView!
+  doc.body.innerHTML = `<header><h1>Report</h1></header><nav style="position:sticky;top:0">menu</nav>
+    <section id='s1'><h2>① 요약</h2></section><section id='s2'><h2>② 본문</h2></section><section id='s3'><h2>③ 부록</h2></section>`
+  doc.querySelector('nav')!.getBoundingClientRect = () => ({ top: 0, height: 40 }) as DOMRect
+  const top: Record<string, number> = { s1: 100, s2: 1300, s3: 1600 }
+  let y = 0
+  for (const id of Object.keys(top)) doc.getElementById(id)!.getBoundingClientRect = () => ({ top: top[id] - y }) as DOMRect
+  Object.defineProperty(win, 'innerHeight', { value: 800, configurable: true })
+  Object.defineProperty(win, 'scrollY', { get: () => y, configurable: true })
+  Object.defineProperty(doc.documentElement, 'scrollHeight', { value: 2000, configurable: true })
+  const scrolls: number[] = []
+  win.scrollTo = ((o: ScrollToOptions) => { y = Math.min(o.top ?? 0, 1200); scrolls.push(o.top ?? 0); win.dispatchEvent(new Event('scroll')) }) as typeof win.scrollTo
+  return { iframe, doc, win, scrolls }
+}
+
+it('scrolls a picked section below the report sticky menu and settles the end of the report', async () => {
+  const { iframe, doc, win, scrolls } = framedReport()
+  try {
+    expect(topInset(doc)).toBe(40)
+    await act(async () => root.render(<ReportToc doc={doc} />))
+    const links = () => [...host.querySelectorAll<HTMLAnchorElement>('nav[aria-label="보고서 목차"] a')]
+    const current = () => host.querySelector('a[aria-current="location"]')?.textContent
+    await act(async () => links()[1].click())
+    expect(scrolls).toEqual([1300 - 40 - 4])                       // the heading is aimed under the menu, not behind it
+    expect(current()).toBe('② 본문')                               // end of the report: ② and ③ both on screen, ② picked
+    await act(async () => links()[2].click())                     // the short appendix never reaches the top edge
+    expect(current()).toBe('③ 부록')
+    await act(async () => { win.dispatchEvent(new Event('wheel')); win.dispatchEvent(new Event('scroll')) })
+    expect(current()).toBe('③ 부록')                               // scrolled by hand to the end: the last section
+    await act(async () => links()[0].click())
+    expect(scrolls[scrolls.length - 1]).toBe(100 - 40 - 4)
+    expect(current()).toBe('① 요약')
+    expect(currentSection(doc, readSections(doc), 48, null)).toBe('s1')
+  } finally { iframe.remove() }
+})
+
+it('checks report staleness a few at a time, row by row, without asking twice', async () => {
+  const resolvers = new Map<string, () => void>()
+  const asked: string[] = []
+  vi.spyOn(archApi, 'reportStale').mockImplementation((id) => { asked.push(id); return new Promise((res) => {
+    resolvers.set(id, () => res({ stale: id === 'r1', changed: id === 'r1' ? [{ variant_id: 'v' }] : [], engine_rev: 'e', old_engine: [] } as never)) }) })
+  let seen = new Map<string, unknown>()
+  function Probe({ ids, tick }: { ids: string[]; tick: number }) { seen = useReportStale(ids, tick); return null }
+  const ids = Array.from({ length: 10 }, (_, i) => `r${i}`)
+  await act(async () => root.render(<Probe ids={ids.slice(0, 2)} tick={0} />))
+  expect(asked).toEqual(['r0', 'r1'])
+  await act(async () => resolvers.get('r1')!())                    // one answer shows before the other arrives
+  expect(seen.get('r1')).toEqual({ changed: 1, oldEngine: 0 })
+  expect(seen.has('r0')).toBe(false)
+  await act(async () => root.render(<Probe ids={ids} tick={0} />))  // "모두 보기": only new rows, at most 4 in flight
+  expect(asked.slice(2)).toEqual(['r0', 'r2', 'r3', 'r4'])          // r0 was dropped unanswered, so it is asked again
+  await act(async () => { for (const id of ['r0', 'r2']) resolvers.get(id)!() })
+  expect(asked.slice(6)).toEqual(['r5', 'r6'])
+  await act(async () => root.render(<Probe ids={ids.slice(0, 2)} tick={1} />))  // a refresh asks again, old answer stays
+  expect(asked.slice(-2)).toEqual(['r0', 'r1'])
+  expect(seen.get('r1')).toEqual({ changed: 1, oldEngine: 0 })
+})
+
+it('keeps the open report and its frame while the list refreshes on focus', async () => {
+  const ctx = { project: 'p', projects: [], params: { report: 'r-new' }, navigate: vi.fn(), setProject: vi.fn() } as unknown as Ctx
+  let answer: (v: ReportMeta[]) => void = () => {}
+  const reports = vi.spyOn(archApi, 'reports').mockResolvedValueOnce([report('r-new')])
+  vi.spyOn(archApi, 'reportStale').mockResolvedValue({ stale: false, changed: [], engine_rev: 'e', old_engine: [] } as never)
+  await act(async () => root.render(<ReportsPage ctx={ctx} />))
+  const frame = host.querySelector('iframe.rpt-frame')
+  expect(frame).not.toBeNull()
+  reports.mockImplementationOnce(() => new Promise((res) => { answer = res }))
+  await act(async () => { window.dispatchEvent(new Event('focus')) })
+  expect(host.querySelector('iframe.rpt-frame')).toBe(frame)          // same element: not reloaded mid-refresh
+  await act(async () => answer([report('r-new')]))
+  expect(host.querySelector('iframe.rpt-frame')).toBe(frame)
 })
