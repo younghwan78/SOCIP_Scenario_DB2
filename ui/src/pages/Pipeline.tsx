@@ -355,14 +355,15 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
             </span>
             </>} />}
           <div className="pane-body">
-            {(evidenceQ.error || detailQ.error) && <div className="err">{evidenceQ.error || detailQ.error}</div>}
+            {/* the comparison reads its own two traces: the Trace tab's detail neither gates nor fails it */}
+            {(evidenceQ.error || (tview !== 'compare' && detailQ.error)) && <div className="err">{evidenceQ.error || detailQ.error}</div>}
             {(evidenceQ.loading || (selectedTrace && tview !== 'compare' && detailQ.loading)) && <div className="empty">Evidence 불러오는 중…</div>}
             {!evidenceQ.loading && !selectedTrace && <div className="empty">이 variant에는 timeline event가 있는 evidence가 없습니다. Timing Budget에서 조건을 정하고 “Sim evidence 저장”하거나 Camera Profiling에서 trace를 import하세요.</div>}
             {timeline && tview === 'trace' && <TimelineView timeline={timeline} selectedSlice={slice?.id ?? null} colorBy={colorBy}
               highlightNode={slice ? null : highlightPid} showFlows={showFlows} onSelect={selectSlice} />}
-            {timeline && tview === 'compare' && canCompare && <div style={{ overflow: 'auto', padding: 12 }}><TimingCompare traces={traces} view={view} fps={fps} laneOfPid={laneOfPid}
+            {tview === 'compare' && canCompare && <div style={{ overflow: 'auto', padding: 12 }}><TimingCompare traces={traces} view={view} fps={fps} laneOfPid={laneOfPid}
               onPickPid={(pid) => { const ip = model?.byPid.get(pid); if (ip) selectNode(ip.viewId) }} /></div>}
-            {timeline && tview === 'compare' && !canCompare && <div className="empty">예측(simulation) trace와 실측 trace가 모두 있어야 비교할 수 있습니다.</div>}
+            {selectedTrace && tview === 'compare' && !canCompare && <div className="empty">예측(simulation) trace와 실측 trace가 모두 있어야 비교할 수 있습니다.</div>}
             {timeline && tview === 'cadence' && <CadenceView timeline={timeline} view={view} fps={fps} laneOfPid={laneOfPid} colorBy={colorBy}
               picked={slice && slice.frame !== null && slice.nodeId ? { frame: slice.frame, lane: laneOfPid(pipelineIdOf(slice.nodeId.replace(/^stage:/, ''))) ?? '' } : null}
               onPick={(f, lane) => selectSlice(timeline.slices.filter((x) => x.frame === f && x.nodeId && laneOfPid(pipelineIdOf(x.nodeId.replace(/^stage:/, ''))) === lane).sort((a, b) => a.start - b.start)[0] ?? null)} />}

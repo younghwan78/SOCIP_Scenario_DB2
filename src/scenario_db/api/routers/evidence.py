@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, literal_column
 from sqlalchemy.exc import NoResultFound
 from sqlalchemy.orm import Session, defer
+from sqlalchemy.sql.elements import ColumnClause
 
 from scenario_db.api.deps import get_db
 from scenario_db.api.pagination import apply_sort, validate_sort_column
@@ -65,16 +66,31 @@ def _summary_query(query):
     )).add_columns(func.jsonb_build_object(*metadata).label("heavy"), _TRACE_INDEX.label("trace_index"))
 
 
+def _js_truthy(field: str) -> str:
+    """SQL for JavaScript truthiness of ``x->'<field>'`` (``!!value`` in the UI): false, 0, "" and null are false."""
+    v = f"x->'{field}'"
+    return (
+        f"(CASE jsonb_typeof({v}) "
+        f"WHEN 'string' THEN {v} #>> '{{}}' <> '' "
+        f"WHEN 'number' THEN ({v} #>> '{{}}')::numeric <> 0 "
+        f"WHEN 'boolean' THEN ({v} #>> '{{}}')::boolean "
+        f"WHEN 'object' THEN true WHEN 'array' THEN true "
+        f"ELSE false END)"
+    )
+
+
 # The list views' trace ranking / labels / full-stack test, computed in SQL so the events are not transferred.
-_TRACE_INDEX = literal_column(
+# Each value follows the UI's own rule over the events (``traceIndex`` in ui/src/lib/api.ts): distinct counts
+# compare JSON values (0 and 0.0 are one frame, "0" another), and node / layer tests use JS truthiness.
+_TRACE_INDEX: ColumnClause[Any] = literal_column(
     "(SELECT jsonb_build_object("
     "'events', count(*), "
-    "'nodes', coalesce(jsonb_agg(DISTINCT x->>'node_id') FILTER (WHERE coalesce(x->>'node_id', '') <> ''), '[]'::jsonb), "
-    "'frames', count(DISTINCT x->>'frame_index') FILTER (WHERE jsonb_typeof(x->'frame_index') = 'number'), "
+    f"'nodes', coalesce(jsonb_agg(DISTINCT x->>'node_id') FILTER (WHERE {_js_truthy('node_id')}), '[]'::jsonb), "
+    "'frames', count(DISTINCT x->'frame_index') FILTER (WHERE jsonb_typeof(x->'frame_index') <> 'null'), "
     # like a JS Set of frame_index: every distinct JSON value (an explicit null included) plus one for
     # events without the field
     "'frame_values', count(DISTINCT x->'frame_index') + coalesce(max(CASE WHEN x ? 'frame_index' THEN 0 ELSE 1 END), 0), "
-    "'layered', coalesce(bool_or(coalesce(x->>'layer', '') <> ''), false)) "
+    f"'layered', coalesce(bool_or({_js_truthy('layer')}), false)) "
     "FROM jsonb_array_elements(CASE WHEN jsonb_typeof(evidence.timeline_events) = 'array' "
     "THEN evidence.timeline_events ELSE '[]'::jsonb END) AS x)"
 )

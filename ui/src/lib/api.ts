@@ -140,6 +140,14 @@ export function traceIndex(e: { timeline_events?: TimelineEvent[] | null; trace_
   }
 }
 
+/** Whether a heavy field holds data: from the summary metadata, or from the field itself when the item is a
+ * full evidence (an API older than view=summary ignores the parameter and returns full items). */
+export function hasHeavy(e: EvidenceSummary | Evidence, field: EvidenceHeavyField): boolean {
+  const heavy = (e as Partial<EvidenceSummary>).heavy
+  if (heavy) return !!heavy[field]?.present
+  return (e as unknown as Record<string, unknown>)[field] != null
+}
+
 /** Selected reads share cancellation, in-flight requests and the existing API cache. */
 export function useEvidenceDetail(id: string | undefined) {
   return useAsync(() => id ? api.evidence(id) : Promise.resolve(undefined), [id])

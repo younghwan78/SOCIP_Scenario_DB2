@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
 import { api, traceIndex, type Dict, type EvidenceSummary, type ScenarioDef, type VariantRow, type ViewResponse } from '../lib/api'
+
 import { useAsync } from '../lib/route'
 import { MISSING, evidenceSource, valueText, varyingKeys } from '../lib/conditions'
 import { formatItems, type CompareItem } from '../lib/projects'
@@ -30,6 +31,9 @@ import { Card } from '../components/TimingCharts'
 import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
+
+/** A column whose trace detail failed (deleted evidence, 404): shown as that column's error. */
+type TraceFailure = { id: string; failed: string }
 
 const KPI_FIELDS: [string, string, string][] = [
   ['Total power', 'total_power_mw', 'mW'], ['Core power', 'core_power_mw', 'mW'], ['BW power', 'bw_power_mw', 'mW'],
@@ -103,7 +107,11 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   const [evTick, setEvTick] = useState(0)
   const evQ = useAsync(() => Promise.all(cItems.map((it) => api.evidenceList(it.scenario, it.variant, catOf(it.scenario)?.project_id).then((r) => r.items))), [key, ctx.allCatalog.length, evTick])
   const traceIds = (evQ.data ?? []).map((items) => pickTrace(items)?.id)
-  const traceQ = useAsync(() => Promise.all(traceIds.map((id) => id ? api.evidence(id) : Promise.resolve(undefined))), [key, JSON.stringify(traceIds)])
+  // each column reads its own trace: one missing evidence (404) marks that column, the others keep their timing
+  const traceQ = useAsync(() => Promise.all(traceIds.map((id) => (id
+    ? api.evidence(id).catch((e: unknown): TraceFailure => ({ id, failed: e instanceof Error ? e.message : String(e) }))
+    : Promise.resolve(undefined)))), [key, JSON.stringify(traceIds)])
+  const traceErrors = (traceQ.data ?? []).flatMap((t, i) => (t && 'failed' in t ? [`${cItems[i].scenario} · ${cItems[i].variant}: trace ${t.id} — ${t.failed}`] : []))
   const [onlyDiff, setOnlyDiff] = usePref('compare.onlyDiff', true)
   const [orient, setOrient] = usePref<'items' | 'variants'>('compare.orient', 'items')
   const [show, setShow] = usePref<'both' | 'table' | 'plot'>('compare.show', 'both')
@@ -135,7 +143,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   const ipMaps = (viewsQ.data ?? []).map((v) => nodeIps(v))
   const sizeMaps = (detailsQ.data ?? []).map((d) => nodeSizes(d))
   const cadences = useMemo(() => (traceQ.data ?? []).map((t, i) => {
-    if (!t) return null
+    if (!t || 'failed' in t) return null
     const tl = buildTimeline(t.timeline_events ?? [], { maxFrames: 64 })
     const fps = models[i]?.fps ?? null
     return { trace: t, fps, ...analyse(tl, viewsQ.data?.[i], fps) }
@@ -427,7 +435,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       {variantsQ.error && <div className="err">{variantsQ.error}</div>}
       {missing.length > 0 && <div className="err">DB에 없는 항목: {missing.join(', ')}</div>}
       {analysis}
-      {[viewsQ.error, detailsQ.error, evQ.error, traceQ.error].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
+      {[viewsQ.error, detailsQ.error, evQ.error, traceQ.error, ...traceErrors].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
       {(evQ.loading || traceQ.loading) && <div className="empty">Evidence 불러오는 중…</div>}
       {show !== 'table' && plots}
       {show !== 'plot' && table}

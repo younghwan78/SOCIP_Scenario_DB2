@@ -126,3 +126,35 @@ it('TimingCompare opens only its selected prediction and measurement and keeps d
   expect(detail.mock.calls).toEqual([['prediction'], ['measurement'], ['prediction2']])
   expect(host.querySelector('table[aria-label="IP별 오차"] tbody tr')?.textContent).toContain('3.00')
 })
+
+it('Pipeline opens the prediction ↔ measurement view even when the Trace tab detail fails', async () => {
+  localStorage.setItem('sdb.pipeline.mode', '"timing"')
+  const sim = pipe('prediction'), meas = { ...pipe('measurement', 'panel', 4), kind: 'evidence.measurement' }
+  const detail = evidenceRows([sim, meas])
+  detail.mockImplementationOnce(async () => { throw new Error('404 evidence gone') })   // the Trace tab's selected trace
+  await render(<PipelinePage ctx={ctx} />)
+  expect(host.textContent).toContain('404 evidence gone')
+  await act(async () => { [...host.querySelectorAll('button')].find((b) => b.textContent === '예측 ↔ 실측')!.click() })
+  expect(host.querySelector('select[aria-label="예측 trace"]')).not.toBeNull()
+  expect(host.textContent).not.toContain('404 evidence gone')
+  expect(host.querySelector('table[aria-label="IP별 오차"] tbody tr')?.textContent).toContain('4.00')
+})
+
+it('Compare keeps the timing of the columns whose trace loaded and names the one that failed', async () => {
+  const best = pipe('best')
+  const detail = evidenceRows([best])
+  detail.mockImplementationOnce(async () => { throw new Error('404 evidence gone') })
+  await render(<ComparePage ctx={{ ...ctx, params: { items: 's~v,s~v2' } }} />)
+  expect(detail.mock.calls).toEqual([['best'], ['best']])
+  expect(host.textContent).toContain('s · v: trace best — 404 evidence gone')
+  expect(host.textContent).toContain('calculated · 4f')
+})
+
+it('Behavior reads a full list item from an API without the summary view', async () => {
+  const flowOnly: Evidence = { id: 'flow-only', kind: 'evidence.measurement', handoff_flows: handoff('Only hand-off') }
+  vi.spyOn(api, 'evidenceList').mockResolvedValue({ items: [flowOnly, { id: 'unrelated', kind: 'evidence.measurement' }] as unknown as EvidenceSummary[], total: 2 })
+  const detail = vi.spyOn(api, 'evidence').mockResolvedValue(flowOnly)
+  await render(<BehaviorPage ctx={{ ...ctx, params: { tab: 'flow' } }} />)
+  expect(detail.mock.calls).toEqual([['flow-only']])
+  expect(host.textContent).toContain('Only hand-off')
+})

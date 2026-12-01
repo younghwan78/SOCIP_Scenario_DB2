@@ -1,6 +1,8 @@
 """Summary list contracts on the isolated PostgreSQL testcontainer."""
 from __future__ import annotations
 
+import json
+
 import pytest
 from sqlalchemy import func, null, select
 from sqlalchemy.orm import Session
@@ -116,15 +118,29 @@ def test_evidence_summary_heavy_storage_cases(api_client, engine, storage):
             db.commit()
 
 
-def _expected_index(events):
-    """The UI's numbers from the events (JS Set semantics: null and a missing field differ)."""
-    import json
+def _js_truthy(value) -> bool:
+    """``!!value`` in JavaScript: an empty list / dict is truthy, unlike Python."""
+    return isinstance(value, (list, dict)) or bool(value)
 
-    numeric = {e["frame_index"] for e in events if isinstance(e.get("frame_index"), (int, float))
-               and not isinstance(e.get("frame_index"), bool)}
-    values = {json.dumps(e["frame_index"]) if "frame_index" in e else "<missing>" for e in events}
-    return {"events": len(events), "nodes": sorted({str(e["node_id"]) for e in events if e.get("node_id")}),
-            "frames": len(numeric), "frame_values": len(values), "layered": any(e.get("layer") for e in events)}
+
+def _js_key(value):
+    """Equality of a JS Set over parsed JSON: 0 and 0.0 are one number, "0" is a string."""
+    if isinstance(value, bool):
+        return ("b", value)
+    if isinstance(value, (int, float)):
+        return ("n", float(value))
+    return ("j", json.dumps(value, sort_keys=True))
+
+
+def _expected_index(events):
+    """The UI's numbers from the events (``traceIndex`` in ui/src/lib/api.ts; JS Set semantics: null and a
+    missing field differ)."""
+    frames = {_js_key(e["frame_index"]) for e in events if e.get("frame_index") is not None}
+    values = {_js_key(e["frame_index"]) if "frame_index" in e else "<missing>" for e in events}
+    return {"events": len(events),
+            "nodes": sorted({str(e["node_id"]) for e in events if _js_truthy(e.get("node_id"))}),
+            "frames": len(frames), "frame_values": len(values),
+            "layered": any(_js_truthy(e.get("layer")) for e in events)}
 
 
 def test_trace_index_mixed_frame_indices(api_client, engine):
@@ -149,6 +165,35 @@ def test_trace_index_mixed_frame_indices(api_client, engine):
                 "events": 6, "nodes": ["dpu", "hal", "isp", "sensor"], "frames": 2, "frame_values": 4, "layered": True}
             empty = _expected_index([])
             assert empty["frame_values"] == 0
+        finally:
+            db.query(Evidence).filter_by(id=evidence_id).delete()
+            db.commit()
+
+
+def test_trace_index_follows_js_values(api_client, engine):
+    """Frames count non-null JSON values (0 == 0.0, "0" apart); a falsy layer (false, 0, "") is not a layer."""
+    template = api_client.get("/api/v1/evidence", params={"limit": 1}).json()["items"][0]
+    evidence_id = "summary-trace-index-js"
+    events = [
+        {"node_id": "isp", "frame_index": 0, "layer": False}, {"node_id": "isp", "frame_index": 0.0, "layer": 0},
+        {"node_id": "dpu", "frame_index": "0", "layer": ""}, {"node_id": 0, "frame_index": "a", "layer": None},
+    ]
+    with Session(engine) as db:
+        try:
+            db.add(Evidence(
+                id=evidence_id, schema_version=template["schema_version"], kind="evidence.simulation",
+                scenario_ref=template["scenario_ref"], variant_ref=template["variant_ref"],
+                project_ref=template["project_ref"], execution_context={}, aggregation={}, kpi={},
+                yaml_sha256="0" * 64, execution_path_id=evidence_id, timeline_events=events,
+            ))
+            db.commit()
+            item = api_client.get("/api/v1/evidence", params={"view": "summary", "execution_path_id": evidence_id}).json()["items"][0]
+            assert item["trace_index"] == _expected_index(events) == {
+                "events": 4, "nodes": ["dpu", "isp"], "frames": 3, "frame_values": 3, "layered": False}
+            db.query(Evidence).filter_by(id=evidence_id).update({"timeline_events": [{"layer": []}, {"layer": 2}]})
+            db.commit()
+            item = api_client.get("/api/v1/evidence", params={"view": "summary", "execution_path_id": evidence_id}).json()["items"][0]
+            assert item["trace_index"]["layered"] is True
         finally:
             db.query(Evidence).filter_by(id=evidence_id).delete()
             db.commit()
