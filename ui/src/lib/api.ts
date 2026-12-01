@@ -2,6 +2,7 @@
 import { fetchAdmitted } from './admission'
 import { authVersion } from './auth'
 import { currentReadSignal } from './readRequestScope'
+import { useAsync } from './route'
 export const API_BASE: string = (import.meta.env.VITE_SCENARIODB_API_BASE as string | undefined) ?? '/api/v1'
 
 export type Dict = Record<string, unknown>
@@ -99,6 +100,8 @@ export interface ViewResponse {
 export interface Evidence {
   id: string
   kind: string
+  /** content version of the row (list item and detail of one revision share it) */
+  yaml_sha256?: string | null
   scenario_ref?: string
   variant_ref?: string
   project_ref?: string
@@ -114,6 +117,49 @@ export interface Evidence {
   /** simulation: tool (scenariodb-sim = Simulate 기본 조건, scenariodb-timing-budget = Timing Budget 조건), timestamp, config profile, writer */
   run_info?: Dict | null
   measured_at?: string | null
+}
+
+export type EvidenceHeavyField = 'calculation_trace' | 'dma_breakdown' | 'ip_breakdown' | 'timing_breakdown'
+  | 'dvfs_breakdown' | 'external_devices' | 'cpu_breakdown' | 'sw_task_timing' | 'hw_task_timing'
+  | 'stage_timing' | 'sw_event_latency' | 'handoff_flows' | 'pipeline_model' | 'timeline_events'
+/** What list views read from a timeline (server-side; the events come with the selected evidence's detail). */
+export type TraceIndex = { events: number; nodes: string[]; frames: number; frame_values: number; layered: boolean }
+export type EvidenceSummary = Omit<Evidence, EvidenceHeavyField> & {
+  heavy: Record<EvidenceHeavyField, { present: boolean; bytes: number }>
+  trace_index: TraceIndex
+}
+
+/** Trace index of a list item (server) or of a full evidence (from its events): the same numbers either way. */
+export function traceIndex(e: { timeline_events?: TimelineEvent[] | null; trace_index?: TraceIndex }): TraceIndex {
+  if (e.trace_index) return e.trace_index
+  const t = e.timeline_events ?? []
+  return {
+    events: t.length,
+    nodes: [...new Set(t.map((x) => x.node_id).filter((n) => !!n).map(String))],
+    frames: new Set(t.filter((x) => x.frame_index != null).map((x) => x.frame_index)).size,
+    frame_values: new Set(t.map((x) => x.frame_index)).size,
+    layered: t.some((x) => !!x.layer),
+  }
+}
+
+/** Whether a heavy field holds data: from the summary metadata, or from the field itself when the item is a
+ * full evidence (an API older than view=summary ignores the parameter and returns full items). */
+export function hasHeavy(e: EvidenceSummary | Evidence, field: EvidenceHeavyField): boolean {
+  const heavy = (e as Partial<EvidenceSummary>).heavy
+  if (heavy) return !!heavy[field]?.present
+  return (e as unknown as Record<string, unknown>)[field] != null
+}
+
+/** Selected reads share cancellation, in-flight requests and the existing API cache. The detail must be the
+ * list item's revision: when the cached detail's content hash differs from the item's (the row was reloaded
+ * with the same id), it is read again past the cache. */
+export async function evidenceDetail(item: { id: string; yaml_sha256?: string | null }): Promise<Evidence> {
+  const detail = await api.evidence(item.id)
+  return item.yaml_sha256 && detail.yaml_sha256 && detail.yaml_sha256 !== item.yaml_sha256 ? api.evidence(item.id, false) : detail
+}
+export function useEvidenceDetail(item: { id: string; yaml_sha256?: string | null } | undefined) {
+  const id = item?.id, version = item?.yaml_sha256 ?? null
+  return useAsync(() => (id ? evidenceDetail({ id, yaml_sha256: version }) : Promise.resolve(undefined)), [id, version])
 }
 
 /** sdb.handoff/1 — docs/design/handoff-flow-ko.md (validated on import; layer / kind values as in the backend model) */
@@ -343,8 +389,8 @@ export const api = {
   /** variants with a full-stack trace or a sdb.handoff/1 document (Scenario page Behavior filter) */
   behaviorIndex: (project?: string) => getJson<BehaviorEntry[]>(`/behavior/index${project ? `?project_ref=${enc(project)}` : ''}`),
   ipCatalog: (ipId: string) => getJson<IpCatalog>(`/ip-catalogs/${enc(ipId)}`),
-  evidenceList: (scenarioId: string, variantId: string, projectRef?: string) => allPages<Evidence>('/evidence', { scenario_ref: scenarioId, variant_ref: variantId, project_ref: projectRef }, 200),
-  evidence: (id: string) => getJson<Evidence>(`/evidence/${enc(id)}`),
+  evidenceList: (scenarioId: string, variantId: string, projectRef?: string) => allPages<EvidenceSummary>('/evidence', { scenario_ref: scenarioId, variant_ref: variantId, project_ref: projectRef, view: 'summary' }, 200),
+  evidence: (id: string, useCache = true) => getJson<Evidence>(`/evidence/${enc(id)}`, {}, useCache),
   simConfigs: (projectRef: string) => getJson<Paged<{ id: string; status?: string; version?: number; description?: string | null; approved_by?: string | null; run_config?: { vbat?: number | null; pmic_efficiency?: number | null; [k: string]: unknown } }>>('/sim-config-profiles', { project_ref: projectRef, limit: 50 }),
   simulate: (req: SimRunRequest) => postJson<SimRunResponse>('/simulation/run', { persist: false, ...req }),
   predMeas: (predictionId: string, measurementId: string) => getJson<{ rows: Dict[]; summary: Dict; context: Dict }>('/compare/prediction-measurement', { prediction_id: predictionId, measurement_id: measurementId }),

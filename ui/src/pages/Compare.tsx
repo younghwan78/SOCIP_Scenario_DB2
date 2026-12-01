@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
-import { api, type Dict, type Evidence, type ScenarioDef, type VariantRow, type ViewResponse } from '../lib/api'
+import { api, evidenceDetail, traceIndex, type Dict, type EvidenceSummary, type ScenarioDef, type VariantRow, type ViewResponse } from '../lib/api'
+
 import { useAsync } from '../lib/route'
 import { MISSING, evidenceSource, valueText, varyingKeys } from '../lib/conditions'
 import { formatItems, type CompareItem } from '../lib/projects'
@@ -30,6 +31,9 @@ import { Card } from '../components/TimingCharts'
 import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
+
+/** A column whose trace detail failed (deleted evidence, 404): shown as that column's error. */
+type TraceFailure = { id: string; failed: string }
 
 const KPI_FIELDS: [string, string, string][] = [
   ['Total power', 'total_power_mw', 'mW'], ['Core power', 'core_power_mw', 'mW'], ['BW power', 'bw_power_mw', 'mW'],
@@ -71,13 +75,13 @@ export function transfers(view: ViewResponse | undefined): Map<string, string> {
   return out
 }
 
-function pickEvidence(items: Evidence[]): Evidence | undefined {
+function pickEvidence(items: EvidenceSummary[]): EvidenceSummary | undefined {
   const rank = { measured: 0, calculated: 1, synthetic: 2, assumed: 3 }
   return [...items].filter((e) => e.kpi && Object.keys(e.kpi).length).sort((a, b) => rank[evidenceSource(a)] - rank[evidenceSource(b)])[0]
 }
-function pickTrace(items: Evidence[]): Evidence | undefined {
-  const score = (e: Evidence) => { const t = e.timeline_events ?? []; return (t.some((x) => /^(panel|dpu|mfc)/.test(String(x.node_id ?? ''))) ? 1000 : 0) + new Set(t.map((x) => x.frame_index)).size }
-  return items.filter((e) => (e.timeline_events ?? []).length > 3).sort((a, b) => score(b) - score(a))[0]
+function pickTrace(items: EvidenceSummary[]): EvidenceSummary | undefined {
+  const score = (e: EvidenceSummary) => { const t = traceIndex(e); return (t.nodes.some((n) => /^(panel|dpu|mfc)/.test(n)) ? 1000 : 0) + t.frame_values }
+  return items.filter((e) => traceIndex(e).events > 3).sort((a, b) => score(b) - score(a))[0]
 }
 
 interface Item { id: string; section: string; label: ReactNode; sortLabel: string; values: (string | null)[]; nums: (number | null)[]; cls: string[] }
@@ -102,6 +106,13 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   const detailsQ = useAsync(() => Promise.all(cItems.map((it) => api.variant(it.scenario, it.variant))), [key])
   const [evTick, setEvTick] = useState(0)
   const evQ = useAsync(() => Promise.all(cItems.map((it) => api.evidenceList(it.scenario, it.variant, catOf(it.scenario)?.project_id).then((r) => r.items))), [key, ctx.allCatalog.length, evTick])
+  const picked = (evQ.data ?? []).map((items) => pickTrace(items))
+  const traceIds = picked.map((t) => t?.id)
+  // each column reads its own trace: one missing evidence (404) marks that column, the others keep their timing
+  const traceQ = useAsync(() => Promise.all(traceIds.map((id) => (id
+    ? evidenceDetail({ id, yaml_sha256: picked.find((t) => t?.id === id)?.yaml_sha256 }).catch((e: unknown): TraceFailure => ({ id, failed: e instanceof Error ? e.message : String(e) }))
+    : Promise.resolve(undefined)))), [key, JSON.stringify(picked.map((t) => t && [t.id, t.yaml_sha256]))])
+  const traceErrors = (traceQ.data ?? []).flatMap((t, i) => (t && 'failed' in t ? [`${cItems[i].scenario} · ${cItems[i].variant}: trace ${t.id} — ${t.failed}`] : []))
   const [onlyDiff, setOnlyDiff] = usePref('compare.onlyDiff', true)
   const [orient, setOrient] = usePref<'items' | 'variants'>('compare.orient', 'items')
   const [show, setShow] = usePref<'both' | 'table' | 'plot'>('compare.show', 'both')
@@ -132,13 +143,12 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   const models: (PipelineModel | null)[] = useMemo(() => (viewsQ.data ?? []).map((v, i) => (v ? buildModel(v, scnDef(cItems[i].scenario), detailsQ.data?.[i], undefined, { compCatalog: compOf(cItems[i].scenario) }) : null)), [viewsQ.data, scnQ.data, detailsQ.data, socQ.data]) // eslint-disable-line react-hooks/exhaustive-deps
   const ipMaps = (viewsQ.data ?? []).map((v) => nodeIps(v))
   const sizeMaps = (detailsQ.data ?? []).map((d) => nodeSizes(d))
-  const cadences = useMemo(() => (evQ.data ?? []).map((items, i) => {
-    const t = pickTrace(items)
-    if (!t) return null
+  const cadences = useMemo(() => (traceQ.data ?? []).map((t, i) => {
+    if (!t || 'failed' in t) return null
     const tl = buildTimeline(t.timeline_events ?? [], { maxFrames: 64 })
     const fps = models[i]?.fps ?? null
     return { trace: t, fps, ...analyse(tl, viewsQ.data?.[i], fps) }
-  }), [evQ.data, models, viewsQ.data])
+  }), [traceQ.data, models, viewsQ.data])
   /** KPI source per item: evidence KPI, else an on-demand (not persisted) simulation result. */
   const kpiOf = (i: number): { kpi: Dict | null | undefined; source: string | null } => {
     if (kpiMode === 'pred') {
@@ -225,7 +235,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     add('perf', `${sid}-int`, `${label} interval max (ms)`, `${label} interval`, ids.map((_, i) => { const b = stream(i, sid)?.box; return b ? b.max.toFixed(2) : null }), 'none')
     add('perf', `${sid}-lat`, `${label} latency mean (ms)`, `${label} latency`, ids.map((_, i) => { const b = stream(i, sid)?.latBox; return b ? b.mean.toFixed(1) : null }), 'none')
   }
-  add('perf', 'trace', 'timing source', 'timing source', cadences.map((c) => (c ? `${evidenceSource(c.trace)} · ${new Set((c.trace.timeline_events ?? []).map((x) => x.frame_index)).size}f` : null)), 'none')
+  add('perf', 'trace', 'timing source', 'timing source', cadences.map((c) => (c ? `${evidenceSource(c.trace)} · ${traceIndex(c.trace).frame_values}f` : null)), 'none')
   const nodeKeys = (maps: Map<string, string>[]) => [...new Set(maps.flatMap((m) => [...m.keys()]))].sort()
   nodeKeys(ipMaps).filter((k) => !onlyDiff || new Set(ipMaps.map((m) => m.get(k) ?? MISSING)).size > 1)
     .forEach((k) => add('hw', `ip:${k}`, <span className="mono">{k}</span>, k, ipMaps.map((m) => m.get(k) ?? null), 'set'))
@@ -426,7 +436,8 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       {variantsQ.error && <div className="err">{variantsQ.error}</div>}
       {missing.length > 0 && <div className="err">DB에 없는 항목: {missing.join(', ')}</div>}
       {analysis}
-      {[viewsQ.error, detailsQ.error, evQ.error].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
+      {[viewsQ.error, detailsQ.error, evQ.error, traceQ.error, ...traceErrors].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
+      {(evQ.loading || traceQ.loading) && <div className="empty">Evidence 불러오는 중…</div>}
       {show !== 'table' && plots}
       {show !== 'plot' && table}
       </>}

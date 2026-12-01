@@ -1,13 +1,21 @@
 from __future__ import annotations
 
+from typing import Any, Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, literal_column
 from sqlalchemy.exc import NoResultFound
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
+from sqlalchemy.sql.elements import ColumnClause
 
 from scenario_db.api.deps import get_db
 from scenario_db.api.pagination import apply_sort, validate_sort_column
 from scenario_db.api.schemas.common import PagedResponse
-from scenario_db.api.schemas.evidence import EvidenceResponse
+from scenario_db.api.schemas.evidence import (
+    EVIDENCE_HEAVY_FIELDS,
+    EvidenceResponse,
+    EvidenceSummaryResponse,
+)
 from scenario_db.comparison.evidence import compare_prediction_measurement
 from scenario_db.db.models.evidence import Evidence
 
@@ -44,7 +52,54 @@ def evidence_summary(
     return result
 
 
-@router.get("/evidence", response_model=PagedResponse[EvidenceResponse])
+def _summary_query(query):
+    """Only SQL inspects deferred JSONB values; ORM access raises on lazy load."""
+    metadata = []
+    for name in EVIDENCE_HEAVY_FIELDS:
+        column = getattr(Evidence, name)
+        metadata.extend((name, func.jsonb_build_object(
+            "present", column.is_not(None) & (func.jsonb_typeof(column) != "null"),
+            "bytes", func.coalesce(func.pg_column_size(column), 0),
+        )))
+    return query.options(*(
+        defer(getattr(Evidence, name), raiseload=True) for name in EVIDENCE_HEAVY_FIELDS
+    )).add_columns(func.jsonb_build_object(*metadata).label("heavy"), _TRACE_INDEX.label("trace_index"))
+
+
+def _js_truthy(field: str) -> str:
+    """SQL for JavaScript truthiness of ``x->'<field>'`` (``!!value`` in the UI): false, 0, "" and null are false."""
+    v = f"x->'{field}'"
+    return (
+        f"(CASE jsonb_typeof({v}) "
+        f"WHEN 'string' THEN {v} #>> '{{}}' <> '' "
+        f"WHEN 'number' THEN ({v} #>> '{{}}')::numeric <> 0 "
+        f"WHEN 'boolean' THEN ({v} #>> '{{}}')::boolean "
+        f"WHEN 'object' THEN true WHEN 'array' THEN true "
+        f"ELSE false END)"
+    )
+
+
+# The list views' trace ranking / labels / full-stack test, computed in SQL so the events are not transferred.
+# Each value follows the UI's own rule over the events (``traceIndex`` in ui/src/lib/api.ts): distinct counts
+# compare JSON values (0 and 0.0 are one frame, "0" another), and node / layer tests use JS truthiness.
+_TRACE_INDEX: ColumnClause[Any] = literal_column(
+    "(SELECT jsonb_build_object("
+    "'events', count(*), "
+    f"'nodes', coalesce(jsonb_agg(DISTINCT x->>'node_id') FILTER (WHERE {_js_truthy('node_id')}), '[]'::jsonb), "
+    "'frames', count(DISTINCT x->'frame_index') FILTER (WHERE jsonb_typeof(x->'frame_index') <> 'null'), "
+    # like a JS Set of frame_index: every distinct JSON value (an explicit null included) plus one for
+    # events without the field
+    "'frame_values', count(DISTINCT x->'frame_index') + coalesce(max(CASE WHEN x ? 'frame_index' THEN 0 ELSE 1 END), 0), "
+    f"'layered', coalesce(bool_or({_js_truthy('layer')}), false)) "
+    "FROM jsonb_array_elements(CASE WHEN jsonb_typeof(evidence.timeline_events) = 'array' "
+    "THEN evidence.timeline_events ELSE '[]'::jsonb END) AS x)"
+)
+
+
+@router.get(
+    "/evidence",
+    response_model=PagedResponse[EvidenceSummaryResponse] | PagedResponse[EvidenceResponse],
+)
 def list_evidence(
     scenario_ref: str | None = Query(None),
     variant_ref: str | None = Query(None),
@@ -57,6 +112,7 @@ def list_evidence(
     offset: int = Query(0, ge=0),
     sort_by: str | None = Query(None),
     sort_dir: str = Query("asc"),
+    view: Literal["full", "summary"] = Query("full"),
     db: Session = Depends(get_db),
 ):
     """Evidence 목록 조회. 다중 필터 지원."""
@@ -77,6 +133,19 @@ def list_evidence(
     if feasibility is not None:
         q = q.filter(Evidence.overall_feasibility == feasibility)
     q = apply_sort(q, Evidence, sort_by, sort_dir)
+    if view == "summary":
+        total = q.with_entities(func.count(Evidence.id)).order_by(None).scalar()
+        rows = _summary_query(q).offset(offset).limit(limit).all()
+        items = [
+            EvidenceSummaryResponse.model_validate({
+                **{name: getattr(row, name) for name in EvidenceSummaryResponse.model_fields
+                   if name not in ("heavy", "trace_index")},
+                "heavy": heavy,
+                "trace_index": trace,
+            })
+            for row, heavy, trace in rows
+        ]
+        return PagedResponse[EvidenceSummaryResponse].from_items(items, total, limit, offset)
     return PagedResponse.from_query(q, limit=limit, offset=offset)
 
 
