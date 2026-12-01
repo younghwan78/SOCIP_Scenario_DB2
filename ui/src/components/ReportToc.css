@@ -1,0 +1,15 @@
+/* R-1: report table of contents beside the frozen report frame */
+.rpt-view { display: grid; grid-template-columns: 1fr; padding: 0; }
+.rpt-view.with-toc { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); overflow: visible; }   /* lets the contents stick while the page scrolls */
+.rpt-toc { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; border-right: 1px solid var(--line-soft); font-size: 13px;
+  position: sticky; top: 0; align-self: start; max-height: calc(100vh - 170px); overflow-y: auto; }
+.rpt-toc-head { font-size: 12px; padding: 0 6px 4px; }
+.rpt-toc a { padding: 4px 6px; border-radius: 4px; color: inherit; text-decoration: none; line-height: 1.35; }
+.rpt-toc a:hover { background: var(--surface-soft); }
+.rpt-toc a.on { background: var(--surface-soft); font-weight: 600; }
+@media (max-width: 900px) {
+  .rpt-view.with-toc { grid-template-columns: 1fr; }
+  .rpt-toc { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .rpt-toc a { white-space: nowrap; }
+  .rpt-toc-head { display: none; }
+}

@@ -1,0 +1,4 @@
+/* R-2: report list table above the report */
+.rpt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 12px; }
+.rpt-list > * { min-width: 0; }   /* a wide table scrolls inside its own .table-x instead of widening the panel */
+.rpt-list-others summary { cursor: pointer; font-size: 12px; padding: 2px 0; }
