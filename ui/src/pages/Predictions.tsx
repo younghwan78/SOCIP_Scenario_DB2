@@ -87,7 +87,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
     { key: 'bwip', label: 'IP BW', width: 70, align: 'right', firstDir: -1, sort: (r) => r.power.bw_ip_mw ?? r.power.bw_mw, render: (r) => fmt(r.power.bw_ip_mw ?? r.power.bw_mw, 0) },
     { key: 'bwcpu', label: 'CPU BW', width: 74, align: 'right', firstDir: -1, sort: (r) => r.power.bw_cpu_mw ?? -1, render: (r) => fmt(r.power.bw_cpu_mw, 1) },
     { key: 'bw', label: 'BW MB/s', width: 84, align: 'right', firstDir: -1, sort: (r) => r.bw_mbs, render: (r) => fmt(r.bw_mbs, 0) },
-    { key: 'd', label: 'Δ 직전', width: 90, align: 'right', firstDir: -1, sort: (r) => Math.abs(r.previous?.delta_mw ?? 0), render: (r) => isReRegistration(r.previous) ? <span className="faint" title={`직전 등록과 같은 값 (|Δ| < ${SAME_VALUE_MW} mW) — 재등록`}>재등록</span> : r.previous ? <span className="mono" style={{ color: r.previous.delta_mw > 0 ? 'var(--del-text)' : 'var(--primary-strong)' }}>{r.previous.delta_mw >= 0 ? '+' : ''}{fmt(r.previous.delta_mw, 1)}</span> : <span className="faint" title="직전 등록 예측 없음 (첫 등록)">—</span> },
+    { key: 'd', label: 'Δ 직전', width: 90, align: 'right', firstDir: -1, sort: (r) => Math.abs(r.previous?.delta_mw ?? 0), render: (r) => isReRegistration(r.previous) ? <span className="faint" title={`직전 대비 ${r.previous!.delta_mw >= 0 ? '+' : ''}${r.previous!.delta_mw.toFixed(3)} mW — 변경 기준(|Δ| ${SAME_VALUE_MW} mW) 미만 재등록`}>재등록</span> : r.previous ? <span className="mono" style={{ color: r.previous.delta_mw > 0 ? 'var(--del-text)' : 'var(--primary-strong)' }}>{r.previous.delta_mw >= 0 ? '+' : ''}{fmt(r.previous.delta_mw, 1)}</span> : <span className="faint" title="직전 등록 예측 없음 (첫 등록)">—</span> },
     { key: 'opt', label: '절감 option (IQ)', width: 190, align: 'right', firstDir: 1, sort: (r) => r.power_options?.best?.delta_mw ?? 0,
       title: (r) => r.power_options?.best ? `${r.power_options.best.labels.join(' + ')}\n${r.power_options.results.length}개 조합 · ${OPTION_NOTE}` : (r.power_options?.notes ?? []).join('\n'),
       render: (r) => { const po = r.power_options; const b = po?.best
@@ -141,7 +141,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
         <section className="tb-kpis">
           {[['current 예측', `${rows.length}`, all ? '과제 전체 scenario' : scnName(sf)],
             ['Power 범위', `${fmt(Math.min(...tot), 0)}–${fmt(Math.max(...tot), 0)}`, 'mW (등록 조합)'],
-            ['직전 대비 변경', `${changed.length}`, `${changed.length ? `평균 ${fmt(meanDelta, 1)} mW` : '값 변경 없음'}${reRegistered.length ? ` · 같은 값 재등록 ${reRegistered.length}` : ''}`],
+            ['직전 대비 변경', `${changed.length}`, `${changed.length ? `평균 ${fmt(meanDelta, 1)} mW` : `|Δ| ${SAME_VALUE_MW} mW 이상 변경 없음`}${reRegistered.length ? ` · 기준 미만 재등록 ${reRegistered.length}` : ''}`],
             ['사람 선택', `${rows.filter((r) => r.selected_by === 'user').length}`, '추천 외 조합 (사유 기록)'],
             ['Power option', `${withOpt.length}`, withOpt.length ? `최대 절감 ${fmt(Math.min(...optBest), 1)} ~ ${fmt(Math.max(...optBest), 1)} mW · IQ 평가 대상` : 'variant 아님 · IQ 평가 대상']].map(([l, v, n]) =>
             <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint" style={{ fontSize: 11 }}>{n}</div></div>)}

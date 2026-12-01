@@ -1,6 +1,8 @@
-/** R-5: a registration that replaced an earlier one either moved the number or re-registered the same value
- * (a re-run after an engine or data refresh that changed nothing for this variant). Only the first is a change
- * worth explaining; mixing them made every refresh read as "everything changed". */
+/** R-5: a registration that replaced an earlier one either moved the number or re-registered it within
+ * SAME_VALUE_MW (a re-run after an engine or data refresh that changed nothing for this variant). Only the first is
+ * a change worth explaining; mixing them made every refresh read as "everything changed". The second is worded as
+ * "below the change threshold", not "same value": two values either side of a rounding edge (100.04 → 100.06) can
+ * still show as 100.0 and 100.1. */
 export const SAME_VALUE_MW = 0.05   // below the 0.1 mW the tables show
 
 export type PreviousReg = { delta_mw: number } | null | undefined
