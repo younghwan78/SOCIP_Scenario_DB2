@@ -49,3 +49,17 @@ it('rejects a pending layout when the ELK worker fails, so the caller can fall b
   expect(terminated).toBe(true)
   await expect(elk.layout({ id: 'root' })).rejects.toThrow('ELK worker failed')   // later layouts too
 })
+
+it('keeps no rejecter for a finished layout while the ELK worker is healthy', async () => {
+  const { failFastElk } = await import('./graph')
+  const worker = Object.assign(new EventTarget(), { terminate: () => {} })
+  const laid = { id: 'root', width: 10 }
+  class Lays {
+    constructor(opts?: { workerFactory?: (url?: string) => Worker }) { opts?.workerFactory?.() }
+    layout() { return Promise.resolve(laid) }
+  }
+  const elk = failFastElk(Lays as never, () => worker as unknown as Worker)
+  await expect(elk.layout({ id: 'root' })).resolves.toBe(laid)
+  worker.dispatchEvent(new Event('error'))                       // a later error: nothing pending to reject
+  await expect(elk.layout({ id: 'root' })).rejects.toThrow('ELK worker failed')
+})

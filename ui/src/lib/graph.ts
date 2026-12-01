@@ -312,19 +312,31 @@ function bundledElk(): Promise<ElkApi> {
  * would stay pending. Every layout races a promise that rejects on the worker's first error, so the
  * caller falls back to the bundled build instead of waiting forever. */
 export function failFastElk(Ctor: ElkCtor, makeWorker: () => Worker): ElkApi {
-  let fail: (reason: unknown) => void = () => {}
-  const failed = new Promise<never>((_, reject) => { fail = reject })
-  failed.catch(() => {})                         // observed by the races below; no unhandled rejection
+  let broken: unknown = null                     // the first worker error: later layouts reject at once
+  const pending = new Set<(reason: unknown) => void>()   // only in-flight requests hold a rejecter
   const elk = new Ctor({
     workerFactory: () => {
       const worker = makeWorker()
-      const onError = (event: Event) => { worker.terminate(); fail(event instanceof ErrorEvent && event.error ? event.error : new Error('ELK worker failed')) }
+      const onError = (event: Event) => {
+        worker.terminate()
+        broken ??= event instanceof ErrorEvent && event.error ? event.error : new Error('ELK worker failed')
+        for (const reject of pending) reject(broken)
+        pending.clear()
+      }
       worker.addEventListener('error', onError)
       worker.addEventListener('messageerror', onError)
       return worker
     },
   })
-  return { layout: (g) => Promise.race([elk.layout(g), failed]) }
+  return {
+    layout: (g) => {
+      if (broken) return Promise.reject(broken)
+      return new Promise<ElkNode>((resolve, reject) => {
+        pending.add(reject)
+        elk.layout(g).then(resolve, reject).finally(() => pending.delete(reject))
+      })
+    },
+  }
 }
 
 let workerPromise: Promise<ElkApi> | null = null
