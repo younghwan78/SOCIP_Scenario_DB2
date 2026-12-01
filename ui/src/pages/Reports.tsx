@@ -6,8 +6,8 @@ import { archApi, type ReportMeta } from '../lib/archExplore'
 import { reportsForProject } from '../lib/provenance'
 import { RiskRegisterCard } from '../components/RiskRegister'
 import { latestProjectReports } from '../lib/reportPortfolio'
-import { ReportList } from '../components/ReportList'
-import { ReportToc, frameDocument } from '../components/ReportToc'
+import { ReportList, toStaleState } from '../components/ReportList'
+import { ReportToc, frameDocument, readSections } from '../components/ReportToc'
 import { stripCommonPrefix } from '../lib/idLabels'
 
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
@@ -52,6 +52,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
     } catch (e) { setMsg(e instanceof Error ? e.message : String(e)) }
   }
   const printPdf = () => { const w = frame.current?.contentWindow; if (w) { w.focus(); w.print() } }
+  const withToc = !!frameDoc && readSections(frameDoc).length >= 2   // same rule ReportToc uses to render at all
   const portfolio = latestProjectReports(reports ?? [], ctx.projects)
   return (
     <div className="page tb-page">
@@ -82,6 +83,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
         </table></div>
       </section>}
       {(mine.length > 0 || others.length > 0) && <ReportList mine={mine} others={others} currentId={id} tick={tick}
+        currentStale={stale.data ? toStaleState(stale.data) : stale.error ? null : undefined}
         onPick={(rid) => ctx.navigate(undefined, { report: rid }, true)} />}
       <div className="toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
         <span className="muted" style={{ fontSize: 13 }}>보고서</span>
@@ -127,7 +129,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}
       {cur && cur.project_ref !== ctx.project && <div className="lib-note warn">선택한 보고서는 다른 과제({cur.project_ref ?? '미정'})의 보고서입니다.</div>}
       {cur && <div className="faint" style={{ fontSize: 12 }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
-      {cur && <section className={`panel rpt-view${frameDoc ? ' with-toc' : ''}`}>
+      {cur && <section className={`panel rpt-view${withToc ? ' with-toc' : ''}`}>
         <ReportToc doc={frameDoc} />
         <iframe ref={frame} key={cur.id} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)}
           onLoad={() => setFrameDoc(frameDocument(frame.current))} />

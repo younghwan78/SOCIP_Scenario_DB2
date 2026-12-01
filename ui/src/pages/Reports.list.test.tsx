@@ -6,7 +6,7 @@ import type { Ctx } from '../App'
 import { ReportsPage } from './Reports'
 import { archApi, type ReportMeta } from '../lib/archExplore'
 import { ReportToc, currentSection, frameDocument, readSections, topInset } from '../components/ReportToc'
-import { sortReports, staleText, useReportStale } from '../components/ReportList'
+import { ReportList, sortReports, staleText, useReportStale } from '../components/ReportList'
 import { stripCommonPrefix } from '../lib/idLabels'
 
 vi.mock('../components/CandidateReview', () => ({ CandidateReview: () => null }))
@@ -179,4 +179,12 @@ it('keeps the open report and its frame while the list refreshes on focus', asyn
   expect(host.querySelector('iframe.rpt-frame')).toBe(frame)          // same element: not reloaded mid-refresh
   await act(async () => answer([report('r-new')]))
   expect(host.querySelector('iframe.rpt-frame')).toBe(frame)
+})
+
+it('shows the open report own stale answer in its list row, so list and detail agree', async () => {
+  vi.spyOn(archApi, 'reportStale').mockResolvedValue({ stale: false, changed: [], engine_rev: 'e', old_engine: [] } as never)
+  await act(async () => root.render(<ReportList mine={[report('a'), report('b', { generated_at: '2026-11-01T00:00' })]} others={[]}
+    currentId="b" currentStale={{ changed: 2, oldEngine: 0 }} tick={0} onPick={vi.fn()} />))
+  const cells = [...host.querySelectorAll('tbody tr')].map((tr) => tr.lastElementChild?.textContent)
+  expect(cells).toEqual(['같음', '다름 2'])
 })

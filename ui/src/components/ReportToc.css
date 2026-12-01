@@ -1,6 +1,6 @@
 /* R-1: report table of contents beside the frozen report frame */
 .rpt-view { display: grid; grid-template-columns: 1fr; padding: 0; }
-.rpt-view.with-toc { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); }
+.rpt-view.with-toc { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); overflow: visible; }   /* lets the contents stick while the page scrolls */
 .rpt-toc { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; border-right: 1px solid var(--line-soft); font-size: 13px;
   position: sticky; top: 0; align-self: start; max-height: calc(100vh - 170px); overflow-y: auto; }
 .rpt-toc-head { font-size: 12px; padding: 0 6px 4px; }

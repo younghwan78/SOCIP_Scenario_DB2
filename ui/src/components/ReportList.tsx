@@ -13,6 +13,9 @@ export const reportTime = (r: ReportMeta) => r.generated_at?.slice(0, 16).replac
 /** How the report differs from today's registrations (the existing stale API), or null when not checked. */
 export type StaleState = { changed: number; oldEngine: number } | null
 
+type StaleAnswer = { stale: boolean; changed: unknown[]; old_engine?: unknown[] }
+export const toStaleState = (s: StaleAnswer): StaleState => ({ changed: s.stale ? s.changed.length : 0, oldEngine: s.old_engine?.length ?? 0 })
+
 const STALE_CONCURRENCY = 4
 
 /** Stale checks for the shown reports: each id is checked once per refresh tick, at most STALE_CONCURRENCY at a
@@ -34,7 +37,7 @@ export function useReportStale(ids: string[], tick: number): Map<string, StaleSt
       while (!controller.signal.aborted && next < todo.length) {
         const id = todo[next++]
         const state = await withReadSignal(controller.signal, () => archApi.reportStale(id))
-          .then((s): StaleState => ({ changed: s.stale ? s.changed.length : 0, oldEngine: s.old_engine?.length ?? 0 }))
+          .then(toStaleState)
           .catch((): StaleState => null)
         if (controller.signal.aborted) return
         finished.add(id)
@@ -62,13 +65,17 @@ const SHOWN = 8
 
 /** R-2: the report list as a table (status · scope · title · time · engine · spec · review · vs current predictions).
  * The current project's reports are listed; other projects' stay under a fold. */
-export function ReportList({ mine, others, currentId, tick, onPick }: {
-  mine: ReportMeta[]; others: ReportMeta[]; currentId: string | undefined; tick: number; onPick: (id: string) => void
+export function ReportList({ mine, others, currentId, currentStale, tick, onPick }: {
+  mine: ReportMeta[]; others: ReportMeta[]; currentId: string | undefined
+  /** the open report's own stale answer (asked again each time it is opened): its row shows the same answer */
+  currentStale?: StaleState
+  tick: number; onPick: (id: string) => void
 }) {
   const [showAll, setShowAll] = useState(false)
   const sorted = sortReports(mine)
   const shown = showAll ? sorted : sorted.slice(0, SHOWN)
-  const stale = useReportStale(shown.map((r) => r.id), tick)
+  const checked = useReportStale(shown.map((r) => r.id), tick)
+  const stale = currentId && currentStale !== undefined ? new Map(checked).set(currentId, currentStale) : checked
   const otherSorted = sortReports(others)
   return <section className="panel rpt-list" aria-label="보고서 목록">
     {sorted.length > 0 && <ReportTable reports={shown} currentId={currentId} stale={stale} onPick={onPick} />}
