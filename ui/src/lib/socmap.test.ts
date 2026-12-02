@@ -100,14 +100,23 @@ describe('tilt and fit', () => {
     near(tiltProject(560, 385), [560, 385])
   })
 
-  it('fitStage keeps the whole tilted die inside the stage, below the controls and above the legend', () => {
+  it('fits the die and pads, not the empty world margin, so the die is drawn larger', () => {
+    const B = tiltBounds(), W0 = tiltBounds([[0, 0], [1120, 0], [0, 700], [1120, 700]])
+    for (const [x, y] of [[80, 50], [1040, 50], [80, 650], [1040, 650], [18, 370], [1102, 505], [860, 14]] as Pt[]) {
+      const [px, py] = tiltProject(x, y)
+      expect(px >= B.x0 - 0.01 && px <= B.x1 + 0.01 && py >= B.y0 - 0.01 && py <= B.y1 + 0.01).toBe(true)
+    }
+    expect(B.y1 - B.y0).toBeLessThan(0.93 * (W0.y1 - W0.y0))
+  })
+
+  it('fitStage keeps the whole tilted die inside the stage and above the legend', () => {
     const B = tiltBounds()
-    for (const [W, H] of [[900, 520], [1400, 700], [360, 340]]) {
+    for (const [W, H] of [[900, 520], [1400, 700], [1584, 534], [360, 340]]) {
       const f = fitStage(W, H)
       expect(f.left + B.x0 * f.scale).toBeGreaterThanOrEqual(7.9)
-      expect(f.left + B.x1 * f.scale).toBeLessThanOrEqual(W - 15.9)
-      expect(f.top + B.y0 * f.scale).toBeGreaterThanOrEqual(47.9)
-      expect(f.top + B.y1 * f.scale).toBeLessThanOrEqual(H - 71.9)
+      expect(f.left + B.x1 * f.scale).toBeLessThanOrEqual(W - 7.9)
+      expect(f.top + B.y0 * f.scale).toBeGreaterThanOrEqual(7.9)
+      expect(f.top + B.y1 * f.scale).toBeLessThanOrEqual(H - 47.9)
     }
   })
 })

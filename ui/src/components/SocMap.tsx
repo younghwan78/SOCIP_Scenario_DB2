@@ -242,9 +242,8 @@ export function SocMap({ domain, tier }: { domain: MapDomain; tier: MotionTier }
     <div ref={ref} className="sm-scene" role="img"
       aria-label={`${MAP_DOMAIN_LABEL[domain]} 데이터 흐름 (일반화된 SoC 그림, 실제 floorplan 아님): ${f.order.join(' → ')}`} />
     <div key={domain} className="sm-info" aria-hidden="true">
-      <div>{f.kinds.map((k) => <span key={k}><i style={{ background: KIND_COLOR[k] }} />{KIND_LABEL[k]}</span>)}</div>
-      <div><b>{MAP_DOMAIN_LABEL[domain]}</b> · {f.rate} · 블록 {f.blocks} · OTF 직결 {f.otf} · memory 경유 {f.viaMemory}</div>
-      <div>일반화된 배치 — 실제 floorplan 아님 · 블록에 마우스를 올리면 역할 · 연결</div>
+      <div>{f.kinds.map((k) => <span key={k}><i style={{ background: KIND_COLOR[k] }} />{KIND_LABEL[k]}</span>)}<span className="sm-info-hint">블록에 마우스를 올리면 역할 · 연결</span></div>
+      <div><b>{MAP_DOMAIN_LABEL[domain]}</b> · {f.rate} · 블록 {f.blocks} · OTF 직결 {f.otf} · memory 경유 {f.viaMemory} · 일반화된 배치, 실제 floorplan 아님</div>
     </div>
   </>
 }

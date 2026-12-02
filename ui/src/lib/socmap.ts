@@ -230,13 +230,15 @@ export function tiltProject(x: number, y: number, rx = TILT.rx, rz = TILT.rz): P
   const w = 1 - (y1 * Math.sin(b)) / TILT.d
   return [x1 / w + TILT.ox, (y1 * Math.cos(b)) / w + TILT.oy]
 }
-/** Bounding box of the tilted world. */
-export function tiltBounds(): { x0: number; y0: number; x1: number; y1: number } {
-  const ps = [[0, 0], [1120, 0], [0, 700], [1120, 700]].map(([x, y]) => tiltProject(x, y))
+/** What has to stay on screen: the die corners, the pads and the ends of their labels (not the empty world margin). */
+export const CONTENT: Pt[] = [[80, 50], [1040, 50], [80, 650], [1040, 650], [14, 361], [18, 370], [1104, 496], [1102, 505], [1102, 370], [1102, 120], [860, 14]]
+/** Bounding box of the tilted content. */
+export function tiltBounds(points: readonly Pt[] = CONTENT): { x0: number; y0: number; x1: number; y1: number } {
+  const ps = points.map(([x, y]) => tiltProject(x, y))
   return { x0: Math.min(...ps.map((p) => p[0])), y0: Math.min(...ps.map((p) => p[1])), x1: Math.max(...ps.map((p) => p[0])), y1: Math.max(...ps.map((p) => p[1])) }
 }
-/** Place the tilted die inside a W × H stage (left / top in px and scale), keeping room for the controls and legend. */
-export function fitStage(W: number, H: number, pad = { l: 8, t: 48, r: 16, b: 72 }): { left: number; top: number; scale: number } {
+/** Place the tilted die inside a W × H stage (left / top in px and scale), keeping room for the legend at the bottom. */
+export function fitStage(W: number, H: number, pad = { l: 8, t: 8, r: 8, b: 48 }): { left: number; top: number; scale: number } {
   const B = tiltBounds(), bw = B.x1 - B.x0, bh = B.y1 - B.y0
   const RW = Math.max(1, W - pad.l - pad.r), RH = Math.max(1, H - pad.t - pad.b)
   const scale = Math.max(0.2, Math.min(RW / bw, RH / bh))

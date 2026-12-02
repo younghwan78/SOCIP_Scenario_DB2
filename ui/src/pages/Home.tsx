@@ -61,18 +61,21 @@ export function HomePage({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="home">
-      <div className="home-top">
-        <section className="home-card" aria-label="시작">
+      {/* a wide, short band on top so the map gets the full width below it */}
+      <section className="home-card" aria-label="시작">
+        <div className="home-intro">
           <div className="home-kicker">SoC MULTIMEDIA · SCENARIO DB</div>
-          <h2>조건을 바꾸고<br />차이를 확인하세요</h2>
+          <h2>조건을 바꾸고 차이를 확인하세요</h2>
           <p>기준 scenario를 고정해 IP mode, 처리 크기, 센서를 바꾸고 성능·전력·근거를 비교합니다.</p>
+        </div>
+        <div className="home-go">
           <div className="home-experiment-actions">{[['ip_mode', 'IP 모드'], ['chain_size', '크기 · crop'], ['sensor_mode', '센서']].map(([target, label]) => <a key={target} className="btn" href={`${experimentHref('whatif', scope)}&whatif_target=${target}`}>{label} 변경</a>)}</div>
           <a className="home-local" href={`#/explorer?project=${encodeURIComponent(ctx.project)}&scenario=${encodeURIComponent(ctx.scenario)}`}>기준 Scenario 선택 →</a>
           {recent.length > 0 && <div className="home-recent"><b>최근 실험 이어하기</b>{recent.map((e) => <a key={`${e.scope.scenario_id}:${e.scope.variant_id}`} href={experimentHref('whatif', e.scope)}>{e.scope.variant_id} · 후보 {e.candidates.length}개</a>)}</div>}
-        </section>
-        {/* the only animated area: the card and the dock sit beside / below it, never over it */}
-        <div className="home-stage" ref={heroRef} data-motion-tier={motion.tier}><SocMap domain={domain} tier={motion.tier} /></div>
-      </div>
+        </div>
+      </section>
+      {/* the only animated area: the band and the dock sit above / below it, never over it */}
+      <div className="home-stage" ref={heroRef} data-motion-tier={motion.tier}><SocMap domain={domain} tier={motion.tier} /></div>
       <div className="home-controls">
         <div className="seg sm home-seg" role="group" aria-label="scenario type">
           {MAP_DOMAINS.map((d) => <button key={d} type="button" className={domain === d ? 'on' : ''} aria-pressed={domain === d} onClick={() => setDomain(d)}>{MAP_DOMAIN_LABEL[d]}</button>)}
