@@ -31,27 +31,34 @@ export const MOTION = {
   highMaxP90: 22,
   liteMaxP90: 40,
   liteKeepP90: 45,
-  minSamples: 40,
-  stallMs: 250, // a gap above this is a stall (tab switch, debugger), not a slow frame
+  minSamples: 5, // a slow PC (10 fps) still gives ~18 frames in a window: few frames are a result, not a reason to guess
+  stallMs: 250, // a gap above this is a stall (background throttling, a long task, debugger), not a slow frame
+  maxStall: 0.5, // more of the window than this in stalls → it says nothing about drawing speed: measure again
 } as const
 
-export interface FrameStats { n: number; p90: number; p95: number; fps: number }
+/** `stall` is the share of the window spent in stalls. */
+export interface FrameStats { n: number; p90: number; p95: number; fps: number; stall: number }
 export interface Decision { tier: MotionTier; why: string }
 
-/** rAF interval statistics; null below 2 samples. */
-export function frameStats(intervals: readonly number[]): FrameStats | null {
+/** rAF interval statistics over a window of `windowMs` that lost `stallMs` to stalls; null below 2 samples. */
+export function frameStats(intervals: readonly number[], stallMs = 0, windowMs = 0): FrameStats | null {
   const n = intervals.length
   if (n < 2) return null
   const a = [...intervals].sort((x, y) => x - y)
   const q = (p: number) => a[Math.min(n - 1, Math.round(p * (n - 1)))]
   const mean = a.reduce((s, v) => s + v, 0) / n
-  return { n, p90: q(0.9), p95: q(0.95), fps: 1000 / mean }
+  return { n, p90: q(0.9), p95: q(0.95), fps: 1000 / mean, stall: windowMs > 0 ? Math.min(1, stallMs / windowMs) : 0 }
 }
 
-/** First probe (animation at high): p90 ≤ 22 ms → high, ≤ 40 → lite, else still. Too few samples → high. */
-export function decideTier(stats: FrameStats | null, reduced: boolean): Decision {
+/** Whether a window measured drawing speed (enough frames, not mostly stalls). */
+export function usable(stats: FrameStats | null): stats is FrameStats {
+  return !!stats && stats.n >= MOTION.minSamples && stats.stall <= MOTION.maxStall
+}
+
+/** First probe (animation at high): p90 ≤ 22 ms → high, ≤ 40 → lite, else still. null = nothing usable, measure again. */
+export function decideTier(stats: FrameStats | null, reduced: boolean): Decision | null {
   if (reduced) return { tier: 'still', why: 'Windows 애니메이션 끔 (prefers-reduced-motion)' }
-  if (!stats || stats.n < MOTION.minSamples) return { tier: 'high', why: '측정 부족 → 높음' }
+  if (!usable(stats)) return null
   const p = `p90 ${stats.p90.toFixed(1)} ms`
   if (stats.p90 <= MOTION.highMaxP90) return { tier: 'high', why: `${p} ≤ ${MOTION.highMaxP90} → 높음` }
   if (stats.p90 <= MOTION.liteMaxP90) return { tier: 'lite', why: `${p} ≤ ${MOTION.liteMaxP90} → 가벼움` }
@@ -60,7 +67,7 @@ export function decideTier(stats: FrameStats | null, reduced: boolean): Decision
 
 /** Second probe (animation at lite): still too slow (p90 > 45 ms) → still, else keep the first decision. */
 export function confirmLite(stats: FrameStats | null, first: Decision): Decision {
-  if (stats && stats.n >= MOTION.minSamples && stats.p90 > MOTION.liteKeepP90) {
+  if (usable(stats) && stats.p90 > MOTION.liteKeepP90) {
     return { tier: 'still', why: `가벼움에서도 p90 ${stats.p90.toFixed(1)} ms > ${MOTION.liteKeepP90} → 정지` }
   }
   return first
@@ -86,23 +93,24 @@ export function isMotionPref(v: unknown): v is MotionPref {
   return typeof v === 'string' && (MOTION_PREFS as readonly string[]).includes(v)
 }
 
-/** Collect rAF intervals for `ms` after `settleMs`; skips stalls and hidden-tab time. Returns a cancel function. */
+/** Collect rAF intervals for `ms` after `settleMs`; stalls are counted apart. Returns a cancel function. */
 export function sampleFrames(settleMs: number, ms: number, done: (s: FrameStats | null) => void): () => void {
   const iv: number[] = []
-  let raf = 0, last = 0
+  let raf = 0, last = 0, stall = 0
   const loop = (t: number) => {
     raf = requestAnimationFrame(loop)
-    if (last && !document.hidden) { const d = t - last; if (d > 0 && d < MOTION.stallMs) iv.push(d) }
+    if (last) { const d = t - last; if (d >= MOTION.stallMs || document.hidden) stall += Math.max(0, d); else if (d > 0) iv.push(d) }
     last = t
   }
   let timer = setTimeout(() => {
     raf = requestAnimationFrame(loop)
-    timer = setTimeout(() => { cancelAnimationFrame(raf); raf = 0; done(frameStats(iv)) }, ms)
+    timer = setTimeout(() => { cancelAnimationFrame(raf); raf = 0; done(frameStats(iv, stall, ms)) }, ms)
   }, settleMs)
   return () => { clearTimeout(timer); cancelAnimationFrame(raf) }
 }
 
-type Probe = { phase: 'pending' } | { phase: 'confirm'; first: Decision } | { phase: 'done'; decision: Decision }
+// pending.retry: windows so far that said nothing (a throttled or busy page); the next one measures again
+type Probe = { phase: 'pending'; retry: number } | { phase: 'confirm'; first: Decision } | { phase: 'done'; decision: Decision }
 
 // One 자동 measurement per page load: Home remounts and route changes reuse it; choosing 자동 again re-measures.
 let sessionDecision: Decision | null = null
@@ -122,11 +130,11 @@ export function useMotion(target: RefObject<Element | null>): Motion {
   const hidden = useDocumentHidden()
   const offscreen = useOffscreen(target)
   const idle = useIdle(MOTION.idleMs)
-  const [probe, setProbe] = useState<Probe>(() => (sessionDecision ? { phase: 'done', decision: sessionDecision } : { phase: 'pending' }))
+  const [probe, setProbe] = useState<Probe>(() => (sessionDecision ? { phase: 'done', decision: sessionDecision } : { phase: 'pending', retry: 0 }))
   const pause: PauseReason | null = hidden ? 'hidden' : offscreen ? 'offscreen' : idle ? 'idle' : null
 
   const setPref = useCallback((p: MotionPref) => {
-    if (p === 'auto') { sessionDecision = null; setProbe({ phase: 'pending' }) }
+    if (p === 'auto') { sessionDecision = null; setProbe({ phase: 'pending', retry: 0 }) }
     setStored(p)
   }, [setStored])
 
@@ -135,9 +143,11 @@ export function useMotion(target: RefObject<Element | null>): Motion {
   useEffect(() => {
     if (!measuring) return
     if (probe.phase === 'pending') {
+      const retry = probe.retry
       return sampleFrames(MOTION.settleMs, MOTION.probeMs, (s) => {
         const first = decideTier(s, false)
-        if (first.tier === 'lite') setProbe({ phase: 'confirm', first })
+        if (!first) setProbe({ phase: 'pending', retry: retry + 1 })
+        else if (first.tier === 'lite') setProbe({ phase: 'confirm', first })
         else { sessionDecision = first; setProbe({ phase: 'done', decision: first }) }
       })
     }
@@ -152,7 +162,8 @@ export function useMotion(target: RefObject<Element | null>): Motion {
   }, [measuring, probe])
 
   const auto = probe.phase === 'done' ? probe.decision
-    : probe.phase === 'confirm' ? { tier: 'lite' as const, why: `${probe.first.why} (확인 중)` } : null
+    : probe.phase === 'confirm' ? { tier: 'lite' as const, why: `${probe.first.why} (확인 중)` }
+      : probe.retry ? { tier: 'high' as const, why: '다시 측정 중 — 화면 갱신이 멈춰 있었음' } : null
   return { ...resolveTier(pref, reduced, auto, pause), pref, setPref }
 }
 
