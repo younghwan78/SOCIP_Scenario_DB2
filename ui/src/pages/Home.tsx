@@ -1,10 +1,11 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Ctx } from '../App'
 import { useAsync } from '../lib/route'
 import { getJson } from '../lib/api'
 import { experimentHref, listExperimentContexts } from '../lib/experimentContext'
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_ORDER, primaryCategory } from '../lib/guides'
 import { DOMAIN_LABEL, domainFor, type Domain } from '../lib/tunnel'
+import { MOTION_PREF_HINT, MOTION_PREF_LABEL, MOTION_PREFS, MOTION_TIER_LABEL, useMotion } from '../lib/motion'
 import { PipelineTunnel } from '../components/PipelineTunnel'
 
 import { projLabel, socLabel } from '../lib/projects'
@@ -20,8 +21,11 @@ interface Overview {
 
 export function HomePage({ ctx }: { ctx: Ctx }) {
   const item = ctx.catalog.find((c) => c.scenario_id === ctx.scenario)
-  const [domain, setDomain] = useState<Domain>(() => domainFor(item?.category))
-  const [paused, setPaused] = useState(false)
+  // Follows the scenario's type until the viewer picks one (the catalog arrives after the first paint).
+  const [picked, setDomain] = useState<Domain | null>(null)
+  const domain = picked ?? domainFor(item?.category)
+  const heroRef = useRef<HTMLDivElement>(null)
+  const motion = useMotion(heroRef)
   const overview = useAsync(() => getJson<Overview>('/explorer/overview', { project_ref: ctx.project || undefined }), [ctx.project])
   const recent = listExperimentContexts().filter((e) => e.scope.project_ref === ctx.project).slice(0, 3)
   const scope = { project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }
@@ -57,7 +61,7 @@ export function HomePage({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="home">
-      <PipelineTunnel domain={domain} paused={paused} />
+      <div className="home-hero" ref={heroRef} data-motion-tier={motion.tier}><PipelineTunnel domain={domain} tier={motion.tier} /></div>
       <section className="home-card" aria-label="시작">
         <div className="home-kicker">SoC MULTIMEDIA · SCENARIO DB</div>
         <h2>조건을 바꾸고<br />차이를 확인하세요</h2>
@@ -70,7 +74,10 @@ export function HomePage({ ctx }: { ctx: Ctx }) {
         <div className="seg sm home-seg" role="group" aria-label="pipeline 종류">
           {(Object.keys(DOMAIN_LABEL) as Domain[]).map((d) => <button key={d} className={domain === d ? 'on' : ''} onClick={() => setDomain(d)}>{DOMAIN_LABEL[d]}</button>)}
         </div>
-        <button type="button" className="home-pill" onClick={() => setPaused((p) => !p)}>{paused ? '애니메이션 재생' : '애니메이션 멈춤'}</button>
+        <div className="seg sm home-seg" role="group" aria-label="애니메이션">
+          {MOTION_PREFS.map((p) => <button key={p} type="button" className={motion.pref === p ? 'on' : ''} aria-pressed={motion.pref === p} onClick={() => motion.setPref(p)}
+            title={motion.pref === p ? `${MOTION_PREF_HINT[p]}\n지금: ${MOTION_TIER_LABEL[motion.tier]} — ${motion.why}` : MOTION_PREF_HINT[p]}>{MOTION_PREF_LABEL[p]}</button>)}
+        </div>
       </div>
 
       <section className="home-dock" aria-label="현황">
