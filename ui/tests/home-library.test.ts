@@ -1,26 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DOMAINS, RESUME_GAP_MS, domainFor, frameAdvanceMs } from '../src/lib/tunnel'
+import { BLOCKS, mapDomainFor } from '../src/lib/socmap'
 import { errClass } from '../src/lib/calibration'
 import { ipSummary, libraryApi, range } from '../src/lib/library'
 import { formatHash, parseHash } from '../src/lib/route'
 
-describe('tunnel stages', () => {
-  it('uses generic stage names; IP names only as examples', () => {
-    for (const stages of Object.values(DOMAINS)) {
-      expect(stages.length).toBeGreaterThan(3)
-      for (const s of stages) {
-        expect(s.n).toMatch(/^[A-Z0-9 ·/&-]+$/)
-        expect(['rt', 'm2m', 'mem', 'sw', 'post', 'out']).toContain(s.k)
-      }
+describe('SoC map blocks', () => {
+  it('uses generic block names; IP names only as examples', () => {
+    for (const b of Object.values(BLOCKS)) {
+      expect(b.n).toMatch(/^[A-Z0-9 ·/&-]+$/)
+      expect(['rt', 'm2m', 'mem', 'sw', 'post', 'out']).toContain(b.k)
     }
-    const names = DOMAINS.camera.map((s) => s.n).join(' ')
+    const names = Object.values(BLOCKS).map((b) => b.n).join(' ')
     expect(names).not.toMatch(/CSIS|BYRP|RGBP|MCSC|MTNR/)
   })
-  it('maps categories to a domain', () => {
-    expect(domainFor(['Camera', 'Recording'])).toBe('camera')
-    expect(domainFor(['video_playback'])).toBe('video')
-    expect(domainFor(['display'])).toBe('display')
-    expect(domainFor(undefined)).toBe('camera')
+  it('maps categories to a scenario type', () => {
+    expect(mapDomainFor(['Camera', 'Recording'])).toBe('camera')
+    expect(mapDomainFor(['video_playback'])).toBe('video')
+    expect(mapDomainFor(['Display'])).toBe('display')
+    expect(mapDomainFor(undefined)).toBe('camera')
   })
 })
 
@@ -129,19 +126,4 @@ it('classifies pre-NRT by dependencies across unequal parallel branches', async 
   const layout = topoLayout({ ips, links } as never)
   expect(layout.nodes.find((n) => n.ip.pid === 'd')?.column).toBe('pre')
   expect(layout.nodes.find((n) => n.ip.pid === 'unrelated')?.column).toBe('post')
-})
-
-describe('tunnel frame clock', () => {
-  it('advances by real time at low FPS and skips stalls', () => {
-    // 60 / 20 / 10 fps: same animation speed per second (no 50 ms cap any more)
-    for (const fps of [60, 20, 10]) {
-      let t = 0
-      for (let i = 0; i < fps; i++) t += frameAdvanceMs(1000 / fps)
-      expect(t).toBeCloseTo(1000, 6)
-    }
-    expect(frameAdvanceMs(RESUME_GAP_MS + 1)).toBe(0)   // background tab / debugger: no jump
-    expect(frameAdvanceMs(5000)).toBe(0)
-    expect(frameAdvanceMs(-3)).toBe(0)
-    expect(frameAdvanceMs(Number.NaN)).toBe(0)
-  })
 })

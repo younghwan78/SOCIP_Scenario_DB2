@@ -4,9 +4,9 @@ import { useAsync } from '../lib/route'
 import { getJson } from '../lib/api'
 import { experimentHref, listExperimentContexts } from '../lib/experimentContext'
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_ORDER, primaryCategory } from '../lib/guides'
-import { DOMAIN_LABEL, domainFor, type Domain } from '../lib/tunnel'
+import { MAP_DOMAIN_LABEL, MAP_DOMAINS, mapDomainFor, type MapDomain } from '../lib/socmap'
 import { MOTION_PREF_HINT, MOTION_PREF_LABEL, MOTION_PREFS, MOTION_TIER_LABEL, useMotion } from '../lib/motion'
-import { PipelineTunnel } from '../components/PipelineTunnel'
+import { SocMap } from '../components/SocMap'
 
 import { projLabel, socLabel } from '../lib/projects'
 import { basisApi } from '../lib/basis'
@@ -22,8 +22,8 @@ interface Overview {
 export function HomePage({ ctx }: { ctx: Ctx }) {
   const item = ctx.catalog.find((c) => c.scenario_id === ctx.scenario)
   // Follows the scenario's type until the viewer picks one (the catalog arrives after the first paint).
-  const [picked, setDomain] = useState<Domain | null>(null)
-  const domain = picked ?? domainFor(item?.category)
+  const [picked, setDomain] = useState<MapDomain | null>(null)
+  const domain = picked ?? mapDomainFor(item?.category)
   const heroRef = useRef<HTMLDivElement>(null)
   const motion = useMotion(heroRef)
   const overview = useAsync(() => getJson<Overview>('/explorer/overview', { project_ref: ctx.project || undefined }), [ctx.project])
@@ -61,18 +61,21 @@ export function HomePage({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="home">
-      <div className="home-hero" ref={heroRef} data-motion-tier={motion.tier}><PipelineTunnel domain={domain} tier={motion.tier} /></div>
-      <section className="home-card" aria-label="시작">
-        <div className="home-kicker">SoC MULTIMEDIA · SCENARIO DB</div>
-        <h2>조건을 바꾸고<br />차이를 확인하세요</h2>
-        <p>기준 scenario를 고정해 IP mode, 처리 크기, 센서를 바꾸고 성능·전력·근거를 비교합니다.</p>
-        <div className="home-experiment-actions">{[['ip_mode', 'IP 모드'], ['chain_size', '크기 · crop'], ['sensor_mode', '센서']].map(([target, label]) => <a key={target} className="btn" href={`${experimentHref('whatif', scope)}&whatif_target=${target}`}>{label} 변경</a>)}</div>
-        <a className="home-local" href={`#/explorer?project=${encodeURIComponent(ctx.project)}&scenario=${encodeURIComponent(ctx.scenario)}`}>기준 Scenario 선택 →</a>
-        {recent.length > 0 && <div className="home-recent"><b>최근 실험 이어하기</b>{recent.map((e) => <a key={`${e.scope.scenario_id}:${e.scope.variant_id}`} href={experimentHref('whatif', e.scope)}>{e.scope.variant_id} · 후보 {e.candidates.length}개</a>)}</div>}
-      </section>
+      <div className="home-top">
+        <section className="home-card" aria-label="시작">
+          <div className="home-kicker">SoC MULTIMEDIA · SCENARIO DB</div>
+          <h2>조건을 바꾸고<br />차이를 확인하세요</h2>
+          <p>기준 scenario를 고정해 IP mode, 처리 크기, 센서를 바꾸고 성능·전력·근거를 비교합니다.</p>
+          <div className="home-experiment-actions">{[['ip_mode', 'IP 모드'], ['chain_size', '크기 · crop'], ['sensor_mode', '센서']].map(([target, label]) => <a key={target} className="btn" href={`${experimentHref('whatif', scope)}&whatif_target=${target}`}>{label} 변경</a>)}</div>
+          <a className="home-local" href={`#/explorer?project=${encodeURIComponent(ctx.project)}&scenario=${encodeURIComponent(ctx.scenario)}`}>기준 Scenario 선택 →</a>
+          {recent.length > 0 && <div className="home-recent"><b>최근 실험 이어하기</b>{recent.map((e) => <a key={`${e.scope.scenario_id}:${e.scope.variant_id}`} href={experimentHref('whatif', e.scope)}>{e.scope.variant_id} · 후보 {e.candidates.length}개</a>)}</div>}
+        </section>
+        {/* the only animated area: the card and the dock sit beside / below it, never over it */}
+        <div className="home-stage" ref={heroRef} data-motion-tier={motion.tier}><SocMap domain={domain} tier={motion.tier} /></div>
+      </div>
       <div className="home-controls">
-        <div className="seg sm home-seg" role="group" aria-label="pipeline 종류">
-          {(Object.keys(DOMAIN_LABEL) as Domain[]).map((d) => <button key={d} className={domain === d ? 'on' : ''} onClick={() => setDomain(d)}>{DOMAIN_LABEL[d]}</button>)}
+        <div className="seg sm home-seg" role="group" aria-label="scenario type">
+          {MAP_DOMAINS.map((d) => <button key={d} type="button" className={domain === d ? 'on' : ''} aria-pressed={domain === d} onClick={() => setDomain(d)}>{MAP_DOMAIN_LABEL[d]}</button>)}
         </div>
         <div className="seg sm home-seg" role="group" aria-label="애니메이션">
           {MOTION_PREFS.map((p) => <button key={p} type="button" className={motion.pref === p ? 'on' : ''} aria-pressed={motion.pref === p} onClick={() => motion.setPref(p)}

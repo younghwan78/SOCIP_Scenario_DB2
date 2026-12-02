@@ -229,7 +229,7 @@ export default function App() {
         {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && route.page !== 'whatif' && <ExperimentContextBar scope={{ project_ref: project, scenario_id: scenario, variant_id: variant }} page={route.page} />}
         {catalogQ.error && route.page !== 'home' && route.page !== 'settings' && <div className="page"><div className="err">API에 연결할 수 없습니다: {catalogQ.error}<br />FastAPI(:18000)를 실행하고 <span className="mono">npm run dev</span>의 /api 프록시를 확인하세요.</div></div>}
         <Suspense fallback={route.page === 'home' /* dark like Home itself: no light flash before the title screen */
-          ? <div className="home" role="status" aria-label="화면을 불러오는 중"><div className="home-hero" /></div>
+          ? <div className="home" role="status" aria-label="화면을 불러오는 중" />
           : <div className="page" role="status">화면을 불러오는 중…</div>}>
         <ErrorBoundary pageKey={JSON.stringify([route.page, project, scenario, variant, route.params])} pageName={TITLES[route.page]}>
         {!catalogQ.error && route.page === 'explorer' && <ExplorerPage key={`${scenario}:${route.params.type ?? ''}`} ctx={ctx} />}

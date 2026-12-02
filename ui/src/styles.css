@@ -529,19 +529,14 @@ th.ref-col { background: var(--primary-soft) !important; color: var(--primary-st
 .table-x { overflow-x: auto; overflow-y: visible; }
 .ax-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
 
-/* Home — pipeline tunnel */
-.home { position: relative; display: flex; flex-direction: column; gap: 24px; flex-grow: 1; min-height: 0; overflow: auto; container-type: inline-size; background: #0B1116; color: #E8EEF0; }
-/* hero background is CSS (painted once); the canvas only clears and strokes. Also the Home loading fallback. */
-.home-hero { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 62% 48%, rgba(43,179,163,.10), rgba(11,17,22,0) 62%), #0B1116; }
-.tunnel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.tunnel-hud { position: absolute; right: 20px; top: 64px; width: 300px; box-sizing: border-box; padding: 13px 16px 14px; border-radius: 12px; background: rgba(11,17,22,.8); border: 1px solid rgba(255,255,255,.12); pointer-events: none; }
-.tunnel-hud-k { font-size: 12px; color: #9FB0B6; }
-.tunnel-hud-n { font: 600 22px var(--mono); margin: 5px 0 3px; }
-.tunnel-hud-s { font-size: 13px; color: #E8EEF0; }
-.tunnel-hud-e { font-size: 12px; color: #7C8C92; margin-top: 4px; }
-@container (max-width: 900px) { .tunnel-hud { display: none; } } /* would cover the intro card */
-/* no backdrop-filter: a blur over an animated canvas is re-run every frame */
-.home-card { position: relative; flex-shrink: 0; margin: 56px clamp(20px, 5vw, 64px) 0; width: min(400px, calc(100% - 40px)); display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 14px; background: rgba(11,17,22,.88); border: 1px solid rgba(127,214,200,.22); }
+/* Home — SoC Live Map. The page background is static CSS (also the Home loading fallback); only .home-stage animates. */
+.home { position: relative; display: flex; flex-direction: column; gap: 24px; flex-grow: 1; min-height: 0; overflow: auto; container-type: inline-size; color: #E8EEF0;
+  background: radial-gradient(55% 55% at 64% 30%, rgba(43,179,163,.14), rgba(11,17,22,0) 70%), radial-gradient(38% 40% at 90% 70%, rgba(76,141,246,.09), rgba(11,17,22,0) 70%), radial-gradient(rgba(127,214,200,.07) 1px, transparent 1.2px) 0 0 / 22px 22px, #0A0F13;
+  background-attachment: local; }
+.home-top { position: relative; flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; margin: 20px clamp(20px, 4vw, 56px) 0; min-height: clamp(340px, 50vh, 580px); }
+.home-stage { position: relative; flex: 1 1 360px; align-self: stretch; min-width: 0; min-height: 340px; }
+/* no backdrop-filter: a blur over animated content is re-run every frame */
+.home-card { position: relative; flex: 0 0 auto; margin-top: 36px; width: min(400px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 14px; background: rgba(11,17,22,.88); border: 1px solid rgba(127,214,200,.22); }
 .home-card h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; font-weight: 700; }
 .home-card p { margin: 0; font-size: 14px; line-height: 1.6; color: #B7C3C8; }
 .home-kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: #7FD6C8; }
@@ -553,6 +548,39 @@ th.ref-col { background: var(--primary-soft) !important; color: var(--primary-st
 .home-seg { background: rgba(11,17,22,.7); border-color: rgba(255,255,255,.18); }
 .home-seg button { color: #B7C3C8; }
 .home-seg button.on { background: #2BB3A3; color: #06201D; }
+/* SoC Live Map (components/SocMap.tsx): static SVG die + overlay of transform / opacity animations */
+.sm-scene { position: absolute; inset: 0; }
+.sm-fit { position: absolute; left: 0; top: 0; width: 1120px; height: 700px; transform-origin: 0 0; }
+.sm-in { position: absolute; inset: 0; }
+.sm-tilt { position: absolute; inset: 0; transform: perspective(2200px) rotateX(30deg) rotateZ(-6deg); transform-origin: 50% 55%; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.sm-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.sm-svg .sm-bn { font: 600 12px var(--mono); letter-spacing: .02em; }
+.sm-svg .sm-be { font: 10.5px var(--mono); }
+.sm-svg .sm-mt { font: 10px var(--mono); fill: #3E5A61; letter-spacing: .08em; }
+.sm-svg .sm-pn { font: 600 10.5px var(--mono); letter-spacing: .06em; }
+.sm-svg .sm-eng { font: 600 15px var(--mono); letter-spacing: .32em; fill: #1B2E34; }
+.sm-svg g.sm-blk { cursor: default; }
+.sm-ov, .sm-dust { position: absolute; inset: 0; pointer-events: none; }
+.sm-glow { position: absolute; border-radius: 7px; opacity: .15; will-change: opacity; }
+.sm-cm { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; will-change: transform, opacity; }
+.sm-rip { position: absolute; border: 1.5px solid; border-radius: 10px; will-change: transform, opacity; }
+.sm-clip { position: absolute; left: 80px; top: 50px; width: 960px; height: 600px; border-radius: 16px; overflow: hidden; }
+.sm-beam { position: absolute; top: 0; left: 0; width: 110px; height: 100%; background: linear-gradient(90deg, rgba(127,214,200,0), rgba(127,214,200,.11), rgba(127,214,200,0)); will-change: transform; }
+.sm-mote { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform, opacity; }
+.sm-focus { position: absolute; border-radius: 9px; border: 1.5px solid rgba(232,238,240,.9); box-shadow: 0 0 18px rgba(200,240,235,.45), inset 0 0 12px rgba(200,240,235,.18); opacity: 0;
+  transition: left .5s cubic-bezier(.2,.7,.2,1), top .5s cubic-bezier(.2,.7,.2,1), width .5s cubic-bezier(.2,.7,.2,1), height .5s cubic-bezier(.2,.7,.2,1), opacity .4s ease; }
+.sm-focus.on { opacity: 1; }
+.sm-hover { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; min-width: 210px; max-width: 290px; padding: 10px 13px; border-radius: 10px; background: rgba(8,14,18,.95); border: 1px solid rgba(127,214,200,.35); box-shadow: 0 14px 36px rgba(0,0,0,.45); font-size: 12px; line-height: 1.55; color: #C9D4D8; opacity: 0; transition: opacity .35s ease; }
+.sm-hover.on { opacity: 1; }
+.sm-hover b { font: 600 13px var(--mono); color: #E8EEF0; }
+.sm-hover-k { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.sm-hover-r { color: #8FA2A8; }
+.sm-info { position: absolute; right: 16px; bottom: 10px; text-align: right; font: 11.5px var(--mono); color: #7C8C92; line-height: 1.7; pointer-events: none; animation: sm-in .8s ease; }
+.sm-info b { color: #DCE5E7; font-weight: 600; }
+.sm-info span { white-space: nowrap; }
+.sm-info i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px 0 12px; vertical-align: 0; }
+@keyframes sm-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sm-info { animation: none; } .sm-tilt { transition: none; } }
 .home-dock { position: relative; flex-shrink: 0; margin: auto clamp(20px, 4vw, 56px) 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .hd-wide { grid-column: 1 / -1; overflow-x: auto; }
 .hd-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px; border-radius: 10px; background: rgba(11,17,22,.78); border: 1px solid rgba(255,255,255,.14); color: #E8EEF0; text-decoration: none; }
@@ -587,7 +615,9 @@ a.hd-row:hover span { color: #E8EEF0; }
 .hd-matrix th a:hover { color: #fff; } .hd-matrix th i { width: 8px; height: 8px; border-radius: 2px; background: var(--cat); display: inline-block; }
 .hd-matrix td.n { font-family: var(--mono); text-align: right; } .hd-matrix td.n span { color: #9FB0B6; } .hd-matrix td b { color: #E8EEF0; }
 @container (max-width: 760px) {
-  .home-card { position: relative; left: auto; top: auto; margin: 80px 20px 24px; }
+  .home-top { margin: 72px 20px 0; }
+  .home-card { margin-top: 0; width: 100%; }
+  .home-stage { flex-basis: 100%; }
   .home-controls { top: 16px; bottom: auto; left: 20px; right: 20px; flex-wrap: wrap; }
   .home-dock { position: relative; left: auto; right: auto; bottom: auto; margin: 24px 20px; grid-template-columns: 1fr; }
   .hd-matrix { display: block; overflow-x: auto; }
