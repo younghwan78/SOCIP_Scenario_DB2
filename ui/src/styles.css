@@ -531,8 +531,17 @@ th.ref-col { background: var(--primary-soft) !important; color: var(--primary-st
 
 /* Home — pipeline tunnel */
 .home { position: relative; display: flex; flex-direction: column; gap: 24px; flex-grow: 1; min-height: 0; overflow: auto; container-type: inline-size; background: #0B1116; color: #E8EEF0; }
+/* hero background is CSS (painted once); the canvas only clears and strokes. Also the Home loading fallback. */
+.home-hero { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 62% 48%, rgba(43,179,163,.10), rgba(11,17,22,0) 62%), #0B1116; }
 .tunnel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.home-card { position: relative; flex-shrink: 0; margin: 56px clamp(20px, 5vw, 64px) 0; width: min(400px, calc(100% - 40px)); display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 14px; background: rgba(11,17,22,.72); border: 1px solid rgba(127,214,200,.22); backdrop-filter: blur(6px); }
+.tunnel-hud { position: absolute; right: 20px; top: 64px; width: 300px; box-sizing: border-box; padding: 13px 16px 14px; border-radius: 12px; background: rgba(11,17,22,.8); border: 1px solid rgba(255,255,255,.12); pointer-events: none; }
+.tunnel-hud-k { font-size: 12px; color: #9FB0B6; }
+.tunnel-hud-n { font: 600 22px var(--mono); margin: 5px 0 3px; }
+.tunnel-hud-s { font-size: 13px; color: #E8EEF0; }
+.tunnel-hud-e { font-size: 12px; color: #7C8C92; margin-top: 4px; }
+@container (max-width: 900px) { .tunnel-hud { display: none; } } /* would cover the intro card */
+/* no backdrop-filter: a blur over an animated canvas is re-run every frame */
+.home-card { position: relative; flex-shrink: 0; margin: 56px clamp(20px, 5vw, 64px) 0; width: min(400px, calc(100% - 40px)); display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 14px; background: rgba(11,17,22,.88); border: 1px solid rgba(127,214,200,.22); }
 .home-card h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; font-weight: 700; }
 .home-card p { margin: 0; font-size: 14px; line-height: 1.6; color: #B7C3C8; }
 .home-kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: #7FD6C8; }
@@ -544,8 +553,6 @@ th.ref-col { background: var(--primary-soft) !important; color: var(--primary-st
 .home-seg { background: rgba(11,17,22,.7); border-color: rgba(255,255,255,.18); }
 .home-seg button { color: #B7C3C8; }
 .home-seg button.on { background: #2BB3A3; color: #06201D; }
-.home-pill { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(255,255,255,.22); background: rgba(11,17,22,.7); color: #E8EEF0; font-size: 12px; cursor: pointer; }
-.home-pill:hover { border-color: #7FD6C8; }
 .home-dock { position: relative; flex-shrink: 0; margin: auto clamp(20px, 4vw, 56px) 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .hd-wide { grid-column: 1 / -1; overflow-x: auto; }
 .hd-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px; border-radius: 10px; background: rgba(11,17,22,.78); border: 1px solid rgba(255,255,255,.14); color: #E8EEF0; text-decoration: none; }
