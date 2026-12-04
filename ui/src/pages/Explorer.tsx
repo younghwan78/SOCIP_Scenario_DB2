@@ -169,6 +169,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
       render: (r) => { const p = cov(r.variant_id)?.current_prediction; if (!covQ.data) return null
         if (!p) return <span className="faint">—</span>
         const f = freshnessOf(p)
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- click-to-copy shortcut; the id is plain selectable text too
         return <span style={{ cursor: 'copy', display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={(e) => { e.stopPropagation(); copyId(p.id) }}>
           {/* exceptions only: ✓ (normal) / ? (not decidable) / … (checking) stay in the hover, not in the cell */}
           {!(freshPending && !p.freshness) && (f.level === 'basis' || f.level === 'data') && <span className={`fr fr-${f.level}`}>{f.text}</span>}
@@ -205,8 +206,8 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
     { key: 'load', label: 'Load', width: 84, firstDir: -1, sort: (r) => (r.severity ? SEVERITY_RANK[r.severity] ?? 0 : null), render: (r) => r.severity && <span className={`badge load-${r.severity}`}>{r.severity}</span> },
     { key: 'delta', label: '다른 조건', width: 84, align: 'right', firstDir: -1, headTitle: '기준 variant(파생은 부모)와 값이 다른 조건 수 — 노란 셀이 그 조건', sort: (r) => (r.variant_id === reference ? 0 : diffOf(r).size), render: (r) => <span className="mono">{r.variant_id === reference ? 0 : diffOf(r).size}</span> },
     { key: 'open', label: '', width: 124, render: (r) => <span style={{ display: 'inline-flex', gap: 8 }}>
-      <a href="#" onClick={(e) => { e.preventDefault(); ctx.navigate('pipeline', { scenario: r.scenario_id, variant: r.variant_id }) }}>Pipeline</a>
-      {behavior.get(r.scenario_id)?.has(r.variant_id) && <a href="#" title="full-stack timing · cadence · processing flow" onClick={(e) => { e.preventDefault(); ctx.navigate('behavior', { scenario: r.scenario_id, variant: r.variant_id }) }}>Behavior</a>}</span> },
+      <button type="button" className="link-btn a-like" onClick={() => ctx.navigate('pipeline', { scenario: r.scenario_id, variant: r.variant_id })}>Pipeline</button>
+      {behavior.get(r.scenario_id)?.has(r.variant_id) && <button type="button" className="link-btn a-like" title="full-stack timing · cadence · processing flow" onClick={() => ctx.navigate('behavior', { scenario: r.scenario_id, variant: r.variant_id })}>Behavior</button>}</span> },
   ]
   // G-07: all-empty / single-value data columns are hidden by default (over the base list, not the facet filter)
   const [showIdle, setShowIdle] = usePref('explorer.idleCols', false)

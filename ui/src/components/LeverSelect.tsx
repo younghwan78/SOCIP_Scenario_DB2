@@ -41,7 +41,7 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
   la: LeverAnalysis; battery: Battery; runId: string; scenarioId: string; variantId: string; projectRef?: string | null
   readOnly: boolean; sel: Selection; setSel: (s: Selection) => void
 }) {
-  const points = la.points ?? []
+  const points = useMemo(() => la.points ?? [], [la.points])
   const guard = useRegistrationGuard([{ scenario_id: scenarioId, variant_id: variantId }], projectRef, runId)
   const base = la.baseline!
   const keep = la.milestones?.neutral

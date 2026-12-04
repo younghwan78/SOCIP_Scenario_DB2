@@ -236,6 +236,7 @@ export function DataTable<T>({ id, columns: allColumns, rows: allRows, groups: a
                     <span className="th-label">{c.label}</span>
                     <span className="sort-ind" aria-hidden="true">{active ? (sort!.dir === 1 ? '▲' : '▼') : '↕'}</span>
                   </button> : <span className="th-in"><span className="th-label">{c.label}</span></span>}
+                  {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- a focusable separator is the ARIA splitter (arrow keys resize) */}
                   <span className="col-resizer" role="separator" aria-label={`${typeof c.label === 'string' ? c.label || '열' : '열'} 폭 조절`} tabIndex={0} aria-orientation="vertical" aria-valuemin={c.minWidth ?? 48} aria-valuemax={900} aria-valuenow={widthOf(c)} aria-valuetext={`${widthOf(c)}px`} title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => {

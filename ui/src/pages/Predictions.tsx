@@ -39,7 +39,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
   const all = !sf
   const [tick, setTick] = useState(0)
   const q = useAsync(() => archApi.board(undefined, ctx.project || undefined), [ctx.project, tick])
-  const allRows = q.data?.rows ?? []
+  const allRows = useMemo(() => q.data?.rows ?? [], [q.data])
   const ppQ = useAsync(() => (ctx.params.rc ? calibrationApi.powerParams().catch(() => []) : Promise.resolve([])), [ctx.params.rc])
   const rows = sf ? allRows.filter((r) => r.scenario_id === sf) : allRows
   const battery = useBattery(ctx.project, ctx.params.cfg)
@@ -101,8 +101,8 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
     { key: 'range', label: 'range mW', width: 100, align: 'right', firstDir: -1, sort: (r) => (r.distribution ? r.distribution.total_mw.max - r.distribution.total_mw.min : 0), render: (r) => r.distribution ? <span className="mono">{fmt(r.distribution.total_mw.min, 0)}–{fmt(r.distribution.total_mw.max, 0)}</span> : '—' },
     { key: 'src', label: '출처 · 선택 규칙 · 대안', width: 300, sort: (r) => r.run_created_at ?? '', title: (r) => `${r.run_id}\n${r.case_key}${r.reason ? `\n사유: ${r.reason}` : ''}`, render: (r) => <span style={{ fontSize: 12 }}><span className="mono">{r.run_title ?? r.run_id}</span> · <span className={`badge ${r.selected_by === 'user' ? 'v-warn' : 'v-ok'}`}>{r.selection_rule}</span> · <span className="faint">1/{r.eligible_cases?.toLocaleString()}</span></span> },
     { key: 'cond', label: '조건', width: 250, sort: (r) => conditionText(r.condition), title: (r) => `${conditionText(r.condition)}${r.condition?.config_profile_ref ? `\nprofile ${r.condition.config_profile_ref}` : ''}\n클릭 = ${r.condition?.applied_options?.length ? '적용 option이 저장된 조합 탐색' : 'Timing Budget'}에서 열기`,
-      render: (r) => <a href="#" style={{ fontSize: 12 }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (r.condition?.applied_options?.length) ctx.navigate('explore', { run: r.run_id, v: variantKey(r) }); else ctx.navigate('timing', conditionParams(r)) }}>
-        <span className="mono faint">{conditionText(r.condition)}</span> <span>→</span></a> },
+      render: (r) => <button type="button" className="link-btn a-like" style={{ fontSize: 12 }} onClick={(e) => { e.stopPropagation(); if (r.condition?.applied_options?.length) ctx.navigate('explore', { run: r.run_id, v: variantKey(r) }); else ctx.navigate('timing', conditionParams(r)) }}>
+        <span className="mono faint">{conditionText(r.condition)}</span> <span>→</span></button> },
     { key: 'comp', label: 'Comp', width: 56, align: 'right', firstDir: -1, sort: (r) => r.compression.length, title: (r) => r.compression.join(', '), render: (r) => r.compression.length },
     { key: 'dvfs', label: 'DVFS', width: 160, sort: (r) => levels(r.dvfs), render: (r) => <span className="mono faint">{levels(r.dvfs)}</span> },
     { key: 'ver', label: '검증', width: 64, align: 'right', sort: (r) => Math.abs(r.verified?.delta_pct ?? 99), render: (r) => (r.verified ? <span style={{ color: r.verified.ok ? 'var(--primary-strong)' : 'var(--del-text)' }}>{r.verified.ok ? '✓' : '✗'}</span> : '—') },
@@ -297,7 +297,7 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
             <td style={{ fontSize: 12 }}>{x.dominant.part} {(100 * x.dominant.share).toFixed(0)}%</td>
             <td style={{ minWidth: 340 }}><ul className="risk-list">{x.risks.length ? x.risks.map((k) => <li key={k.text}><span className="rk">{KIND_LABEL[k.kind]}</span><span>{k.text}</span></li>) : <li className="faint">—</li>}</ul></td>
             <td style={{ minWidth: 300 }}><ul className="risk-list">{x.focus.slice(0, 3).map((f) => <li key={f.text}>
-              {f.page ? <a href="#" onClick={(e) => { e.preventDefault(); e.stopPropagation(); go(f.page, x.row) }}>{f.text}</a> : f.text}
+              {f.page ? <button type="button" className="link-btn a-like" onClick={(e) => { e.stopPropagation(); go(f.page, x.row) }}>{f.text}</button> : f.text}
               {f.gain_mw ? <span className="mono" style={{ color: 'var(--primary-strong)' }}> {f.gain_mw.toFixed(0)} mW</span> : null}</li>)}</ul></td>
           </tr>))}</tbody>
       </table></div>

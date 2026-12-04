@@ -111,10 +111,11 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
   const generation = useRef(0)
   const entryApplied = useRef(false)
   const loadedExpected = useRef<Pick<PreviewRequest, 'expected_baseline_hash' | 'expected_analysis_hash'> | null>(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- bumping the live generation on unmount is the point
   useEffect(() => { live.current = true; return () => { live.current = false; generation.current++ } }, [])
   useEffect(() => {
     if (t) updateExperimentContext(scope, { baseline_hash: t.baseline_hash, analysis_hash: t.analysis_hash, basis_label: String(t.model_lineage?.basis_code ?? t.model_lineage?.basis_ref ?? t.model_lineage?.config_profile_ref ?? '서버 모델 기준') })
-  }, [t, scope.project_ref, scope.scenario_id, scope.variant_id])
+  }, [t, scope.project_ref, scope.scenario_id, scope.variant_id]) // eslint-disable-line react-hooks/exhaustive-deps -- scope keyed by its three ids
   const run = async (action: (active: () => boolean) => Promise<void>) => {
     if (busyRef.current) return
     const sequence = generation.current
@@ -190,7 +191,7 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
     const catalogOption = selected?.options?.find((o) => (o.sensor_binding?.catalog_ref === entry.whatif_catalog || o.ip_ref === entry.whatif_catalog) && o.supported !== false)
     if (entry.whatif_catalog && catalogOption) { next.option = catalogOption.id; if (catalogOption.sensor_binding) next.sensor_binding = catalogOption.sensor_binding }
     updateChanges(upsertChange(changes, next))
-  }, [t, kinds, entry.experiment, entry.whatif_target, entry.whatif_node, entry.whatif_ip, entry.whatif_catalog])
+  }, [t, kinds, entry.experiment, entry.whatif_target, entry.whatif_node, entry.whatif_ip, entry.whatif_catalog]) // eslint-disable-line react-hooks/exhaustive-deps -- applies the entry link once per target / entry, not on every change edit
   return <>
     <BaselineCard targets={t} scope={scope} result={resp?.result} />
     {restored?.changes.length ? <p className="faint">이 탭에서 작업하던 조건을 복원했습니다. 현재 기준으로 계산한 뒤 비교하세요.</p> : null}

@@ -386,8 +386,8 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               {st && <div className="kv"><span>frame 기준 평균</span><span className="mono">+{st.offset.toFixed(2)} · {st.dur.toFixed(2)} ms ({st.durMin.toFixed(2)}–{st.durMax.toFixed(2)}, n{st.n})</span></div>}
               <h5 style={{ marginTop: 10 }}>Flows</h5>
               <div style={{ fontSize: 13, lineHeight: 1.8 }}>
-                {flowsOf('in').map((s) => <div key={`i${s.id}`}><span className="faint">Preceding</span> · <a href="#" onClick={(e) => { e.preventDefault(); selectSlice(s) }}>{s.label} f{s.frame}</a></div>)}
-                {flowsOf('out').map((s) => <div key={`o${s.id}`}><span className="faint">Following</span> · <a href="#" onClick={(e) => { e.preventDefault(); selectSlice(s) }}>{s.label} f{s.frame}</a></div>)}
+                {flowsOf('in').map((s) => <div key={`i${s.id}`}><span className="faint">Preceding</span> · <button type="button" className="link-btn a-like" onClick={() => selectSlice(s)}>{s.label} f{s.frame}</button></div>)}
+                {flowsOf('out').map((s) => <div key={`o${s.id}`}><span className="faint">Following</span> · <button type="button" className="link-btn a-like" onClick={() => selectSlice(s)}>{s.label} f{s.frame}</button></div>)}
                 {!flowsOf('in').length && !flowsOf('out').length && <span className="faint">연결된 flow 없음</span>}
               </div>
             </> : <div className="faint" style={{ fontSize: 13 }}>timing slice 또는 그래프 노드를 선택하세요.</div>}
@@ -418,7 +418,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               {selectedIp.mode && <div className="kv"><span>Mode</span><span className="mono">{selectedIp.mode}</span></div>}
               {selectedIp.sw && <div className="kv"><span>SW time (정의)</span><span className="mono">{selectedIp.sw.mean} ms ({selectedIp.sw.min}–{selectedIp.sw.max}) · {selectedIp.sw.source}</span></div>}
               {selectedIp.flags.map(([k, v]) => <div key={k} className="kv"><span>{k}</span><span className="mono">{v}</span></div>)}
-              <a href="#" style={{ fontSize: 12 }} onClick={(e) => { e.preventDefault(); openIpInternal() }}>IP 내부 보기 →</a>
+              <button type="button" className="link-btn a-like" style={{ fontSize: 12 }} onClick={() => openIpInternal()}>IP 내부 보기 →</button>
             </> : <span className="faint" style={{ fontSize: 13 }}>그래프 노드, timing slice, 표 행 중 하나를 선택하면 서로 연동됩니다.</span>}
           </div>
           <div style={{ borderRight: 0 }}>

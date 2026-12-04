@@ -98,8 +98,8 @@ function NoBehavior({ ctx }: { ctx: Ctx }) {
   const idx = useAsync(() => api.behaviorIndex(ctx.project).catch(() => []), [ctx.project])
   const here = (idx.data ?? []).filter((e) => e.scenario_ref === ctx.scenario)
   const others = (idx.data ?? []).filter((e) => e.scenario_ref !== ctx.scenario)
-  const link = (e: BehaviorEntry) => <a key={`${e.scenario_ref}/${e.variant_ref}`} href="#" className="chip" onClick={(ev) => { ev.preventDefault(); ctx.navigate(undefined, { scenario: e.scenario_ref, variant: e.variant_ref, slice: undefined, flow: undefined }) }}>
-    {e.scenario_ref === ctx.scenario ? '' : `${e.scenario_ref} · `}{e.variant_ref}</a>
+  const link = (e: BehaviorEntry) => <button type="button" key={`${e.scenario_ref}/${e.variant_ref}`} className="chip chip-btn" onClick={() => { ctx.navigate(undefined, { scenario: e.scenario_ref, variant: e.variant_ref, slice: undefined, flow: undefined }) }}>
+    {e.scenario_ref === ctx.scenario ? '' : `${e.scenario_ref} · `}{e.variant_ref}</button>
   return <div className="empty" style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
     <span>이 variant에는 Behavior data가 없습니다. 계층(layer)이 붙은 full-stack timeline이나 hand-off 순서(sdb.handoff/1)를 가진 측정 evidence를 import하면 채워집니다 (scenario_db.meas_import fullstack --handoff).</span>
     {here.length > 0 && <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>같은 scenario의 등록 variant: {here.map(link)}</span>}

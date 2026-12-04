@@ -118,7 +118,7 @@ function RunForm({ ctx, onDone }: { ctx: Ctx; onDone: (r: RunDetail) => void }) 
     } catch (e) { notify({ kind: 'error', text: e instanceof Error ? e.message : String(e) }) } finally { setBusy(false) }
   }
   const byCat = useMemo(() => {
-    const g: Record<string, typeof ctx.catalog> = {}
+    const g: Record<string, Ctx['catalog']> = {}
     ctx.catalog.forEach((c) => { const k = c.category[0] ?? 'etc'; (g[k] ??= []).push(c) })
     return g
   }, [ctx.catalog])

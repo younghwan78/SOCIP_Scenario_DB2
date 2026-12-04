@@ -67,7 +67,7 @@ export function ConditionBar({ cond, verdict, onSaveEvidence, onRegister, onOpen
         <button className="btn tb-mini primary" disabled={!reason.trim() || act.status === 'busy' || !canRegister} onClick={() => { setAsking(false); run(() => onRegister(reason.trim()), { label: '예측 현황 →', onClick: onOpenPredictions }) }}>등록</button>
         <button className="btn tb-mini" onClick={() => setAsking(false)}>취소</button></span>}
     {act.status === 'busy' && <span className="faint">처리 중…</span>}
-    {act.status === 'done' && <span className="faint">{act.text}{act.link && <> · <a href="#" onClick={(e) => { e.preventDefault(); act.link!.onClick() }}>{act.link.label}</a></>}</span>}
+    {act.status === 'done' && <span className="faint">{act.text}{act.link && <> · <button type="button" className="link-btn a-like" onClick={() => act.link!.onClick()}>{act.link.label}</button></>}</span>}
     {act.status === 'error' && <span className="err" style={{ margin: 0 }}>{act.text}</span>}
   </div>
 }

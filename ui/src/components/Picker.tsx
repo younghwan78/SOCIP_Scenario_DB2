@@ -126,7 +126,9 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
   const hdrValues = [...new Set(rows.map((r) => r.design_conditions.hdr).filter(Boolean).map(String))].sort()
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- backdrop click closes; Escape closes from the keyboard
     <div className="backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the dialog owns its keyboard (arrows, Enter, Escape) */}
       <div className="dialog" role="dialog" aria-modal="true" aria-label="Variant 찾기" onKeyDown={onKey}>
         <div className="dialog-head">
           <Icon name="search" size={18} />
@@ -201,6 +203,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
 
 function Row({ r, active, pinned, onPin, onPick }: { r: VariantRow; active: boolean; pinned: boolean; onPin: (v: string) => void; onPick: (r: VariantRow, compare?: boolean) => void }) {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- rows are picked with arrow keys + Enter in the search field
     <div className={`pick-row ${active ? 'active' : ''}`} role="button" tabIndex={-1} onClick={(e) => onPick(r, e.shiftKey)}>
       <button className="btn" style={{ padding: '2px 6px', minHeight: 0, color: pinned ? 'var(--primary)' : 'var(--disabled)' }} aria-label={pinned ? 'pin 해제' : 'pin'}
         onClick={(e) => { e.stopPropagation(); onPin(r.variant_id) }}><Icon name="star" size={13} /></button>

@@ -40,6 +40,7 @@ interface ResizerProps {
 export function Resizer({ axis, onResize, onStart, onReset, label, className = '' }: ResizerProps) {
   const start = useRef<number | null>(null)
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- focusable separator = ARIA splitter (arrow keys resize)
     <div className={`resizer resizer-${axis} ${className}`} role="separator" aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'} aria-label={label} tabIndex={0}
       title={`${label} · drag로 조절 · 더블클릭 = 기본값`}
       onPointerDown={(e) => {

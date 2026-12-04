@@ -43,7 +43,7 @@ export function WhatIfSweep({ scope, targets, changes, settings, onLoad }: { sco
         changes: changes.filter((_, index) => !axes.some((axis) => axis.index === index)), axes: parsed, constraints, comparison }
       return { body, count, error: null }
     } catch (e) { return { body: null, count: 0, error: errorText(e) } }
-  }, [axes, changes, kinds, settings, targets.baseline_hash, targets.analysis_hash, constraints, comparison, scope.project_ref, scope.scenario_id, scope.variant_id])
+  }, [axes, changes, kinds, settings, targets.baseline_hash, targets.analysis_hash, constraints, comparison, scope.project_ref, scope.scenario_id, scope.variant_id]) // eslint-disable-line react-hooks/exhaustive-deps -- scope keyed by its three ids
   const signature = built.body ? JSON.stringify(built.body) : null
   const result = job?.result
   const outdated = !!result && (result.baseline_hash !== targets.baseline_hash || (!!targets.analysis_hash && result.analysis_hash !== targets.analysis_hash) || (!!runSignature && signature !== runSignature))

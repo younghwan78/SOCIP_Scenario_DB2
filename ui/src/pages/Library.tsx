@@ -63,7 +63,7 @@ function DvfsTab({ ctx }: { ctx: Ctx }) {
   const t = tables.find((x) => x.id === ctx.params.sel) ?? tables[0]
   const doms = t ? Object.keys(t.domains).sort() : []
   const dom = doms.includes(ctx.params.dom ?? '') ? ctx.params.dom! : doms[0]
-  const levels = t && dom ? t.domains[dom].levels : []
+  const levels = useMemo(() => (t && dom ? t.domains[dom].levels : []), [t, dom])
   const asvs = useMemo(() => [...new Set(levels.flatMap((l) => Object.keys(l.voltages)))].sort((a, b) => Number(a) - Number(b)), [levels])
   const note = t?.source && typeof t.source === 'object' ? String((t.source as Record<string, unknown>).note ?? '') : ''
   return <div className="tb-grid">

@@ -61,7 +61,7 @@ export function useExperimentContext(scope: WhatIfScope): ExperimentContext | un
     const update = () => setState({ key, principal, value: readExperimentContext(scope) })
     update(); window.addEventListener(EVENT, update); window.addEventListener('storage', update)
     return () => { window.removeEventListener(EVENT, update); window.removeEventListener('storage', update) }
-  }, [key, principal])
+  }, [key, principal]) // eslint-disable-line react-hooks/exhaustive-deps -- scope is keyed by `key`
   return state.key === key && state.principal === principal ? state.value : readExperimentContext(scope)
 }
 export function experimentHref(page: Page, scope: WhatIfScope, experimentId?: string): string {

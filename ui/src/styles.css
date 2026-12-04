@@ -1036,6 +1036,9 @@ tr.wi-fail th, tr.wi-fail td { color: var(--del-text, #B91C1C); }
 .power-chip.v-fail { border-color: #E3A39A; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--primary-strong); cursor: pointer; font: inherit; text-align: left; }
 .link-btn:hover { text-decoration: underline; }
+/* a button that keeps the look of the <a href="#"> it replaced (lint: anchor-is-valid) */
+.link-btn.a-like { color: var(--primary); text-decoration: underline; }
+.link-btn.a-like:hover { color: var(--primary-strong); }
 .meas-pop .bd-table td, .meas-pop .bd-table th { padding: 3px 6px; }
 /* What-if lever palette · combine (pages/ScenarioWhatIf.tsx) */
 .wi-palette { display: grid; gap: 4px; margin: 4px 0 8px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--surface-soft, #FAF8F4); }

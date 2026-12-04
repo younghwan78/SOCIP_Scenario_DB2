@@ -38,6 +38,7 @@ export function Card({ id, title, note, children, actions, defaultWide = false, 
   const resetHeight = () => { if (ref.current) ref.current.style.height = ''; setHeight(null) }
   const name = typeof title === 'string' ? title : id
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- records the CSS-resize height after a drag (mouse only by nature)
     <section ref={ref} className={`panel tb-card ${wide ? 'wide' : ''}${folded ? ' folded' : ''}`} aria-label={name}
       style={folded ? undefined : { minHeight, ...(height ? { height } : {}) }} onMouseUp={keepHeight}>
       <div className="tb-card-head">

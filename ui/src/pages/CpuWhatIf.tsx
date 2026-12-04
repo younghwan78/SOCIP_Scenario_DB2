@@ -116,7 +116,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
   useEffect(() => {
     if (!inputs.data?.topologies.length || targetPicked.current) return
     setTarget(rankTopologies(inputs.data.topologies, prof)[0].id)
-  }, [inputs.data, prof]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [inputs.data, prof])
 
   const request = (taskEdits = edits, dsu = dsuReq): CpuSweepRequest => {
     const pick = (k: 'budget' | 'growth' | 'threads') => Object.fromEntries(Object.entries(taskEdits)
