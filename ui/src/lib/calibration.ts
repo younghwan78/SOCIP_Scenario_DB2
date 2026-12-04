@@ -3,6 +3,7 @@ import { getJson, postJson } from './api'
 import { currentReadSignal } from './readRequestScope'
 import type { CategoryFit } from './provenance'
 import type { ClockView } from './clockResidency'
+import { num } from './format'
 
 export type Category = 'cpu' | 'ip' | 'bw' | 'other'
 export interface Total { mean: number | null; std: number | null; p95: number | null; ci_95: number[] | null; n: number | null }
@@ -121,7 +122,7 @@ export function simTooltip(c: Coverage): string {
   const sims = c.simulations ?? []
   if (!sims.length) return `simulation evidence ${c.simulation}건`
   return [`simulation evidence ${sims.length}건 (최신순, ▶ = 대표)`,
-    ...sims.slice(0, 6).map((s) => `${s.shown ? '▶' : ' '} ${dayOf(s.at)} · ${s.tool ?? 'sim'} v${s.tool_version ?? '?'}${s.source ? ` (${s.source})` : ''} · SW ${s.sw_baseline_ref ?? '—'}${s.total_mw != null ? ` · ${s.total_mw.toFixed(0)} mW` : ''}${s.by ? ` · by ${s.by}` : ''}\n    ${s.id}`),
+    ...sims.slice(0, 6).map((s) => `${s.shown ? '▶' : ' '} ${dayOf(s.at)} · ${s.tool ?? 'sim'} v${s.tool_version ?? '?'}${s.source ? ` (${s.source})` : ''} · SW ${s.sw_baseline_ref ?? '—'}${s.total_mw != null ? ` · ${num(s.total_mw, 0)} mW` : ''}${s.by ? ` · by ${s.by}` : ''}\n    ${s.id}`),
     ...(sims.length > 6 ? [`… 외 ${sims.length - 6}건`] : [])].join('\n')
 }
 export function predictionTooltip(p: CoveragePrediction, short?: string, checking = false): string {
@@ -134,7 +135,7 @@ export function predictionTooltip(p: CoveragePrediction, short?: string, checkin
     p.sw ? (p.sw.source === 'measured' ? `SW timing ${p.sw.label} — 실측 trace ${p.sw.measurement_ref ?? ''} (${p.sw.ref})`
       : `SW timing ${p.sw.label} — scenario 정의값(assumed)${p.sw.hash ? `, 사용한 값의 hash #${p.sw.hash}` : ' (이전 run: 사용 값 미기록)'} · SW 버전과 무관`) : null,
     !p.freshness && checking ? '상태 확인 중' : `상태 ${f.text} — ${f.detail.join(' · ')}`,
-    p.total_mw != null ? `total ${p.total_mw.toFixed(0)} mW` : null,
+    p.total_mw != null ? `total ${num(p.total_mw, 0)} mW` : null,
     p.selection_rule ? `선정 ${p.selection_rule}${p.selected_by ? ` (${p.selected_by})` : ''}` : null,
     p.run ? `조합 탐색 run ${shortId(p.run)}` : null,
     p.dvfs_table_ref ? `DVFS ${p.dvfs_table_ref}` : null,
@@ -148,13 +149,13 @@ export const swDiffers = (c: Coverage, m: CoverageMeas) => { const p = predSw(c)
 export function measCellKey(c: Coverage | undefined): string | null {
   const m = shownMeas(c)
   if (!c || !m) return c && (c.measurement || c.synthetic) ? (c.measurement ? '실측' : '합성') : null
-  return `${m.synthetic ? '합성 ' : ''}${(m.at ?? '').slice(5, 10).replace('-', '/') || '날짜?'}${m.total_mw != null ? ` · ${m.total_mw.toFixed(0)}` : ''}${swDiffers(c, m) ? ' · SW≠' : ''}`
+  return `${m.synthetic ? '합성 ' : ''}${(m.at ?? '').slice(5, 10).replace('-', '/') || '날짜?'}${m.total_mw != null ? ` · ${num(m.total_mw, 0)}` : ''}${swDiffers(c, m) ? ' · SW≠' : ''}`
 }
 export function measTooltip(c: Coverage): string {
   const ms = c.measurements ?? []
   if (!ms.length) return `실제 측정 ${c.measurement}건 · 합성 ${c.synthetic}건`
   return [`측정 evidence ${ms.length}건 (▶ = 대표: 최신 실측 → 합성 순)`,
-    ...ms.slice(0, 6).map((m) => `${m.shown ? '▶' : ' '} ${dayOf(m.at)} · ${m.synthetic ? '합성' : '실측'} · ${m.silicon_rev ?? '—'} · SW ${m.sw_baseline_ref ?? '—'}${m.build_id ? ` · ${m.build_id}` : ''}${m.total_mw != null ? ` · ${m.total_mw.toFixed(0)} mW` : ' · power 없음'}\n    ${m.id}`),
+    ...ms.slice(0, 6).map((m) => `${m.shown ? '▶' : ' '} ${dayOf(m.at)} · ${m.synthetic ? '합성' : '실측'} · ${m.silicon_rev ?? '—'} · SW ${m.sw_baseline_ref ?? '—'}${m.build_id ? ` · ${m.build_id}` : ''}${m.total_mw != null ? ` · ${num(m.total_mw, 0)} mW` : ' · power 없음'}\n    ${m.id}`),
     ...(ms.length > 6 ? [`… 외 ${ms.length - 6}건`] : [])].join('\n')
 }
 /** S5: power coefficient fit (per category k through the origin) and the params versions it publishes. */

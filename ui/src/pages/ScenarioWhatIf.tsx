@@ -12,6 +12,7 @@ import { BaselineCard, CandidateBench, ImpactPreview, PowerCoverage, ResultState
 import { readExperimentContext, updateExperimentContext } from '../lib/experimentContext'
 import { WhatIfSweep } from '../components/WhatIfSweep'
 import { notify } from '../lib/status'
+import { num } from '../lib/format'
 
 const ASK_FALLBACK: { ask: AskKind; label: string; description: string }[] = [
   { ask: 'what_if', label: '조건 바꿔보기', description: 'DVFS level · IP clock · 크기 · FPS를 바꾸면 timing · 전력 · BW가 어떻게 되나' },
@@ -426,7 +427,7 @@ function ChangeEditor({ change, kinds, targets, disabled, onChange, onRemove, in
         : <><label>{valueLabel}<input className="input" aria-label={valueAria} type="number" min={1} max={kind?.max_value ?? undefined} step={change.target === 'history_interval' ? 1 : undefined} value={change.value ?? ''} onChange={(e) => onChange({ ...change, value: Number(e.target.value) })} /></label>
           {change.target === 'fps' && <span className="wi-presets">{FPS_PRESETS.map((v) => <button key={v} type="button" className={`btn tb-mini ${change.value === v ? 'on' : ''}`} onClick={() => onChange({ ...change, value: v })}>{v}</button>)}</span>}
           {change.target === 'history_interval' && <span className="wi-presets">{[1, 2, 3, 4].map((n) => <button key={n} type="button" className={`btn tb-mini ${change.value === n ? 'on' : ''}`} onClick={() => onChange({ ...change, value: n })}>{n === 1 ? '매 frame' : `${n} frame`}</button>)}
-            <span className="faint">{targets.fps ? `previous DMA 갱신 ${(targets.fps / (change.value || 1)).toFixed(1)} fps` : ''} · TNR core 처리는 매 frame 유지</span></span>}
+            <span className="faint">{targets.fps ? `previous DMA 갱신 ${num(targets.fps / (change.value || 1), 1)} fps` : ''} · TNR core 처리는 매 frame 유지</span></span>}
           {change.target === 'node_clock_mhz' && node?.clock_mhz && <span className="wi-presets">{[-20, -10, 10, 20].map((p) => <button key={p} type="button" className="btn tb-mini" onClick={() => onChange({ ...change, value: Math.round(node.clock_mhz! * (1 + p / 100) * 10) / 10 })}>{p > 0 ? '+' : ''}{p}%</button>)}
             <span className="faint">현재 {node.clock_mhz} MHz · 하한이므로 현재보다 낮추면 효과 없음{node.dvfs_group ? ` (낮추려면 DVFS level ${node.dvfs_group})` : ''}</span></span>}</>}
     {sizeError && <span className="wi-geometry-error" role="status">{sizeError}</span>}
@@ -452,7 +453,7 @@ function CombineView({ combo, dirty, condition }: { combo: CombineResult; dirty:
       <tbody>{rows.map((r) => { const d = r.delta?.modeled_power_mw ?? null, best = r.key === star, trade = r.key === tradeKey
         return <tr key={r.key} className={`${best ? 'wi-focus' : ''} ${r.feasible ? '' : 'wi-fail'}`}>
           <th>{best ? '★ ' : trade ? '◆ ' : ''}{name(r.levers)}</th>
-          <td className="mono">{d == null ? '—' : `${d >= 0 ? '+' : ''}${fmt(d, 1)}`}{d != null && base ? <span className="faint"> ({((d / base) * 100).toFixed(1)}%)</span> : null}</td>
+          <td className="mono">{d == null ? '—' : `${d >= 0 ? '+' : ''}${fmt(d, 1)}`}{d != null && base ? <span className="faint"> ({num((d / base) * 100, 1)}%)</span> : null}</td>
           <td>{d != null && <svg width={150} height={10} aria-hidden="true"><line x1={((0 - lo) / span) * 150} x2={((0 - lo) / span) * 150} y1={0} y2={10} stroke="#9A9387" />
             <rect x={(Math.min(0, d) - lo) / span * 150} width={Math.abs(d) / span * 150} y={1} height={8} fill={d <= 0 ? '#009E73' : '#D55E00'} /></svg>}</td>
           {(['ip_power_mw', 'memory_power_mw', 'cpu_power_mw'] as const).map((k) => <td key={k} className="mono">{r.delta ? fmt(r.delta[k], 1) : '—'}</td>)}

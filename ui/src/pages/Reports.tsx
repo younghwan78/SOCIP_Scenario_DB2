@@ -10,6 +10,7 @@ import { ReportList, toStaleState } from '../components/ReportList'
 import { ReportToc, frameDocument, readSections } from '../components/ReportToc'
 import { stripCommonPrefix } from '../lib/idLabels'
 import { pressRow } from '../lib/pressable'
+import { num } from '../lib/format'
 
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [tick, setTick] = useState(0)
@@ -60,7 +61,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       <CandidateReview scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} exportable />
       {portfolio.length > 0 && <section className="panel" style={{ padding: '10px 12px' }} aria-label="과제 현황">
         <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', marginBottom: 6, flexWrap: 'wrap' }}>
-          <b>과제 현황</b><span className="faint" style={{ fontSize: 12 }}>과제별 최신 과제 보고서 · 고객 기준 3항목 · 열린 risk · 예측 신뢰도 · 행 클릭 = 그 보고서</span>
+          <b>과제 현황</b><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>과제별 최신 과제 보고서 · 고객 기준 3항목 · 열린 risk · 예측 신뢰도 · 행 클릭 = 그 보고서</span>
         </div>
         <div className="table-x"><table className="tb-mini-table pf-table" style={{ width: '100%' }}>
           <thead><tr><th>SoC · 과제</th><th>최근 과제 보고서</th><th>① fps</th><th>② 전과제 대비 (이하 · 유사 · 조건부 · 초과 · 불가)</th><th title='지속 전류 정책이 있으면 한도 이내 / 전체 (초과 · 주의), 없으면 발열 감시 −10% 가능 / 감시 variant'>③ 발열 (지속 전류 · −10%)</th><th>열린 risk (C · H · M)</th><th>신뢰도</th><th>등록 예측 mW</th></tr></thead>
@@ -75,10 +76,10 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
               <td className="faint">{r ? `${r.generated_at?.slice(0, 10)} · ${r.status}` : '과제 보고서 없음'}</td>
               <td className={`pf-cell ${fpsCls}`}>{s ? `${s.fps.ok} / ${s.fps.total}` : '—'}</td>
               <td className={`pf-cell ${pwCls}`} title={s?.power.flip ? `예측 ↔ 실측 반대 ${s.power.flip}건` : undefined}>{s ? `${s.power.ok} · ${s.power.similar} · ${s.power.conditional ?? 0} · ${s.power.over} · ${s.power.missing} / ${s.power.total}${s.power.flip ? ` (반대 ${s.power.flip})` : ''}` : '—'}</td>
-              <td className={`pf-cell ${thCls}`} title={su ? `지속 AP + mem 한도 ${su.limit_ma.toFixed(0)} mA` : undefined}>{s ? (su ? su.total === 0 ? `≤${su.limit_ma.toFixed(0)} mA 미평가` : `≤${su.limit_ma.toFixed(0)} mA ${su.total - su.over} / ${su.total}${su.over || su.watch ? ` (초과 ${su.over} · 주의 ${su.watch})` : ''}` : s.thermal.items ? `${s.thermal.reach10} / ${s.thermal.items}` : '대상 없음') : '—'}</td>
+              <td className={`pf-cell ${thCls}`} title={su ? `지속 AP + mem 한도 ${num(su.limit_ma, 0)} mA` : undefined}>{s ? (su ? su.total === 0 ? `≤${num(su.limit_ma, 0)} mA 미평가` : `≤${num(su.limit_ma, 0)} mA ${su.total - su.over} / ${su.total}${su.over || su.watch ? ` (초과 ${su.over} · 주의 ${su.watch})` : ''}` : s.thermal.items ? `${s.thermal.reach10} / ${s.thermal.items}` : '대상 없음') : '—'}</td>
               <td>{s ? <><span className="badge v-fail">{s.risks.critical}</span> <span className="badge v-warn">{s.risks.high}</span> <span className="badge sev-med">{s.risks.medium}</span></> : '—'}</td>
               <td>{s?.confidence ? <span className={`badge ${s.confidence === 'A' ? 'v-ok' : s.confidence === 'B' ? 'v-warn' : 'v-fail'}`}>{s.confidence}</span> : '—'}</td>
-              <td className="mono">{s?.power_range_mw ? `${s.power_range_mw[0].toFixed(0)}–${s.power_range_mw[1].toFixed(0)}` : '—'}</td>
+              <td className="mono">{s?.power_range_mw ? `${num(s.power_range_mw[0], 0)}–${num(s.power_range_mw[1], 0)}` : '—'}</td>
             </tr>
           })}</tbody>
         </table></div>
@@ -87,8 +88,8 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
         currentStale={stale.data ? toStaleState(stale.data) : stale.error ? null : undefined}
         onPick={(rid) => ctx.navigate(undefined, { report: rid }, true)} />}
       <div className="toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
-        <span className="muted" style={{ fontSize: 13 }}>보고서</span>
-        {cur ? <b style={{ fontSize: 13 }}>{cur.title}</b> : <span className="faint" style={{ fontSize: 13 }}>{mine.length ? '목록에서 선택' : '이 과제의 보고서 없음'}</span>}
+        <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>보고서</span>
+        {cur ? <b style={{ fontSize: 'var(--fs-body)' }}>{cur.title}</b> : <span className="faint" style={{ fontSize: 'var(--fs-body)' }}>{mine.length ? '목록에서 선택' : '이 과제의 보고서 없음'}</span>}
         {ctx.project && <button className="btn primary" disabled={busy} onClick={() => created(archApi.createProjectReport(ctx.project))}
           title="과제의 현재 등록 예측 전체(여러 run) + 실측 · 전과제 기준 · 발열 대응 · 모델 신뢰도로 보고서 생성, risk register 갱신">{busy ? '생성 중…' : '과제 보고서 생성'}</button>}
         {cur && <>
@@ -112,10 +113,10 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
         {(stale.data.old_engine?.length ?? 0) > 0 && <div>이전 engine 예측 {stale.data.old_engine!.length}건 ({[...new Set(stale.data.old_engine!.map((o) => o.engine_rev))].join(', ')} → {stale.data.engine_rev}) — 조합 탐색 · 재등록 후 재생성해야 현재 계산 방식이 반영됩니다.</div>}
       </div>}
       {cur && review && <div className="panel" style={{ padding: '10px 12px', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <b style={{ fontSize: 13 }}>게시 검토 기록</b>
+        <b style={{ fontSize: 'var(--fs-body)' }}>게시 검토 기록</b>
         <input className="input" placeholder="검토자" value={review.reviewer} onChange={(e) => setReview({ ...review, reviewer: e.target.value })} style={{ width: 140 }} aria-label="검토자" />
         <input className="input" placeholder="검토 의견 (예: spec · 실측 대조 확인, IQ 평가 대기 2건)" value={review.note} onChange={(e) => setReview({ ...review, note: e.target.value })} style={{ flexGrow: 1, minWidth: 260 }} aria-label="검토 의견" />
-        {(cur.summary?.blockers ?? 0) > 0 && <label className="faint" style={{ fontSize: 12, display: 'flex', gap: 4, alignItems: 'center' }}
+        {(cur.summary?.blockers ?? 0) > 0 && <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'flex', gap: 4, alignItems: 'center' }}
           title="KPI 미탐색 등 게시 전 확인 항목 — 사유를 검토 의견에 남기세요">
           <input type="checkbox" checked={!!review.acknowledge_gaps} onChange={(e) => setReview({ ...review, acknowledge_gaps: e.target.checked })} />
           확인 필요 {cur.summary?.blockers}건을 확인함</label>}
@@ -123,13 +124,13 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
           onClick={() => publish(cur)}>게시</button>
         <button className="btn" onClick={() => setReview(null)}>취소</button>
       </div>}
-      {cur?.review && <div className="faint" style={{ fontSize: 12 }}>최근 검토: {cur.review.status} · {cur.review.reviewer ?? cur.review.by ?? '—'} · {cur.review.at.slice(0, 16).replace('T', ' ')}{cur.review.note ? ` — ${cur.review.note}` : ''}{(cur.review_count ?? 0) > 1 ? ` (이력 ${cur.review_count}건)` : ''}</div>}
+      {cur?.review && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>최근 검토: {cur.review.status} · {cur.review.reviewer ?? cur.review.by ?? '—'} · {cur.review.at.slice(0, 16).replace('T', ' ')}{cur.review.note ? ` — ${cur.review.note}` : ''}{(cur.review_count ?? 0) > 1 ? ` (이력 ${cur.review_count}건)` : ''}</div>}
       {list.error && <div className="err">{list.error}</div>}
       {reports && !reports.length && <div className="empty">보고서가 없습니다. “과제 보고서 생성”을 누르거나 조합 탐색 run에서 “검토 보고서 생성”을 실행하세요.</div>}
       {reports && reports.length > 0 && !cur && <div className="empty">이 과제의 보고서가 없습니다{others.length ? ` (다른 과제 ${others.length}건은 목록의 “다른 과제”에서 열 수 있음)` : ''}. “과제 보고서 생성”을 누르세요.</div>}
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}
       {cur && cur.project_ref !== ctx.project && <div className="lib-note warn">선택한 보고서는 다른 과제({cur.project_ref ?? '미정'})의 보고서입니다.</div>}
-      {cur && <div className="faint" style={{ fontSize: 12 }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
+      {cur && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
       {cur && <section className={`panel rpt-view${withToc ? ' with-toc' : ''}`}>
         <ReportToc doc={frameDoc} />
         <iframe ref={frame} key={cur.id} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)}

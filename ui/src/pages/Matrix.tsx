@@ -112,17 +112,17 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
         <span className="faint" style={{ width: 12 }}>{isOpen ? '▾' : '▸'}</span><b>{name}</b> <span className="cnt">({rows.length})</span>
         <span className="mono faint t-caption">{sid}</span>
-        <span className="muted" style={{ fontSize: 12, whiteSpace: 'normal' }}>{scenarioPurpose(sid).slice(0, 70)}{scenarioPurpose(sid).length > 70 ? '…' : ''}</span>
-        {(search || load) && <span className="muted" style={{ fontSize: 12 }}>· {shown.length} 일치</span>}
+        <span className="muted" style={{ fontSize: 'var(--fs-caption)', whiteSpace: 'normal' }}>{scenarioPurpose(sid).slice(0, 70)}{scenarioPurpose(sid).length > 70 ? '…' : ''}</span>
+        {(search || load) && <span className="muted" style={{ fontSize: 'var(--fs-caption)' }}>· {shown.length} 일치</span>}
       </span>) }
   })
 
   return (
     <PageLayout id="matrix" top={
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontSize: 16 }}>전체 Variant Matrix</h2>
-        <span className="muted" style={{ fontSize: 13 }}>{groups.length} scenarios · {total} variants · scenario별 묶음, 공통 열 기준</span>
-        {showPred && predQ.data && <span className="faint" style={{ fontSize: 12 }}>{provSummary}</span>}
+        <h2 style={{ margin: 0, fontSize: 'var(--fs-title)' }}>전체 Variant Matrix</h2>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>{groups.length} scenarios · {total} variants · scenario별 묶음, 공통 열 기준</span>
+        {showPred && predQ.data && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{provSummary}</span>}
         <span className="grow" />
         <span className="input" style={{ width: 240 }}><Icon name="search" size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="variant, 조건 검색" aria-label="검색" /></span>
         <select value={load} onChange={(e) => setLoad(e.target.value)} aria-label="Load">
@@ -132,7 +132,7 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
           <button className={grouped ? 'on' : ''} onClick={() => setGrouped(true)} title="scenario별 그룹 · 정렬은 그룹 안에서">Scenario별</button>
           <button className={!grouped ? 'on' : ''} onClick={() => setGrouped(false)} title="전체 variant를 한 표로 · 정렬이 전체에 적용">전체 한 표</button>
         </div>
-        <label className="faint" style={{ fontSize: 12, display: 'inline-flex', gap: 4, alignItems: 'center' }} title="등록 예측 power · timing 판정 · 근거(실측 / 예측만 / 입력 변경 / 미등록)">
+        <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'inline-flex', gap: 4, alignItems: 'center' }} title="등록 예측 power · timing 판정 · 근거(실측 / 예측만 / 입력 변경 / 미등록)">
           <input type="checkbox" checked={showPred} onChange={(e) => setShowPred(e.target.checked)} />예측 열</label>
         {showPred && predQ.data && <select value={provFilter} onChange={(e) => setProvFilter(e.target.value)} aria-label="근거 filter" title={provSummary}>
           <option value="">근거: 전체</option>{['미등록', '입력 변경', '예측만', '실측'].map((x) => <option key={x} value={x}>{x} ({provCount[x] ?? 0})</option>)}
@@ -148,7 +148,7 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
             rowClass={(r) => (r.variant_id === refs.get(r.scenario_id)?.id ? 'sel' : '')} />}
         {q.loading && <Busy label="전체 Matrix 불러오는 중" skeleton="table" />}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, flexShrink: 0 }} className="muted">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 'var(--fs-caption)', flexShrink: 0 }} className="muted">
         <span>{grouped ? '헤더 클릭 = 각 scenario 그룹 안에서 정렬 (전체 정렬은 “전체 한 표”)' : '헤더 클릭 = 전체 정렬'} · 헤더 경계 drag = 폭 · 노란 셀 = scenario 안 대표 variant(음영 행)와 다른 값 · — = 해당 없음/미등록 · 열은 scenario 공통 축으로 정규화</span>
         <span className="grow" />
         {picked.size > 0 && pickedScenarios.size > 1 && <span>scenario {pickedScenarios.size}개에 걸친 비교</span>}

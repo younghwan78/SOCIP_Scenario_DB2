@@ -1,6 +1,7 @@
 // Library: reference inputs behind predictions (IP, DVFS, compression, sensor, SW timing)
 import { getJson, type Dict } from './api'
 import { currentReadSignal } from './readRequestScope'
+import { num } from './format'
 
 export interface Paged<T> { items: T[]; total: number }
 export interface IpRow { id: string; category: string; capabilities: Dict; hierarchy?: Dict }
@@ -54,4 +55,4 @@ export function ipSummary(ip: IpRow) {
   }
 }
 
-export const range = (r: number[] | null | undefined, d = 1) => (!r ? '—' : r[0] === r[1] ? r[0].toFixed(d) : `${r[0].toFixed(d)}–${r[1].toFixed(d)}`)
+export const range = (r: number[] | null | undefined, d = 1) => (!r ? '—' : r[0] === r[1] ? num(r[0], d) : `${num(r[0], d)}–${num(r[1], d)}`)

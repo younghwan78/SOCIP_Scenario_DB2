@@ -6,6 +6,7 @@ import { BoxPlot } from './Charts'
 import { boxStats } from '../lib/cadence'
 import { fmt, dvfsDomains, type IntervalDistribution, type MeasuredCompare, type MeasuredInputOption, type MeasuredInputs, type TimingReport } from '../lib/timingBudget'
 import { maText, type Battery } from '../lib/battery'
+import { num } from '../lib/format'
 
 export interface Condition {
   statistic: string; scale: number; eis: string; cpuModel: string; throughput: string; margin: number
@@ -19,7 +20,7 @@ export interface Condition {
 export function conditionChips(c: Condition): string[] {
   const ov = Object.entries(c.overrides)
   return [
-    `SW ${c.statistic} ×${Number.isInteger(c.scale) ? c.scale.toFixed(1) : c.scale}`, `EIS ${c.eis}`, `CPU ${c.cpuModel === 'profile' ? '측정 profile' : '가정'}`,
+    `SW ${c.statistic} ×${Number.isInteger(c.scale) ? num(c.scale, 1) : c.scale}`, `EIS ${c.eis}`, `CPU ${c.cpuModel === 'profile' ? '측정 profile' : '가정'}`,
     c.throughput === 'pipelined' ? 'pipeline (buffer)' : 'stage 1 frame', `margin ${Math.round(c.margin * 100)}%`,
     ...(c.basis ? [c.basis.overrides.length ? `기준 외 ${c.basis.code}* (${c.basis.overrides.map((o) => OVERRIDE_LABEL[o] ?? o).join(' · ')})` : `기준 ${c.basis.code}`] : []),
     ...(!c.basis || c.basis.overrides.includes('config_profile') ? [`profile ${c.profile ?? '없음'}`] : []),
@@ -54,8 +55,8 @@ export function ConditionBar({ cond, verdict, onSaveEvidence, onRegister, onOpen
     finally { busy.current = false }
   }
   const canRegister = verdict !== 'fail' && registrationReady
-  return <div className="panel tb-cond" style={{ padding: '6px 10px', display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 12 }}>
-    <b style={{ fontSize: 12 }}>예측 조건</b>
+  return <div className="panel tb-cond" style={{ padding: '6px 10px', display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 'var(--fs-caption)' }}>
+    <b style={{ fontSize: 'var(--fs-caption)' }}>예측 조건</b>
     {conditionChips(cond).map((c) => <span key={c} className="chip t-caption">{c}</span>)}
     <span className="grow" />
     <button className="btn tb-mini" disabled={act.status === 'busy'} onClick={() => run(onSaveEvidence)}
@@ -75,14 +76,14 @@ export function ConditionBar({ cond, verdict, onSaveEvidence, onRegister, onOpen
 /** ② DVFS level per domain: calculated (lowest level meeting the IPs' required clock) or a pinned override. */
 export function DvfsOverrideTable({ report, overrides, onChange }: { report: TimingReport; overrides: Record<string, number>; onChange: (o: Record<string, number>) => void }) {
   const rows = dvfsDomains(report)
-  if (!rows.length) return <div className="faint" style={{ fontSize: 12 }}>DVFS table이 연결되지 않아 level override를 쓸 수 없습니다.</div>
+  if (!rows.length) return <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>DVFS table이 연결되지 않아 level override를 쓸 수 없습니다.</div>
   const set = (domain: string, v: string) => {
     const next = { ...overrides }
     if (v === '') delete next[domain]; else next[domain] = Number(v)
     onChange(next)
   }
   return <div className="table-x" style={{ marginTop: 8 }}>
-    <table className="tb-mini-table" style={{ width: '100%', fontSize: 12 }}>
+    <table className="tb-mini-table" style={{ width: '100%', fontSize: 'var(--fs-caption)' }}>
       <thead><tr><th>DVFS domain</th><th title="domain level을 정하는 IP (최고 필요 clock) · hover = 전체">결정 IP</th><th style={{ textAlign: 'right' }}>필요 max</th><th>계산 level</th><th>적용</th><th>판정</th></tr></thead>
       <tbody>{rows.map((d) => <tr key={d.domain}>
         <td><b>{d.domain}</b></td>
@@ -111,7 +112,7 @@ export function IntervalBoxes({ data }: { data: IntervalDistribution }) {
   const COLOR: Record<string, string> = { preview: '#2F6F68', video: '#4C5E8C' }
   const label = (s: IntervalDistribution['streams'][number]) => `${s.kind === 'preview' ? 'Preview' : 'Video'} · ${s.node}`
   return <div style={{ marginTop: 10 }}>
-    <div style={{ fontSize: 12, fontWeight: 600 }}>SW 편차 반영 분포 <span className="faint" style={{ fontWeight: 400 }} title={data.method}>— SW task별 runtime을 frame마다 min~max에서 추출 (기대 평균 유지) · {data.trials}회 × {data.frames} frame · 앞 {data.warmup_excluded}개 제외</span></div>
+    <div style={{ fontSize: 'var(--fs-caption)', fontWeight: 600 }}>SW 편차 반영 분포 <span className="faint" style={{ fontWeight: 400 }} title={data.method}>— SW task별 runtime을 frame마다 min~max에서 추출 (기대 평균 유지) · {data.trials}회 × {data.frames} frame · 앞 {data.warmup_excluded}개 제외</span></div>
     <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '2px 0 4px' }}>출력 간격</div>
     <BoxPlot rows={data.streams.map((s) => ({ id: `iv-${s.node}`, label: label(s), box: boxStats(s.intervals), values: s.intervals, color: COLOR[s.kind], tipTitle: `${label(s)} · 출력 간격`,
       note: `drop ${s.drops}${s.off_cadence_pct !== null ? ` · 목표 이탈 ${fmt(s.off_cadence_pct, 0)}%` : ''}` }))} target={P} targetLabel={`목표 ${fmt(P, 2)} ms`} tolerance={data.tolerance} tick={11} />
@@ -129,13 +130,13 @@ const shortMeas = (o: MeasuredInputOption) => `${o.synthetic ? '합성 ' : ''}${
 /** S4: pick a measurement of this variant; each part (SW task timing / IP clocks / CPU profile) is used as input only
  * when ticked — with none ticked the measurement is the comparison reference only. */
 export function MeasuredPicker({ options, value, onChange }: { options: MeasuredInputOption[]; value: MeasuredInputs | null; onChange: (m: MeasuredInputs | null) => void }) {
-  if (!options.length) return <span className="faint" style={{ fontSize: 12 }} title="이 variant의 measurement evidence 없음 — Camera Profiling / import로 추가">실측 없음</span>
+  if (!options.length) return <span className="faint" style={{ fontSize: 'var(--fs-caption)' }} title="이 variant의 measurement evidence 없음 — Camera Profiling / import로 추가">실측 없음</span>
   const sel = options.find((o) => o.id === value?.measurement_ref) ?? null
   const flag = (k: 'sw' | 'clock' | 'cpu', ok: boolean, label: string, tip: string) => (
-    <label className="faint" style={{ fontSize: 12, display: 'inline-flex', gap: 3, alignItems: 'center', opacity: ok ? 1 : 0.45 }} title={ok ? tip : `${tip} — 이 측정에 데이터 없음`}>
+    <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'inline-flex', gap: 3, alignItems: 'center', opacity: ok ? 1 : 0.45 }} title={ok ? tip : `${tip} — 이 측정에 데이터 없음`}>
       <input type="checkbox" disabled={!ok || !value} checked={!!value?.[k]} onChange={(e) => value && onChange({ ...value, [k]: e.target.checked })} />{label}</label>)
   return <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-    <span className="muted" style={{ fontSize: 13 }}>실측</span>
+    <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>실측</span>
     <select value={value?.measurement_ref ?? ''} onChange={(e) => onChange(e.target.value ? { measurement_ref: e.target.value } : null)} aria-label="measurement" style={{ maxWidth: 230 }}>
       <option value="">사용 안 함</option>
       {options.map((o) => <option key={o.id} value={o.id} title={o.id}>{shortMeas(o)}</option>)}
@@ -158,17 +159,17 @@ export function MeasuredCompareCard({ data, battery }: { data: MeasuredCompare; 
   const t = data.total
   return <section className="panel" style={{ padding: '8px 12px' }} aria-label="실측 대비">
     <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-      <b style={{ fontSize: 13 }}>실측 대비</b>
+      <b style={{ fontSize: 'var(--fs-body)' }}>실측 대비</b>
       <span className="mono faint t-caption" title={data.measurement_ref}>{data.measurement_ref}</span>
       {data.synthetic && <span className="badge v-warn" title="SYNTHETIC fixture — silicon 측정 아님. 오차는 모델 검증 근거가 될 수 없음">합성</span>}
-      <span className="faint" style={{ fontSize: 12 }}>{(data.measured_at ?? '').slice(0, 10)} · {data.context ? Object.values(data.context).filter(Boolean).join(' · ') : ''}</span>
+      <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{(data.measured_at ?? '').slice(0, 10)} · {data.context ? Object.values(data.context).filter(Boolean).join(' · ') : ''}</span>
       <span className="chip t-caption">{used.length ? `실측 입력: ${used.map((k) => ({ sw: 'SW runtime', clock: 'IP clock', cpu: 'CPU profile' })[k]).join(' · ')}` : '실측은 비교 기준만 (입력은 모델)'}</span>
       <span className="grow" />
-      <span className="mono" style={{ fontSize: 13 }}>예측 <b>{fmt(t.prediction_mw, 0)}</b> vs 실측 <b>{fmt(t.measurement_mw, 0)}</b> mW
+      <span className="mono" style={{ fontSize: 'var(--fs-body)' }}>예측 <b>{fmt(t.prediction_mw, 0)}</b> vs 실측 <b>{fmt(t.measurement_mw, 0)}</b> mW
         {t.delta_pct !== null && <span className={`badge ${dCls(t.delta_pct)}`} style={{ marginLeft: 6 }}>{t.delta_pct >= 0 ? '+' : ''}{fmt(t.delta_pct, 1)}%</span>}
         <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginLeft: 6 }}>{t.delta_mw !== null ? `Δ ${maText(t.delta_mw, battery, true)}` : ''}</span></span>
     </div>
-    <div className="table-x"><table className="tb-mini-table" style={{ marginTop: 4, fontSize: 12 }}>
+    <div className="table-x"><table className="tb-mini-table" style={{ marginTop: 4, fontSize: 'var(--fs-caption)' }}>
       <thead><tr><th>구분</th><th style={{ textAlign: 'right' }}>예측 mW</th><th style={{ textAlign: 'right' }}>실측 mW</th><th style={{ textAlign: 'right' }}>Δ mW</th><th style={{ textAlign: 'right' }}>Δ%</th></tr></thead>
       <tbody>{data.rows.map((r) => <tr key={r.category}><td>{CAT[r.category] ?? r.category}</td>
         <td className="mono" style={{ textAlign: 'right' }}>{r.prediction_mw === null ? <span className="faint">미모델</span> : fmt(r.prediction_mw, 0)}</td>

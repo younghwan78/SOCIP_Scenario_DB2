@@ -6,6 +6,7 @@ import { clockApi, freqColor, groupLabel, mhzText, oppColor, pctText, pickStats,
 import { Card } from './ui/Card'
 import { Hint } from './Hint'
 import { pressRow } from '../lib/pressable'
+import { num } from '../lib/format'
 
 /** Time share stacked by frequency (colour = fraction of fmax: light low → dark near fmax). */
 export function ResidencyStrip({ bins, fmax, width = 220, height = 12 }: { bins: ResBin[]; fmax?: number | null; width?: number; height?: number }) {
@@ -49,7 +50,7 @@ export function ResidencyHist({ wall, active, fmax, marks = [], width = 360, hei
         strokeDasharray={m.dash ? '4 3' : undefined}><title>{`${m.label} ${mhzText(m.mhz)}`}</title></line>)}
       <line x1={padL} x2={width - padR} y1={labelH + plotH} y2={labelH + plotH} stroke="#B9B1A4" />
       {!compact && freqs.map((f, i) => (i === 0 || i === freqs.length - 1 || freqs.length <= 6) &&
-        <text key={f} x={x(f)} y={height - 3} fontSize={11} textAnchor="middle" fill="#7A7468">{f >= 1000 ? `${(f / 1000).toFixed(1)}G` : f}</text>)}
+        <text key={f} x={x(f)} y={height - 3} fontSize={11} textAnchor="middle" fill="#7A7468">{f >= 1000 ? `${num(f / 1000, 1)}G` : f}</text>)}
     </svg>
   )
 }
@@ -105,10 +106,10 @@ export function ClockResidencyCard({ view, cpuLink }: { view: ClockView; cpuLink
                   : <span className={s.high_share >= view.thresholds.high_opp_warn ? 'badge v-warn' : ''}>{pctText(s.high_share)}</span>}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{pctText(d.active_ratio)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{d.pass_jsd === null ? <span className="faint">—</span>
-                  : <span className={d.pass_jsd > view.thresholds.pass_jsd_warn ? 'badge v-warn' : ''}>{d.pass_jsd.toFixed(3)}</span>}</td>
+                  : <span className={d.pass_jsd > view.thresholds.pass_jsd_warn ? 'badge v-warn' : ''}>{num(d.pass_jsd, 3)}</span>}</td>
                 {hasPower && <td className="mono" style={{ textAlign: 'right' }}>
                   {d.power ? <><Hint label="전력 계산 근거" text={[...d.power.notes, d.power.measured_mw !== null ? `실측 rail ${d.power.rails.join(', ')}` : ''].filter(Boolean).join('\n')}>{fmt0(d.power.total_mw)}</Hint>{d.power.sample && <span className="badge v-warn" style={{ marginLeft: 4 }}>SAMPLE</span>}
-                    {d.power.measured_mw !== null && <div className="faint t-caption">실측 {fmt0(d.power.measured_mw)}{d.power.delta_pct !== null ? ` (${d.power.delta_pct >= 0 ? '+' : ''}${d.power.delta_pct.toFixed(0)}%)` : ''}</div>}</> : <span className="faint">—</span>}</td>}
+                    {d.power.measured_mw !== null && <div className="faint t-caption">실측 {fmt0(d.power.measured_mw)}{d.power.delta_pct !== null ? ` (${d.power.delta_pct >= 0 ? '+' : ''}${num(d.power.delta_pct, 0)}%)` : ''}</div>}</> : <span className="faint">—</span>}</td>}
                 <td style={{ maxWidth: 420 }}>{d.notes.length ? d.notes.map((n) => <div key={n.code} className={`clk-note ${n.level}`}>
                   {n.level === 'warn' && <span className={`badge ${NOTE_BADGE[n.level]}`}>확인</span>} {n.text}</div>) : <span className="faint">—</span>}</td>
               </tr>
@@ -117,7 +118,7 @@ export function ClockResidencyCard({ view, cpuLink }: { view: ClockView; cpuLink
                   <ResidencyHist wall={d.wall?.bins} active={d.active?.bins} fmax={d.opp_max_mhz}
                     marks={[...(d.active ? [{ mhz: d.active.mean_mhz, label: 'running 평균', color: '#174D47' }] : []),
                             ...(d.wall ? [{ mhz: d.wall.mean_mhz, label: '전체 평균', color: '#8A8274', dash: true }] : [])]} width={420} height={110} />
-                  <div style={{ fontSize: 12 }}>
+                  <div style={{ fontSize: 'var(--fs-caption)' }}>
                     <div className="legend-row"><span className="legend-item"><span style={{ width: 10, height: 10, background: '#C9C2B6' }} />전체</span>
                       <span className="legend-item"><span style={{ width: 10, height: 10, background: '#2F6F68' }} />running</span>
                       <span className="legend-item"><span style={{ width: 14, height: 0, borderTop: '2px solid #174D47' }} />running 평균</span>
@@ -175,7 +176,7 @@ export function ClockCompareCard({ scenarioId, selectedId, onPick }: { scenarioI
                 const bg = shade(d.mean_mhz, d.opp_max_mhz)
                 const dark = parseInt(bg.slice(1, 3), 16) < 0x80
                 return <td key={k.key} className="mono" style={{ textAlign: 'center', background: bg, color: dark ? '#fff' : undefined }}
-                  title={`${d.domain} ${d.basis === 'active' ? 'running' : '전체'} 평균 ${mhzText(d.mean_mhz)} · 동작 ${pctText(d.active_ratio)} · 고 OPP ${pctText(d.high_share)}${d.pass_jsd !== null ? ` · JSD ${d.pass_jsd.toFixed(3)}` : ''}`}>
+                  title={`${d.domain} ${d.basis === 'active' ? 'running' : '전체'} 평균 ${mhzText(d.mean_mhz)} · 동작 ${pctText(d.active_ratio)} · 고 OPP ${pctText(d.high_share)}${d.pass_jsd !== null ? ` · JSD ${num(d.pass_jsd, 3)}` : ''}`}>
                   {mhzText(d.mean_mhz)}{d.warns ? ' ⚠' : ''}</td>
               })}
             </tr>))}</tbody>

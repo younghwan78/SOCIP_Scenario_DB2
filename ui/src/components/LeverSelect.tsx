@@ -134,7 +134,7 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
         <section>
           <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>Compression (buffer별)</div>
           <table className="tb-mini-table"><tbody>{bufModes.map(({ buffer, modes }) => (
-            <tr key={buffer} className={moot.includes(buffer) ? 'faint' : ''}><td className="mono" style={{ fontSize: 12 }}>{buffer}{moot.includes(buffer) && <span className="badge v-info" style={{ marginLeft: 4 }} title="선택한 option이 이 buffer를 없앰">무효</span>}</td>
+            <tr key={buffer} className={moot.includes(buffer) ? 'faint' : ''}><td className="mono" style={{ fontSize: 'var(--fs-caption)' }}>{buffer}{moot.includes(buffer) && <span className="badge v-info" style={{ marginLeft: 4 }} title="선택한 option이 이 buffer를 없앰">무효</span>}</td>
               <td><div className="seg seg-sm">
                 <button className={!sel.comp[buffer] ? 'on' : ''} onClick={() => setComp(buffer, null)}>off</button>
                 {modes.map((m) => <button key={m} className={sel.comp[buffer] === m ? 'on' : ''} onClick={() => setComp(buffer, m)}
@@ -156,13 +156,13 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
             {point.eligible === false && <div className="err">이 조합은 탐색 제약을 만족하지 않아 등록할 수 없습니다.</div>}
             <div><span className="mono lever-tile-v">{fmt(point.total_mw, 1)}</span> mW <span className="faint">{maText(point.total_mw, battery)}</span>
               <span className="badge" style={{ marginLeft: 6, background: IQ_COLOR[iq], color: '#fff' }}>{IQ_LABEL[iq]}</span></div>
-            <div className="mono" style={{ fontSize: 12 }}>baseline {s1(point.total_mw - base.total_mw)} mW · 무손실 최적 {keep ? s1(point.total_mw - keep.total_mw) : '—'} mW · {fmt(point.bw_mbs / 1000, 2)} GB/s</div>
+            <div className="mono" style={{ fontSize: 'var(--fs-caption)' }}>baseline {s1(point.total_mw - base.total_mw)} mW · 무손실 최적 {keep ? s1(point.total_mw - keep.total_mw) : '—'} mW · {fmt(point.bw_mbs / 1000, 2)} GB/s</div>
             <div className="mono faint t-caption">CPU {fmt(point.cpu_mw, 0)} · IP {fmt(point.hw_mw, 0)} · BW {fmt(point.bw_mw, 0)} mW · SW {la.basis?.statistic} ×{la.basis?.runtime_scale} · DVFS 해석 level</div>
             {moot.length > 0 && <div className="faint t-caption">{moot.join(', ')} 압축은 선택한 option 때문에 무효 — 등록 시 제외</div>}
-          </> : <div className="err" style={{ fontSize: 12 }}>이 조합은 평가되지 않았습니다 (같은 dimension의 option 두 개 등) — 다른 조합을 고르세요.</div>}
+          </> : <div className="err" style={{ fontSize: 'var(--fs-caption)' }}>이 조합은 평가되지 않았습니다 (같은 dimension의 option 두 개 등) — 다른 조합을 고르세요.</div>}
 
           {sel.options.length > 0 && <div className="lever-iq">
-            <div style={{ fontSize: 12, fontWeight: 600 }}>화질 평가 결과 (등록 조건)</div>
+            <div style={{ fontSize: 'var(--fs-caption)', fontWeight: 600 }}>화질 평가 결과 (등록 조건)</div>
             {sel.options.map((o) => { const l = options.find((x) => x.key === o); const cur = iqIn[o] ?? { status: '', note: '' }; return (
               <div key={o} className="lever-iq-row">
                 <span style={{ minWidth: 150 }}>{l?.label ?? o}</span>
@@ -180,7 +180,7 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
             <button className="btn primary" disabled={!canRegister} onClick={register}
               title={sel.options.length ? '모든 option에 평가 결과(채택/기각 + 근거)를 넣어야 등록 · 기각이 있으면 등록 안 함' : lossy ? 'lossy는 사유 필요' : '화질 무손실 조합을 current 예측으로 등록'}>
               {busy ? '처리 중…' : sel.options.length ? '평가 결과 반영해 예측 등록' : '예측으로 등록'}</button>
-            {msg && <span style={{ fontSize: 12, color: msg.tone === 'err' ? 'var(--del-text)' : 'var(--primary-strong)' }}>{msg.text}</span>}
+            {msg && <span style={{ fontSize: 'var(--fs-caption)', color: msg.tone === 'err' ? 'var(--del-text)' : 'var(--primary-strong)' }}>{msg.text}</span>}
           </div>
         </section>
       </div>

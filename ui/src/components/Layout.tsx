@@ -128,7 +128,7 @@ export function PageLayout({ id, top, main, bottomTabs, bottomDefault = 260, bot
     <div className="pl">
       {top && <>
         <div className={`pl-top ${topOpen ? '' : 'closed'}`} ref={topRef} style={topOpen && topH !== null ? { height: topH } : undefined}>
-          {topOpen ? top : <span className="faint" style={{ fontSize: 12 }}>도구 모음 접힘</span>}
+          {topOpen ? top : <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>도구 모음 접힘</span>}
         </div>
         <div className="pl-top-bar">
           <Resizer axis="y" label="상단 영역 높이"

@@ -3,10 +3,11 @@ import { Fragment, useState } from 'react'
 import { fmt, verdictChip, STAGE_COLOR, type DvfsComboRow, type DvfsWhatIf, type StageId } from '../lib/timingBudget'
 import { maText, type Battery } from '../lib/battery'
 import { Hint } from './Hint'
+import { num } from '../lib/format'
 
 const STAGE_SHORT: Record<StageId, string> = { rt: 'RT', nrt: 'NRT', post: 'Post', output: 'Out' }
-const signed = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`)
-const gbs = (v: number | null | undefined) => (v === null || v === undefined ? '—' : (v / 1000).toFixed(2))
+const signed = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${num(v, d)}`)
+const gbs = (v: number | null | undefined) => (v === null || v === undefined ? '—' : num(v / 1000, 2))
 
 /** Label of a multi-domain combo: '*' presets read as "모든 domain −1". */
 export function comboLabel(c: DvfsComboRow, nDomains: number): string {
@@ -22,7 +23,7 @@ export function DvfsWhatIfTable({ data, battery }: { data: DvfsWhatIf; battery: 
   const base = data.base
   const domains = data.domains.filter((d) => !only || d.domain === only)
   return <div>
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6, fontSize: 12 }}>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6, fontSize: 'var(--fs-caption)' }}>
       <span className="faint">기준: {fmt(base.total_mw, 0)} mW ({maText(base.total_mw, battery)}@Vbat) · {fmt(base.bw_mbs / 1000, 2)} GB/s · SW 여유 {stages.map((s) => `${STAGE_SHORT[s]} ${fmt(base.slack_ms[s], 1)}`).join(' · ')} ms</span>
       <span className="grow" />
       <div className="seg sm" role="group" aria-label="domain">
@@ -86,7 +87,7 @@ export function DvfsWhatIfTable({ data, battery }: { data: DvfsWhatIf; battery: 
 function ComboTable({ data, battery }: { data: DvfsWhatIf; battery: Battery }) {
   const stages: StageId[] = ['rt', 'nrt', 'post', 'output']
   return <div style={{ marginTop: 10 }}>
-    <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>여러 domain 동시 변경 <span className="faint" style={{ fontWeight: 400 }}>— domain끼리 서로 영향(공유 stage)을 포함해 다시 계산</span></div>
+    <div style={{ fontSize: 'var(--fs-caption)', fontWeight: 600, marginBottom: 4 }}>여러 domain 동시 변경 <span className="faint" style={{ fontWeight: 400 }}>— domain끼리 서로 영향(공유 stage)을 포함해 다시 계산</span></div>
     <div className="table-x">
       <table className="tb-mini-table dvfs-combo" style={{ width: '100%' }}>
         <thead><tr><th>조합</th><th>판정</th><th style={{ textAlign: 'right' }}>ΔPower mW</th><th style={{ textAlign: 'right' }}>ΔmA@Vbat</th><th style={{ textAlign: 'right' }}>IP · BW mW</th>
@@ -97,7 +98,7 @@ function ComboTable({ data, battery }: { data: DvfsWhatIf; battery: Battery }) {
           if (c.error) return <tr key={i} className="dvfs-bound"><td>{name}</td><td>{c.boundary ? <span className="badge v-info">{c.boundary}</span> : <span className="badge v-fail">오류</span>}</td><td colSpan={9} className="faint">{c.error}</td></tr>
           const v = verdictChip(c.verdict ?? 'fail')
           return <tr key={i} className={c.verdict === 'fail' ? 'dvfs-fail' : ''}>
-            <td style={{ fontSize: 12 }}>{name}</td><td><Hint label="판정 사유" text={(c.reasons ?? []).join('\n')}><span className={`badge ${v.cls}`}>{v.label}</span></Hint></td>
+            <td style={{ fontSize: 'var(--fs-caption)' }}>{name}</td><td><Hint label="판정 사유" text={(c.reasons ?? []).join('\n')}><span className={`badge ${v.cls}`}>{v.label}</span></Hint></td>
             <td className={`mono ${(c.delta_mw ?? 0) < 0 ? 'pm-down' : 'pm-up'}`} style={{ textAlign: 'right' }}>{signed(c.delta_mw, 1)}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{maText(c.delta_mw, battery, true)}</td>
             <td className="mono faint" style={{ textAlign: 'right' }}>{signed(c.delta_hw_mw, 0)} · {signed(c.delta_bw_mw, 0)}</td>

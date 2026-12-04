@@ -98,13 +98,13 @@ export function OptionReviewPanel({ row, onChanged }: { row: BoardRow; onChanged
             <td className="mono faint t-caption">{itemDetail(i)}</td>
             <td><ReviewBadge status={i.review.status} /></td>
             <td className="faint t-caption">{i.review.scope === 'variant' ? '이 variant' : i.review.scope === 'scenario' ? 'scenario 전체' : '—'}</td>
-            <td style={{ fontSize: 12 }}>{i.review.note ?? ''}</td>
+            <td style={{ fontSize: 'var(--fs-caption)' }}>{i.review.note ?? ''}</td>
             <td><button className="btn sm" onClick={() => open(i.key)}>상태 변경</button></td>
           </tr>))}</tbody>
       </table>
       {edit && (
         <div className="ax-row" style={{ gap: 8, flexWrap: 'wrap' }} role="group" aria-label="IQ 상태 변경">
-          <span className="mono" style={{ fontSize: 12 }}>{edit}</span>
+          <span className="mono" style={{ fontSize: 'var(--fs-caption)' }}>{edit}</span>
           <div className="seg sm">{REVIEW_ORDER.map((s) => <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>{REVIEW[s].label}</button>)}</div>
           <div className="seg sm">
             <button className={scope === 'scenario' ? 'on' : ''} onClick={() => setScope('scenario')}>scenario 전체</button>

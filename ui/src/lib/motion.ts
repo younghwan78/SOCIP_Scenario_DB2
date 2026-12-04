@@ -2,6 +2,7 @@
 // The decision rules are pure functions (unit-tested); useMotion wires them to the browser.
 import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { usePref } from '../components/Layout'
+import { num } from './format'
 
 /** What the viewer chose (stored as `sdb.home.motion`). */
 export type MotionPref = 'auto' | 'high' | 'lite' | 'off'
@@ -59,7 +60,7 @@ export function usable(stats: FrameStats | null): stats is FrameStats {
 export function decideTier(stats: FrameStats | null, reduced: boolean): Decision | null {
   if (reduced) return { tier: 'still', why: 'Windows 애니메이션 끔 (prefers-reduced-motion)' }
   if (!usable(stats)) return null
-  const p = `p90 ${stats.p90.toFixed(1)} ms`
+  const p = `p90 ${num(stats.p90, 1)} ms`
   if (stats.p90 <= MOTION.highMaxP90) return { tier: 'high', why: `${p} ≤ ${MOTION.highMaxP90} → 높음` }
   if (stats.p90 <= MOTION.liteMaxP90) return { tier: 'lite', why: `${p} ≤ ${MOTION.liteMaxP90} → 가벼움` }
   return { tier: 'still', why: `${p} > ${MOTION.liteMaxP90} → 정지` }
@@ -68,7 +69,7 @@ export function decideTier(stats: FrameStats | null, reduced: boolean): Decision
 /** Second probe (animation at lite): still too slow (p90 > 45 ms) → still, else keep the first decision. */
 export function confirmLite(stats: FrameStats | null, first: Decision): Decision {
   if (usable(stats) && stats.p90 > MOTION.liteKeepP90) {
-    return { tier: 'still', why: `가벼움에서도 p90 ${stats.p90.toFixed(1)} ms > ${MOTION.liteKeepP90} → 정지` }
+    return { tier: 'still', why: `가벼움에서도 p90 ${num(stats.p90, 1)} ms > ${MOTION.liteKeepP90} → 정지` }
   }
   return first
 }

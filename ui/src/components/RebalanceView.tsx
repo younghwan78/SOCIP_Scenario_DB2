@@ -68,7 +68,7 @@ export function RebalanceSetup({ clusters, pool, setPool, rows, states, setState
   return (
     <Card id="cpu-rb-setup" title="③ 분배 대상" defaultWide help={CPU_HELP.rbSetup}
       note="pool cluster 사이에서 task를 cpuset으로 나눔 · 자동 = 계산이 고름 · 고정 / 제외 = 그대로 둠 · 같은 측정 cluster의 task만 같은 cgroup으로 함께 pinning">
-      <div className="toolbar" style={{ gap: 10, fontSize: 12, marginBottom: 6, flexWrap: 'wrap' }}>
+      <div className="toolbar" style={{ gap: 10, fontSize: 'var(--fs-caption)', marginBottom: 6, flexWrap: 'wrap' }}>
         <span className="faint">pool</span>
         {clusters.map((c) => <label key={c} style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
           <input type="checkbox" checked={inPool(c)} onChange={() => setPool(inPool(c) ? pool.filter((x) => x !== c) : sortClusters([...pool, c]))} />
@@ -103,10 +103,10 @@ export function RebalanceSetup({ clusters, pool, setPool, rows, states, setState
           </tr>
         })}</tbody></table></div>
       <div className="toolbar" style={{ marginTop: 8, gap: 10 }}>
-        <span className="faint" style={{ fontSize: 12 }}>이동 단위 {space.units}개 · 분할 {pool.length}^{space.units} = {space.splits.toLocaleString()}{space.reduced !== space.splits ? ` (동일 cluster 대칭 제거 ≈ ${space.reduced.toLocaleString()})` : ''}
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>이동 단위 {space.units}개 · 분할 {pool.length}^{space.units} = {space.splits.toLocaleString()}{space.reduced !== space.splits ? ` (동일 cluster 대칭 제거 ≈ ${space.reduced.toLocaleString()})` : ''}
           {' · '}{space.reduced <= 300000 ? '전수 계산' : '국소 탐색 (move / swap)'}{method ? ` · 지난 계산: ${method === 'exhaustive' ? '전수' : '국소 탐색'}` : ''}</span>
         <span className="grow" />
-        <label className="faint" style={{ fontSize: 12, display: 'flex', gap: 4, alignItems: 'center' }}>결과 상위
+        <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'flex', gap: 4, alignItems: 'center' }}>결과 상위
           <select value={top} onChange={(e) => setTop(Number(e.target.value))} aria-label="재분배 결과 상위 N">{[10, 20, 50].map((n) => <option key={n} value={n}>{n}</option>)}</select>개</label>
         <button className="btn primary" disabled={busy || pool.length < 2} onClick={onRun}>{busy ? '계산 중…' : !hasResult ? '재분배 계산' : stale ? '변경 반영 계산' : '다시 계산'}</button>
       </div>
@@ -117,8 +117,8 @@ export function RebalanceSetup({ clusters, pool, setPool, rows, states, setState
 /** cgroup membership at a glance: which tasks move as one unit (only cgroups with members). */
 function CgroupSummary({ rows, groups, states, pool }: { rows: SetupRow[]; groups: Record<string, string>; states: Record<string, TaskState>; pool: string[] }) {
   const used = CGROUPS.map((g) => ({ g, tasks: rows.filter((r) => groups[r.task] === g.id) })).filter((x) => x.tasks.length)
-  if (!used.length) return <div className="faint" style={{ fontSize: 12, marginBottom: 6 }}><span className="badge">TBD</span> cgroup 미지정 — task마다 따로 이동 · 오른쪽 열에서 cgroup을 지정하면 같은 cgroup끼리 같은 cluster로 묶음 (가정값, task 이름 기준으로 기억)</div>
-  return <div className="toolbar cg-summary" aria-label="cgroup 구성" style={{ gap: 8, fontSize: 12, marginBottom: 6, flexWrap: 'wrap' }}>
+  if (!used.length) return <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 6 }}><span className="badge">TBD</span> cgroup 미지정 — task마다 따로 이동 · 오른쪽 열에서 cgroup을 지정하면 같은 cgroup끼리 같은 cluster로 묶음 (가정값, task 이름 기준으로 기억)</div>
+  return <div className="toolbar cg-summary" aria-label="cgroup 구성" style={{ gap: 8, fontSize: 'var(--fs-caption)', marginBottom: 6, flexWrap: 'wrap' }}>
     <span className="faint">cgroup</span><span className="badge" title="cgroup 구성·분리 비용 data 없음 — 같은 cluster 제약만 적용">TBD</span>
     {used.map(({ g, tasks }) => {
       const active = tasks.filter((r) => pool.includes(r.home) && (states[r.task] ?? 'auto') === 'auto')
@@ -206,7 +206,7 @@ function SplitDetail({ s, r, title, knob = 'cpuset' }: { s: RbSplit; r: CpuRebal
   const hasShared = Object.keys(response).length > 0
   return (
     <Card id="cpu-rb-detail" title={title} defaultWide note="task별 cluster · 시간 · budget" help={CPU_HELP.rbDetail}>
-      <div className="toolbar" style={{ gap: 12, fontSize: 12, flexWrap: 'wrap', marginBottom: 6 }}>
+      <div className="toolbar" style={{ gap: 12, fontSize: 'var(--fs-caption)', flexWrap: 'wrap', marginBottom: 6 }}>
         {r.pool.map((c) => <span key={c} className="mono">{c} <b>{s.mhz[c]}</b> MHz ({fmt(s.mw[c] ?? 0, 1)} mW · {r.reference.mhz[c]}→{s.mhz[c]})</span>)}
         <span className="mono">DSU <b>{s.mhz.dsu}</b> MHz ({fmt(s.mw.dsu ?? 0, 1)} mW)</span>
         {s.knobs.length > 0 && <span className="badge" title={KNOB_NOTE[knob]}>{KNOB_LABEL[knob]} {s.knobs.length}건</span>}
@@ -268,7 +268,7 @@ export function RebalanceResults({ r, sel, setSel, knob = 'cpuset', sensitivity,
     { key: 'mv', label: '옮긴 task → cluster', width: 420, title: (c) => c.moved.map((u) => `${u}→${c.assign[u]}`).join('\n'), render: (c) => <span className="mono faint t-caption">{c.moved.map((u) => `${u}→${c.assign[u]}`).join(' · ') || <span className="badge">현재 배치 그대로</span>}</span> },
   ], [r]) // eslint-disable-line react-hooks/exhaustive-deps
   const tile = (label: string, value: string, note: string, tone = '') =>
-    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>
+    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 'var(--fs-kpi)', fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>
   return <>
     <div className="tb-kpis">
       {tile('현재 (측정 배치)', `${fmt(ref.total_mw, 1)} mW`, r.pool.map((c) => `${c} ${ref.mhz[c]}`).join(' · ') + ` · DSU ${ref.mhz.dsu}`)}
@@ -377,7 +377,7 @@ export function AssumptionSensitivity({ base, runVariant, dsu }: { base: CpuReba
       note="architecture 가정을 낮게 / 높게 바꿔 최저 전력과 권장 분배가 바뀌는지 · DSU는 즉시, 나머지는 재계산 (가정당 2회)"
       actions={<button className="btn tb-mini" disabled={busy} onClick={() => void go()}>{busy ? '계산 중…' : rows.length ? '다시 계산' : '민감도 계산'}</button>}>
       {err && <div className="err">{err}</div>}
-      {!rows.length && !busy && <div className="faint" style={{ fontSize: 12 }}>기준: 최저 {fmt(b0, 1)} mW · 권장 분배 task {base.best?.moved.length ?? 0}개 이동. “민감도 계산”을 누르면 가정별로 다시 계산합니다.</div>}
+      {!rows.length && !busy && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>기준: 최저 {fmt(b0, 1)} mW · 권장 분배 task {base.best?.moved.length ?? 0}개 이동. “민감도 계산”을 누르면 가정별로 다시 계산합니다.</div>}
       {rows.length > 0 && <table className="tb-mini-table" style={{ width: '100%' }} aria-label="가정 민감도">
         <thead><tr><th>가정</th><th style={{ textAlign: 'right' }}>낮게</th><th style={{ width: '38%' }}>최저 mW 변화 (기준 {fmt(b0, 1)})</th><th>높게</th><th>권장 분배</th></tr></thead>
         <tbody>{[...rows].sort((p, q) => Math.abs(((q.high?.best?.total_mw ?? b0) - (q.low?.best?.total_mw ?? b0))) - Math.abs(((p.high?.best?.total_mw ?? b0) - (p.low?.best?.total_mw ?? b0)))).map((r) => {
@@ -410,7 +410,7 @@ export function StrategyCard({ r, onPickCase }: { r: CpuRebalance; onPickCase?: 
   return (
     <Card id="cpu-rb-strategy" title="① MID 집중 vs 분산" defaultWide help={CPU_HELP.rbStrategy}
       note={`camera SW를 MID cluster 하나에 모을지, 여러 개에 나눌지 먼저 비교 · 막대 = CPU + DSU mW · 점선 = 현재 ${fmt(ref, 1)} mW${s.complete ? '' : ' · 국소 탐색'}`}>
-      <div className={`lib-note ${v.tone === 'warn' ? 'warn' : ''}`} style={{ marginBottom: 8, fontSize: 13 }}><b>{v.text}</b></div>
+      <div className={`lib-note ${v.tone === 'warn' ? 'warn' : ''}`} style={{ marginBottom: 8, fontSize: 'var(--fs-body)' }}><b>{v.text}</b></div>
       <div className="rb-strat">
         {(['concentrate', 'spread'] as const).map((kind) => <div key={kind} className="rb-strat-group">
           <div className="rb-strat-head">{kind === 'concentrate' ? '집중 (한 cluster)' : '분산 (여러 cluster)'}</div>

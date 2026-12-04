@@ -8,9 +8,10 @@ import { GrowthCurve } from './GrowthSweep'
 import { fmt } from '../lib/timingBudget'
 import { firstStepUp, sweepYMax, type GrowthSweep } from '../lib/growthSweep'
 import type { CpuRebalance, RatioCurve } from '../lib/rebalance'
+import { num } from '../lib/format'
 
-const gx = (g: number) => `×${g.toFixed(g * 10 % 1 === 0 ? 1 : 2)}`
-const sg = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`)
+const gx = (g: number) => `×${num(g, g * 10 % 1 === 0 ? 1 : 2)}`
+const sg = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : '−'}${num(Math.abs(v), d)}`)
 const BAND = ['#EEF2F7', '#E3ECE9', '#F6EEDC', '#F3E2E0', '#E9E4F2', '#E0EEF5']
 const LINE = ['#0072B2', '#2F6F68', '#B26B00', '#7A3E9D']
 
@@ -34,7 +35,7 @@ export function RatioCurves({ r }: { r: CpuRebalance }) {
   const one = (c: RatioCurve, k: number) => {
     const pts = c.points
     const best = c.best_index !== null ? pts[c.best_index] : null
-    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.util_pct).toFixed(1)},${Y(p.total_mw).toFixed(1)}`).join(' ')
+    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${num(X(p.util_pct), 1)},${num(Y(p.total_mw), 1)}`).join(' ')
     return <div key={c.target} style={{ width: cw }}>
       <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 2 }}>→ {c.target} <span className="faint" style={{ fontWeight: 400 }}>
         현재 {fmt(c.start_util_pct, 0)}% · 최저 {best ? `${fmt(best.util_pct, 0)}% ${fmt(best.total_mw, 1)} mW (${sg(best.total_mw - pts[0].total_mw)})` : '—'}</span></div>

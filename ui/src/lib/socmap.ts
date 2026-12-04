@@ -2,6 +2,7 @@
 // The block placement is illustrative — NOT a real floorplan. World units: 1120 × 700, die at (80, 50) 960 × 600.
 // Everything here is pure (data, router, keyframes, overlay plans); components/SocMap.tsx puts it on screen.
 import { CATEGORY_ORDER, primaryCategory } from './guides'
+import { num } from './format'
 
 export type Kind = 'rt' | 'm2m' | 'mem' | 'sw' | 'post' | 'out'
 /** The Home scenario types (same keys and order as the catalog categories). */
@@ -158,7 +159,7 @@ export function cometFrames(pts: readonly Pt[], len: number, L: number): Keyfram
     segs.push({ a, b, l, ang: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, o: acc })
     acc += l
   }
-  const at = (p: Pt, g: number) => `translate(${(p[0] - (L - 3)).toFixed(2)}px, ${(p[1] - 3).toFixed(2)}px) rotate(${g.toFixed(2)}deg)`
+  const at = (p: Pt, g: number) => `translate(${num(p[0] - (L - 3), 2)}px, ${num(p[1] - 3, 2)}px) rotate(${num(g, 2)}deg)`
   const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
   let g = segs[0].ang
   const kf: Keyframe[] = [{ offset: 0, transform: at(pts[0], g) }]
@@ -276,7 +277,7 @@ const mixHex = (a: string, b: string, t: number) => {
 
 function blockDeco(id: BlockId, b: Block, on: boolean, col: string, P: string): string {
   const f = on ? hexA(col, 0.16) : '#132026', s = on ? hexA(col, 0.5) : '#1E2E34'
-  const R = (x: number, y: number, w: number, h: number) => `<rect x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="${+w.toFixed(1)}" height="${+h.toFixed(1)}" rx="2" fill="${f}" stroke="${s}"/>`
+  const R = (x: number, y: number, w: number, h: number) => `<rect x="${+num(x, 1)}" y="${+num(y, 1)}" width="${+num(w, 1)}" height="${+num(h, 1)}" rx="2" fill="${f}" stroke="${s}"/>`
   let o = ''
   if (id === 'cpu') {
     for (let i = 0; i < 2; i++) o += R(b.x + 12 + i * 54, b.y + 48, 46, 50)

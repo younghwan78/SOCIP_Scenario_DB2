@@ -22,6 +22,7 @@ import { batteryNote, maText, useBattery } from '../lib/battery'
 import { DEFAULT_CANONICAL, canonicalOf } from '../lib/projects'
 import { idleColumns } from '../lib/columnPolicy'
 import { Busy } from '../components/StatusViews'
+import { num } from '../lib/format'
 
 type FacetKey = 'resolution' | 'fps' | 'stab' | 'hdr' | 'camera'
 const FACET_LABEL: Record<FacetKey, string> = { resolution: 'Res', fps: 'fps', stab: 'Stab', hdr: 'HDR', camera: 'Camera' }
@@ -187,7 +188,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
         const psw = predSw(c), swDiff = swDiffers(c, m)
         return <button type="button" className={`link-btn ${m.synthetic ? 'meas-syn' : ''}`} aria-label={`${r.variant_id} 실측 상세`}
           onClick={(e) => { e.stopPropagation(); const b = (e.currentTarget as HTMLElement).getBoundingClientRect(); setMeasAt(measAt?.id === m.id ? null : { id: m.id, scenario: r.scenario_id, x: b.left, y: b.bottom }) }}>
-          {m.synthetic ? '합성 ' : ''}{(m.at ?? '').slice(5, 10).replace('-', '/') || '날짜?'}{m.total_mw != null ? <span className="mono faint"> · {m.total_mw.toFixed(0)}</span> : null}{swDiff ? <span className="fr fr-basis" title={`예측 SW ${psw} ≠ 측정 SW ${m.sw_baseline_ref}`}> · SW≠</span> : null}</button> } },
+          {m.synthetic ? '합성 ' : ''}{(m.at ?? '').slice(5, 10).replace('-', '/') || '날짜?'}{m.total_mw != null ? <span className="mono faint"> · {num(m.total_mw, 0)}</span> : null}{swDiff ? <span className="fr fr-basis" title={`예측 SW ${psw} ≠ 측정 SW ${m.sw_baseline_ref}`}> · SW≠</span> : null}</button> } },
     ...COLS.map((c): Column<VariantRow> => ({ key: c.key, label: c.label, width: c.key === 'codec' ? 190 : c.key === 'mode' ? 170 : 130,
       sort: c.key === 'rf' ? (r) => resFpsKey(r.design_conditions) : (r) => { const v = c.get(r.design_conditions); return v === MISSING ? null : v },
       title: (r) => c.get(r.design_conditions),
@@ -195,8 +196,8 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
       render: (r) => c.get(r.design_conditions) })),
     { key: 'pw', label: 'Power mW · mA', width: 150, align: 'right', firstDir: -1, headTitle: `등록(current) 예측 total power · 조합 탐색에서 등록 · ${batteryNote(battery)}`,
       sort: (r) => board.get(r.variant_id)?.power.total_mw ?? null,
-      render: (r) => { const b = board.get(r.variant_id); return b ? <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><span className="mono">{b.power.total_mw.toFixed(0)}</span><span className="mono faint t-caption" title={batteryNote(battery)}>{maText(b.power.total_mw, battery)}</span>
-        <ProvBadge compact prov={{ kind: 'registered', engine: 'Arch exploration', id: shortIds.get(b.id) ?? b.id, at: b.created_at, notes: [`CPU ${b.power.cpu_mw.toFixed(0)} · IP ${b.power.hw_mw.toFixed(0)} · BW ${b.power.bw_mw.toFixed(0)} mW`] }} /></span> : <span className="faint">—</span> } },
+      render: (r) => { const b = board.get(r.variant_id); return b ? <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><span className="mono">{num(b.power.total_mw, 0)}</span><span className="mono faint t-caption" title={batteryNote(battery)}>{maText(b.power.total_mw, battery)}</span>
+        <ProvBadge compact prov={{ kind: 'registered', engine: 'Arch exploration', id: shortIds.get(b.id) ?? b.id, at: b.created_at, notes: [`CPU ${num(b.power.cpu_mw, 0)} · IP ${num(b.power.hw_mw, 0)} · BW ${num(b.power.bw_mw, 0)} mW`] }} /></span> : <span className="faint">—</span> } },
     { key: 'vd', label: '판정', width: 84, headTitle: `등록 예측의 timing 판정 — 클릭하면 사유. ${VERDICT_HELP}`, sort: (r) => { const v = board.get(r.variant_id)?.verdict; return v ? ({ fail: 0, clock_up: 1, ok: 2 } as Record<string, number>)[v] ?? 3 : null },
       render: (r) => { const b = board.get(r.variant_id), v = b?.verdict; if (!v) return <span className="faint">—</span>; const c = verdictChip(v as 'ok' | 'clock_up' | 'fail')
         return <button className={`badge ${c.cls} badge-btn`} title={b?.verdict_detail?.reasons?.[0] ?? '클릭 = 판정 사유'} aria-label={`${r.variant_id} 판정 상세`}
@@ -223,14 +224,14 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
   return (
     <PageLayout id="explorer" top={
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span className="muted" style={{ fontSize: 13, marginRight: 4 }}>Scenario type <span className="faint t-caption">(scenario 수)</span></span>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)', marginRight: 4 }}>Scenario type <span className="faint t-caption">(scenario 수)</span></span>
         <button className={`tpill ${type === 'all' ? 'on' : ''}`} onClick={() => ctx.navigate(undefined, { type: 'all' })} title={`${ctx.catalog.length} scenarios · ${totalVariants} variants`}><Icon name="all" />전체 <span className="cnt">({ctx.catalog.length})</span></button>
         {CATEGORY_ORDER.filter((c) => byType.get(c)).map((c) => (
           <button key={c} className={`tpill cat ${type === c ? 'on' : ''}`} style={catStyle(c)} onClick={() => ctx.navigate(undefined, { type: c, scenario: ctx.catalog.find((s) => primaryCategory(s.category) === c)?.scenario_id, variant: undefined })} title={`${byType.get(c)} scenarios · ${variantsByType.get(c) ?? 0} variants`}>
             <Icon name={c} />{CATEGORY_LABEL[c]} <span className="cnt">({byType.get(c)})</span></button>
         ))}
         {behaviorQ.data && <span className="bh-filter" role="group" aria-label="Behavior filter">
-          <span className="muted" style={{ fontSize: 13 }} title="full-stack trace 또는 hand-off flow(sdb.handoff/1)가 등록된 scenario">Behavior</span>
+          <span className="muted" style={{ fontSize: 'var(--fs-body)' }} title="full-stack trace 또는 hand-off flow(sdb.handoff/1)가 등록된 scenario">Behavior</span>
           {(['all', 'with', 'without'] as const).map((k) => {
             const shown = k === 'all' ? inType : inType.filter((c) => (k === 'with') === behavior.has(c.scenario_id))
             const n = shown.length
@@ -247,7 +248,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
       </div>} main={
       <div className="explorer">
         <section className="panel scn-list" aria-label="Scenario 목록" style={{ width: listW.size }}>
-          <div className="panel-head"><span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>{(CATEGORY_LABEL[type] ?? '전체').toUpperCase()} · scenario ({scenarios.length}) · variant ({scenarios.reduce((n, s) => n + s.variant_count, 0)})</span></div>
+          <div className="panel-head"><span className="muted" style={{ fontSize: 'var(--fs-caption)', fontWeight: 600 }}>{(CATEGORY_LABEL[type] ?? '전체').toUpperCase()} · scenario ({scenarios.length}) · variant ({scenarios.reduce((n, s) => n + s.variant_count, 0)})</span></div>
           <div style={{ overflowY: 'auto' }}>
             {scenarios.map((s, i) => { const cat = primaryCategory(s.category); const head = type === 'all' && (i === 0 || primaryCategory(scenarios[i - 1].category) !== cat)
               const inCat = scenarios.filter((x) => primaryCategory(x.category) === cat)
@@ -266,10 +267,10 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
         <section className="panel" aria-label="Variant 목록" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {selected && <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 16px', borderBottom: '1px solid var(--line-soft)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <h2 style={{ margin: 0, fontSize: 16 }}>{selected.scenario_name}</h2>
-              <span className="mono faint" style={{ fontSize: 12 }}>{selected.scenario_id}</span>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-title)' }}>{selected.scenario_name}</h2>
+              <span className="mono faint" style={{ fontSize: 'var(--fs-caption)' }}>{selected.scenario_id}</span>
               <span className="grow" />
-              <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>기준
+              <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-body)' }}>기준
                 <select value={reference} onChange={(e) => setRefChoice((r) => ({ ...r, [selected.scenario_id]: e.target.value }))}>
                   {rows.filter((r) => !r.derived_from_variant).map((r) => <option key={r.variant_id} value={r.variant_id}>{r.variant_id}{selected && preferredReference(selected.scenario_id, [r.variant_id], '') === r.variant_id ? ' (기본 기준)' : r.variant_id === medoid ? ' (대표·자동)' : ''}</option>)}
                 </select>
@@ -278,20 +279,20 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
             <details className="desc-box" open={descOpen} onToggle={(e) => setDescOpen((e.currentTarget as HTMLDetailsElement).open)}>
               <summary title={descOpen ? '설명 접기' : '설명 펼치기'}>
                 <span className="desc-caret" aria-hidden="true">{descOpen ? '▾' : '▸'}</span>
-                {descOpen ? <span className="faint" style={{ fontSize: 12 }}>설명 · 구성 · Load</span> : <span className="desc-line">
+                {descOpen ? <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>설명 · 구성 · Load</span> : <span className="desc-line">
                   <span>{scenarioPurpose(selected.scenario_id).split(/[.·:]/).slice(0, 2).join(' · ').slice(0, 60)}</span>
                   {isCamera && rows.length > 0 && <span className="faint">· {modeBreakdown(rows.filter((r) => !r.derived_from_variant)).map(({ mode, count }) => `${mode === 'kpi' ? 'KPI' : MODE_LABEL[mode]} ${count}`).join(' / ')}</span>}
                   <span className="faint">· Load {Object.entries(selected.severity_counts).map(([k, v]) => `${k} ${v}`).join(' / ')}</span></span>}
               </summary>
               <p>{scenarioPurpose(selected.scenario_id)}</p>
-              {isCamera && rows.length > 0 && <div className="facet-row"><span className="faint" style={{ fontSize: 12 }}>구성</span>
+              {isCamera && rows.length > 0 && <div className="facet-row"><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>구성</span>
                 {modeBreakdown(rows.filter((r) => !r.derived_from_variant)).map(({ mode, count }) => <span key={mode} className="focus">{mode === 'kpi' ? 'Video recording · 기본 KPI' : MODE_LABEL[mode]} <span className="cnt">({count})</span></span>)}
                 {derivedCount > 0 && <span className="focus">파생(explored/timing) <span className="cnt">({derivedCount})</span></span>}</div>}
-              {isCamera && <div className="facet-row"><span className="faint" style={{ fontSize: 12 }}>검토 초점</span>
-                {(() => { const f = focusFor(rows); return <>{f.slice(0, 6).map((x) => <span key={x} className="focus">{x}</span>)}{f.length > 6 && <span className="faint" style={{ fontSize: 12 }} title={f.slice(6).join(' · ')}>+{f.length - 6}</span>}</> })()}</div>}
-              <div className="facet-row"><span className="faint" style={{ fontSize: 12 }}>Load</span>
+              {isCamera && <div className="facet-row"><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>검토 초점</span>
+                {(() => { const f = focusFor(rows); return <>{f.slice(0, 6).map((x) => <span key={x} className="focus">{x}</span>)}{f.length > 6 && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }} title={f.slice(6).join(' · ')}>+{f.length - 6}</span>}</> })()}</div>}
+              <div className="facet-row"><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>Load</span>
                 {Object.entries(selected.severity_counts).map(([k, v]) => <span key={k} className={`badge load-${k}`}>{k} <span className="cnt">({v})</span></span>)}
-                <span className="faint" style={{ fontSize: 12 }}>· 작성자가 저장한 부하 등급이며 KPI 통과 여부가 아닙니다</span></div>
+                <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>· 작성자가 저장한 부하 등급이며 KPI 통과 여부가 아닙니다</span></div>
             </details>
             <div className="facet-row">
               {facetKeys.map((k) => {
@@ -324,11 +325,11 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
           {verdictAt && board.get(verdictAt.id)?.verdict_detail && <VerdictPopover d={board.get(verdictAt.id)!.verdict_detail!} at={verdictAt} onClose={() => setVerdictAt(null)}
             onTiming={() => { const id = verdictAt.id; setVerdictAt(null); ctx.navigate('timing', { scenario: selected?.scenario_id, variant: id }) }} />}
           <div className="footer-bar">
-            <span style={{ fontSize: 13 }}><b>{picked.size}개</b> 선택됨</span>
+            <span style={{ fontSize: 'var(--fs-body)' }}><b>{picked.size}개</b> 선택됨</span>
             {covQ.data && (() => { const base = rows.filter((r) => !r.derived_from_variant); const p = base.filter((r) => (cov(r.variant_id)?.simulation ?? 0) > 0 || cov(r.variant_id)?.current_prediction).length; const m = base.filter((r) => (cov(r.variant_id)?.measurement ?? 0) > 0).length
-              return <span style={{ fontSize: 12, whiteSpace: 'nowrap' }} title="파생 제외 기본 variant 기준">예측 <b>{p}</b>/{base.length} · 실측 <b>{m}</b>/{base.length}</span> })()}
-            <span className="faint" style={{ fontSize: 12 }}>{rows.length}개 중 {visible.length}개 표시 · 노란 셀 = 기준(파생은 부모)과 다른 조건 · 헤더 클릭 정렬 · 헤더 경계 drag 폭 조절</span>
-            {derivedCount > 0 && <label className="muted" style={{ fontSize: 12, display: 'flex', gap: 6 }}><input type="checkbox" checked={showDerived} onChange={(e) => setShowDerived(e.target.checked)} />파생 {derivedCount}개 표시</label>}
+              return <span style={{ fontSize: 'var(--fs-caption)', whiteSpace: 'nowrap' }} title="파생 제외 기본 variant 기준">예측 <b>{p}</b>/{base.length} · 실측 <b>{m}</b>/{base.length}</span> })()}
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{rows.length}개 중 {visible.length}개 표시 · 노란 셀 = 기준(파생은 부모)과 다른 조건 · 헤더 클릭 정렬 · 헤더 경계 drag 폭 조절</span>
+            {derivedCount > 0 && <label className="muted" style={{ fontSize: 'var(--fs-caption)', display: 'flex', gap: 6 }}><input type="checkbox" checked={showDerived} onChange={(e) => setShowDerived(e.target.checked)} />파생 {derivedCount}개 표시</label>}
             <span className="grow" />
             <button className="btn" disabled={!picked.size} onClick={() => ctx.navigate('pipeline', { scenario: selected?.scenario_id, variant: [...picked][0] })}>Pipeline 열기</button>
             <button className="btn primary" disabled={!picked.size} onClick={() => ctx.navigate('compare', { scenario: selected?.scenario_id, variants: [reference, ...[...picked].filter((p) => p !== reference)].join(',') })}>

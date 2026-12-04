@@ -3,6 +3,7 @@ import type { CatalogItem, Dict, VariantDetail, ViewResponse } from './api'
 import { shortLabels } from './conditions'
 import { pipelineIdOf } from './graph'
 import { canonicalOf, projectTag, type CompareItem, type ProjectInfo } from './projects'
+import { num } from './format'
 
 export interface ItemLabel { key: string; short: string; full: string; project?: string; scenario?: string }
 
@@ -84,7 +85,7 @@ export function insights(args: {
     const d0 = args.dma[0], di = args.dma[i]
     const t0 = args.traffic[0], ti = args.traffic[i]
     const topIp = t0 && ti ? [...new Set([...t0.keys(), ...ti.keys()])]
-      .map((ip) => ({ ip, delta: +((ti.get(ip) ?? 0) - (t0.get(ip) ?? 0)).toFixed(1) }))
+      .map((ip) => ({ ip, delta: +num((ti.get(ip) ?? 0) - (t0.get(ip) ?? 0), 1) }))
       .filter((x) => Math.abs(x.delta) >= 0.5).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 4) : []
     out.push({
       index: i, kpi,

@@ -7,6 +7,7 @@ import { fmt } from '../lib/timingBudget'
 import { ipSummary, libraryApi, range, type IpRow, type SensorCatalogRow, type SwTaskRow } from '../lib/library'
 import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/DataTable'
+import { num } from '../lib/format'
 
 const TABS = [['ip', 'IP'], ['dvfs', 'DVFS'], ['comp', 'Compression'], ['sensor', 'Sensor'], ['sw', 'SW timing']] as const
 type Tab = (typeof TABS)[number][0]
@@ -19,7 +20,7 @@ export function LibraryPage({ ctx }: { ctx: Ctx }) {
         <div className="seg" role="tablist" aria-label="Library">
           {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => ctx.navigate(undefined, { tab: k, sel: undefined }, true)}>{l}</button>)}
         </div>
-        <span className="faint" style={{ fontSize: 12 }}>예측·탐색 계산에 쓰이는 입력값과 출처 (catalog · DT · 실측 · assumed)</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>예측·탐색 계산에 쓰이는 입력값과 출처 (catalog · DT · 실측 · assumed)</span>
       </div>
       {tab === 'ip' && <IpTab ctx={ctx} />}
       {tab === 'dvfs' && <DvfsTab ctx={ctx} />}
@@ -41,7 +42,7 @@ function IpTab({ ctx }: { ctx: Ctx }) {
     { key: 'vdd', label: 'VDD', width: 110, sort: (r) => ipSummary(r).vdd, render: (r) => <span className="mono faint">{ipSummary(r).vdd}</span> },
     { key: 'dvfs', label: 'DVFS', width: 90, sort: (r) => ipSummary(r).dvfs, render: (r) => <span className="mono">{ipSummary(r).dvfs}</span> },
     { key: 'modes', label: 'modes', width: 70, align: 'right', sort: (r) => ipSummary(r).modes, render: (r) => ipSummary(r).modes || '—' },
-    { key: 'comp', label: 'Compression', width: 220, sort: (r) => ipSummary(r).compression.length, render: (r) => { const c = ipSummary(r).compression; return c.length ? <span className="faint" style={{ fontSize: 12 }}>{c.join(', ')}</span> : <span className="faint">—</span> } },
+    { key: 'comp', label: 'Compression', width: 220, sort: (r) => ipSummary(r).compression.length, render: (r) => { const c = ipSummary(r).compression; return c.length ? <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{c.join(', ')}</span> : <span className="faint">—</span> } },
     { key: 'src', label: '출처', width: 140, sort: (r) => ipSummary(r).source, render: (r) => <span className="badge">{ipSummary(r).source}</span> },
   ]
   return <div className="tb-grid">
@@ -117,7 +118,7 @@ function SensorTab({ ctx }: { ctx: Ctx }) {
     <Card id="lib-sensor-timing" title={`CIS timing profile (${t.data?.items.length ?? 0})`} note="readout · line timing">
       <table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th>sensor</th><th>revision</th><th>modes</th></tr></thead>
-        <tbody>{(t.data?.items ?? []).map((p) => <tr key={p.id}><td className="mono">{p.sensor_name}</td><td className="faint" style={{ fontSize: 12 }}>{p.revision ?? '—'}</td><td className="mono">{p.modes.length}</td></tr>)}</tbody>
+        <tbody>{(t.data?.items ?? []).map((p) => <tr key={p.id}><td className="mono">{p.sensor_name}</td><td className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{p.revision ?? '—'}</td><td className="mono">{p.modes.length}</td></tr>)}</tbody>
       </table>
     </Card>
   </div>
@@ -176,7 +177,7 @@ function SwTab({ ctx }: { ctx: Ctx }) {
 function SwSetsCard({ scenario, variant }: { scenario: string; variant: string }) {
   const q = useAsync(() => libraryApi.swTimingSets(scenario, variant), [scenario, variant])
   const sets = q.data?.sets ?? []
-  const f = (x?: number | null) => (x == null ? '—' : x.toFixed(2))
+  const f = (x?: number | null) => (x == null ? '—' : num(x, 2))
   return <Card id="lib-sw-sets" title={`SW timing set 비교 · ${variant}`} defaultWide
     note="정의값(assumed)은 사용 값의 hash로, 실측은 SW build · SoC별로 구분 (SW profile 이름만으로는 timing이 같다는 보장 없음) · Δ = 정의 mean 대비">
     {q.error && <div className="err">{q.error}</div>}

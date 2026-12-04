@@ -1,6 +1,7 @@
 // V-15 · V-16: loading, recomputing and empty states that keep their place and say what is going on.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import './StatusViews.css'
+import { num } from '../lib/format'
 
 export type SkeletonKind = 'table' | 'cards' | 'lines'
 
@@ -24,7 +25,7 @@ export function Busy({ label, subject, skeleton, rows }: { label: string; subjec
     <div className="busy-line">
       <span className="busy-mark" aria-hidden="true" />
       <span role="status">{label}{subject ? <> · <span className="mono">{subject}</span></> : null}</span>
-      {s >= 0.3 && <span className="busy-time" aria-hidden="true"> · {s.toFixed(1)} s</span>}
+      {s >= 0.3 && <span className="busy-time" aria-hidden="true"> · {num(s, 1)} s</span>}
     </div>
     {skeleton && <Skeleton kind={skeleton} rows={rows} />}
   </div>

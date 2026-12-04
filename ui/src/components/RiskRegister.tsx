@@ -65,9 +65,9 @@ export function RiskRegisterCard({ projectRef, tick }: { projectRef: string; tic
     <details className="panel risk-panel" aria-label="Risk register" open={openPanel} onToggle={(e) => setOpenPanel((e.target as HTMLDetailsElement).open)}>
       <summary>
         <b>Risk register (live)</b>
-        <span className="faint" style={{ fontSize: 12 }}>열린 {open.length}건</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>열린 {open.length}건</span>
         {open.length > 0 && <><span className="badge v-fail">C {count('critical')}</span><span className="badge v-warn">H {count('high')}</span><span className="badge sev-med">M {count('medium')}</span></>}
-        <span className="faint" style={{ fontSize: 12 }}>· 과제 보고서 생성 시 자동 규칙으로 갱신 · owner · 상태 · 의견은 여기서 기록 (다음 보고서에 반영)</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>· 과제 보고서 생성 시 자동 규칙으로 갱신 · owner · 상태 · 의견은 여기서 기록 (다음 보고서에 반영)</span>
       </summary>
       {hidden > 0 && <button className="btn tb-mini" style={{ margin: '4px 0' }} onClick={() => setShowClosed(true)}>종료 · 수용 {hidden}건 보기</button>}
       {q.error && <div className="err">{q.error}</div>}

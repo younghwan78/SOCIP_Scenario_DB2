@@ -5,8 +5,9 @@ import { bufferPills, ipPills, memoryText } from '../lib/graph'
 import { compDetail, compInfo, llcDetail } from '../lib/memLever'
 import { groupPorts } from './IpInternalView'
 import { LeverTag, LeverTags } from './LeverTag'
+import { num } from '../lib/format'
 
-const f2 = (x: number) => (x >= 10 ? x.toFixed(1) : x.toFixed(2))
+const f2 = (x: number) => (x >= 10 ? num(x, 1) : num(x, 2))
 // compression / LLC are drawn as pills next to the port name
 const portInfo = (p?: Port) => (p ? [p.size, p.format, p.bit ? `${p.bit}b` : ''].filter(Boolean).join(' ') : '')
 
@@ -63,7 +64,7 @@ export function IpTooltip({ ip, timing, expanded = false }: { ip: IpModel; timin
       <Channels title="WDMA" list={ip.channels.filter((c) => c.kind === 'DMA' && c.dir === 'out')} ports={ip.ports} color="#F97316" total={ip.wdma.total} expanded={expanded} />
       {unused.length > 0 && <div className="tt-sec"><b>미사용 DMA · {unused.length}</b>
         <div className="tt-chips">{(expanded ? unused : unused.slice(0, 14)).map((c) => <span key={c.name} title={c.purpose}>{c.name}</span>)}{!expanded && unused.length > 14 && <span>+{unused.length - 14}</span>}</div></div>}
-      {ip.type !== 'sw' && ip.rdma.total === null && <div className="tt-sec faint" style={{ fontSize: 11 }}>IP catalog에 DMA 목록이 없어 사용 채널만 표시</div>}
+      {ip.type !== 'sw' && ip.rdma.total === null && <div className="tt-sec faint" style={{ fontSize: 'var(--fs-mini)' }}>IP catalog에 DMA 목록이 없어 사용 채널만 표시</div>}
       {timing && <div className="tt-sec faint" style={{ fontSize: 10.5 }}>Timing: 시작 = 같은 frame의 sensor 시작(frame 기준점)에서 이 IP/SW가 시작하기까지 평균 · 소요 = 처리 시간 평균 · 범위 = trace의 frame별 최소–최대 소요 · 끝 = 시작 + 소요 (sensor 기준 지연)</div>}
       <div className="faint" style={{ fontSize: 10.5, marginTop: 6 }}>클릭 = 선택 · 하단 상세 / IP 내부에서 전체 port{expanded ? '' : ' · 고정하면 전체 목록'}</div>
     </div>
@@ -81,11 +82,11 @@ export function BufferTooltip({ b }: { b: BufferRow }): ReactNode {
         <span>Producer</span><span>{b.producer} <span className="mono faint">{b.wPorts.join(', ')}</span></span>
         <span>Consumer</span><span>{b.consumers.join(', ') || '—'} <span className="mono faint">{b.rPorts.join(', ')}</span></span>
         <span>Size / fmt</span><span className="mono">{memoryText({ width: b.width, height: b.height, format: b.format, bitdepth: b.bit, compression: b.comp }) || '미정'}</span>
-        <span>MB / frame</span><span className="mono">{b.mbFrame?.toFixed(2) ?? '—'}{b.compression.on && b.mbRaw !== null ? <span className="faint"> (무압축 {b.mbRaw.toFixed(2)}{b.compression.ratio === null ? ' · ratio 미정 → 상한' : ''})</span> : null}</span>
+        <span>MB / frame</span><span className="mono">{b.mbFrame?.toFixed(2) ?? '—'}{b.compression.on && b.mbRaw !== null ? <span className="faint"> (무압축 {num(b.mbRaw, 2)}{b.compression.ratio === null ? ' · ratio 미정 → 상한' : ''})</span> : null}</span>
         <span>W / R MB/s</span><span className="mono">{b.wMBs ?? '—'} / {b.rMBs ?? '—'}{b.fps ? ` @${b.fps}fps` : ''}</span>
         {b.llc && <><span>DRAM MB/s</span><span className="mono">{b.dramMBs ?? '—'} <span className="faint">(W+R × {b.llc.weight})</span></span></>}
       </div>
-      {b.note && <div className="tt-sec faint" style={{ fontSize: 11 }}>{b.note}</div>}
+      {b.note && <div className="tt-sec faint" style={{ fontSize: 'var(--fs-mini)' }}>{b.note}</div>}
     </div>
   )
 }

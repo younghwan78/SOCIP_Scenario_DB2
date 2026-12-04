@@ -4,6 +4,7 @@
 import type { ReportMeta } from './archExplore'
 import { getJson } from './api'
 import { shortDvfs } from './basis'
+import { num } from './format'
 
 export type ProvKind = 'registered' | 'recalc' | 'simulation' | 'measured' | 'synthetic'
 export interface Prov {
@@ -76,9 +77,9 @@ export function verdictIssues(reasons: string[]): Issue[] {
   const push = (i: Issue) => { const k = `${i.code}:${i.label}`; if (!seen.has(k)) { seen.add(k); out.push(i) } }
   for (const r of reasons) {
     let m: RegExpExecArray | null
-    if ((m = RE_SW.exec(r))) push({ code: 'sw_budget', label: `${m[1]} SW ${Number(m[2]).toFixed(1)} ms`, detail: r })
-    else if ((m = RE_RT.exec(r))) push({ code: 'rt_budget', label: `RT ${Number(m[1]).toFixed(1)}>${Number(m[2]).toFixed(1)} ms${m[3] ? ' · readout' : ''}`, detail: r })
-    else if ((m = RE_IV.exec(r))) push({ code: 'interval', label: `${m[1]} ${Number(m[2]).toFixed(2)}≠${Number(m[3]).toFixed(2)} ms`, detail: r })
+    if ((m = RE_SW.exec(r))) push({ code: 'sw_budget', label: `${m[1]} SW ${num(Number(m[2]), 1)} ms`, detail: r })
+    else if ((m = RE_RT.exec(r))) push({ code: 'rt_budget', label: `RT ${num(Number(m[1]), 1)}>${num(Number(m[2]), 1)} ms${m[3] ? ' · readout' : ''}`, detail: r })
+    else if ((m = RE_IV.exec(r))) push({ code: 'interval', label: `${m[1]} ${num(Number(m[2]), 2)}≠${num(Number(m[3]), 2)} ms`, detail: r })
     else if ((m = RE_IP.exec(r))) { const k = ipKind(m[2]); (ip[k] ??= []).push({ node: m[1], detail: r }) }
     else push({ code: 'other', label: r.length > 24 ? `${r.slice(0, 24)}…` : r, detail: r })
   }

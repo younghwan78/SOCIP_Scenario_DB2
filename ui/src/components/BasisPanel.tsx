@@ -58,7 +58,7 @@ function BasisBody({ project, socRef, onDone, onClose }: Props) {
   return <section className="panel" style={{ padding: '8px 12px' }} aria-label="예측 기준">
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       <b>예측 기준</b>
-      <span className="faint" style={{ fontSize: 12 }}>설정 profile · power params · DVFS · engine 묶음. Timing Budget · 조합 탐색 · Simulate는 active 기준을 기본으로 쓰고, 등록 예측에 기준 코드가 남습니다. SW timing과 variant 데이터는 기준에 포함되지 않습니다.</span>
+      <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>설정 profile · power params · DVFS · engine 묶음. Timing Budget · 조합 탐색 · Simulate는 active 기준을 기본으로 쓰고, 등록 예측에 기준 코드가 남습니다. SW timing과 variant 데이터는 기준에 포함되지 않습니다.</span>
       <span className="grow" />
       <button disabled={busy} className="btn tb-mini" onClick={openForm}>새 기준 (draft)…</button>
       <button disabled={busy} className="btn tb-mini" onClick={onClose}>닫기</button>
@@ -76,7 +76,7 @@ function BasisBody({ project, socRef, onDone, onClose }: Props) {
       <input className="input" placeholder="이름 (예: pmp v3 보정)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ width: 180 }} />
       <button disabled={busy} className="btn" onClick={create}>만들기</button><button disabled={busy} className="btn tb-mini" onClick={() => setForm(null)}>취소</button>
     </div>}
-    <div className="table-x"><table className="tb-mini-table" style={{ fontSize: 12 }}>
+    <div className="table-x"><table className="tb-mini-table" style={{ fontSize: 'var(--fs-caption)' }}>
       <thead><tr><th>기준</th><th>상태</th><th>구성</th><th>이름</th><th>만든 날</th><th>시험 계산</th><th /></tr></thead>
       <tbody>{(q.data?.items ?? []).map((b) => <tr key={b.id} className={draft?.id === b.id ? 'selected' : ''} {...pressRow(() => setSel(b.id))} style={{ cursor: 'pointer' }}>
         <td className="mono"><b>{b.code}</b></td>
@@ -149,7 +149,7 @@ function TrialView({ basis, disabled, onPromoted }: { basis: ModelBasis; disable
   return <div style={{ marginTop: 8 }}>
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       <b>{basis.code} 승격</b>
-      <span className="faint" style={{ fontSize: 12 }}>{trial?.against ? `vs active ${trial.against.code}: ` : '첫 기준 (현재 등록 예측은 기준 미기록): '}{trial ? (trial.diff.length ? trial.diff.map((d) => `${FIELD_LABEL[d.field] ?? d.field} ${d.from ?? '기본'} → ${d.to ?? '기본'}`).join(' · ') : '구성 동일') : ''}</span>
+      <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{trial?.against ? `vs active ${trial.against.code}: ` : '첫 기준 (현재 등록 예측은 기준 미기록): '}{trial ? (trial.diff.length ? trial.diff.map((d) => `${FIELD_LABEL[d.field] ?? d.field} ${d.from ?? '기본'} → ${d.to ?? '기본'}`).join(' · ') : '구성 동일') : ''}</span>
       <span className="grow" />
       {!running && <button disabled={disabled} className="btn" onClick={start} title="과제의 현재 등록 예측을 이 기준으로 다시 계산 (run만 만들고 등록은 안 함)">{items.length ? '시험 계산 다시' : '시험 계산 시작'}</button>}
       {running && <button className="btn" onClick={() => { stop.current = true }}>중지</button>}
@@ -160,7 +160,7 @@ function TrialView({ basis, disabled, onPromoted }: { basis: ModelBasis; disable
     {err && <div className="err">{err}</div>}
     {result && <div className="lib-note">{result}</div>}
     {items.length > 0 && <>
-      <div className="faint" style={{ fontSize: 12, margin: '4px 0' }}>{ok.length}/{items.length} 완료 · 건너뜀 {items.filter((x) => x.status === 'skipped').length} · 실패 {items.filter((x) => x.status === 'error').length}
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '4px 0' }}>{ok.length}/{items.length} 완료 · 건너뜀 {items.filter((x) => x.status === 'skipped').length} · 실패 {items.filter((x) => x.status === 'error').length}
         {deltas.length > 0 && <> · Δ 합 <b className="mono">{fmt(deltas.reduce((a, b) => a + b, 0), 1)} mW</b> · 범위 {fmt(Math.min(...deltas), 1)} ~ {fmt(Math.max(...deltas), 1)} mW</>}</div>
       <div className="table-x" style={{ maxHeight: 280 }}><table className="tb-mini-table">
         <thead><tr><th>Scenario</th><th>Variant</th><th>현재 mW</th><th>{basis.code} mW</th><th>Δ mW</th><th>상태</th></tr></thead>

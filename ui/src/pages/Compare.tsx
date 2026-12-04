@@ -33,6 +33,7 @@ import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
 import { Busy } from '../components/StatusViews'
+import { num as fnum } from '../lib/format'
 
 /** A column whose trace detail failed (deleted evidence, 404): shown as that column's error. */
 type TraceFailure = { id: string; failed: string }
@@ -219,7 +220,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   }
   add('cond', 'load', 'Load', 'Load', selected.map((r) => r.severity ?? null), 'ref', selected.map((r) => (r.severity ? SEVERITY_RANK[r.severity] ?? null : null)))
   condKeys.forEach((k) => add('cond', k, k, k, selected.map((r) => valueText(r.design_conditions[k]))))
-  add('perf', 'dma', 'DMA traffic W+R (MB/s)', 'DMA', models.map((m) => (m ? m.totalMBs.toFixed(0) : null)), 'ref')
+  add('perf', 'dma', 'DMA traffic W+R (MB/s)', 'DMA', models.map((m) => (m ? fnum(m.totalMBs, 0) : null)), 'ref')
   // ---- memory power levers (LLC / SBWC / vOTF) — highlighted cells where the lever is on
   const leverRow = (id: string, label: string, sortLabel: string, cell: string, pick: (m: PipelineModel) => string[]) => {
     const lists = models.map((m) => (m ? pick(m) : null))
@@ -230,12 +231,12 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   leverRow('llc', 'LLC buffer', 'LLC buffer', 'lvc-llc', (m) => m.buffers.filter((b) => b.enabled && b.llc).map((b) => b.name))
   leverRow('sbwc', '압축 buffer (SBWC/AFBC)', '압축 buffer', 'lvc-sbwc', (m) => m.buffers.filter((b) => b.enabled && b.compression.on).map((b) => b.name))
   leverRow('votf', 'vOTF 연결', 'vOTF', 'lvc-votf', (m) => m.links.filter((l) => l.kind === 'vOTF').map((l) => `${m.byPid.get(l.from)?.label ?? l.from}→${m.byPid.get(l.to)?.label ?? l.to}`))
-  add('lever', 'dram', 'DRAM traffic · LLC 반영 (MB/s)', 'DRAM', models.map((m) => (m ? `${m.totalDramMBs.toFixed(0)}${m.totalMBs > m.totalDramMBs ? ` (−${(m.totalMBs - m.totalDramMBs).toFixed(0)})` : ''}` : null)), 'ref',
+  add('lever', 'dram', 'DRAM traffic · LLC 반영 (MB/s)', 'DRAM', models.map((m) => (m ? `${fnum(m.totalDramMBs, 0)}${m.totalMBs > m.totalDramMBs ? ` (−${fnum(m.totalMBs - m.totalDramMBs, 0)})` : ''}` : null)), 'ref',
     models.map((m) => (m ? m.totalDramMBs : null)))
   for (const [sid, label] of [['preview', 'Preview buffer'], ['video', 'Video buffer']] as const) {
-    add('perf', `${sid}-fps`, `${label} fps (achieved / target)`, `${label} fps`, ids.map((_, i) => { const r = stream(i, sid); return r?.fpsAchieved ? `${r.fpsAchieved.toFixed(2)} / ${cadences[i]?.fps ?? '?'}` : null }), 'none')
-    add('perf', `${sid}-int`, `${label} interval max (ms)`, `${label} interval`, ids.map((_, i) => { const b = stream(i, sid)?.box; return b ? b.max.toFixed(2) : null }), 'none')
-    add('perf', `${sid}-lat`, `${label} latency mean (ms)`, `${label} latency`, ids.map((_, i) => { const b = stream(i, sid)?.latBox; return b ? b.mean.toFixed(1) : null }), 'none')
+    add('perf', `${sid}-fps`, `${label} fps (achieved / target)`, `${label} fps`, ids.map((_, i) => { const r = stream(i, sid); return r?.fpsAchieved ? `${fnum(r.fpsAchieved, 2)} / ${cadences[i]?.fps ?? '?'}` : null }), 'none')
+    add('perf', `${sid}-int`, `${label} interval max (ms)`, `${label} interval`, ids.map((_, i) => { const b = stream(i, sid)?.box; return b ? fnum(b.max, 2) : null }), 'none')
+    add('perf', `${sid}-lat`, `${label} latency mean (ms)`, `${label} latency`, ids.map((_, i) => { const b = stream(i, sid)?.latBox; return b ? fnum(b.mean, 1) : null }), 'none')
   }
   add('perf', 'trace', 'timing source', 'timing source', cadences.map((c) => (c ? `${evidenceSource(c.trace)} · ${traceIndex(c.trace).frame_values}f` : null)), 'none')
   const nodeKeys = (maps: Map<string, string>[]) => [...new Set(maps.flatMap((m) => [...m.keys()]))].sort()
@@ -243,13 +244,13 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     .forEach((k) => add('hw', `ip:${k}`, <span className="mono">{k}</span>, k, ipMaps.map((m) => m.get(k) ?? null), 'set'))
   nodeKeys(sizeMaps).filter((k) => !onlyDiff || new Set(sizeMaps.map((m) => m.get(k) ?? MISSING)).size > 1)
     .forEach((k) => add('size', `sz:${k}`, <span className="mono">{k}</span>, k, sizeMaps.map((m) => m.get(k) ?? null), 'ref', sizeMaps.map((m) => pixels(m.get(k)))))
-  shownTrans.forEach((k) => add('dma', k, <span className="mono" style={{ fontSize: 12 }}>{k}</span>, k, trans.map((t) => t.get(k) ?? null), 'set'))
+  shownTrans.forEach((k) => add('dma', k, <span className="mono" style={{ fontSize: 'var(--fs-caption)' }}>{k}</span>, k, trans.map((t) => t.get(k) ?? null), 'set'))
   add('kpi', 'src', 'KPI 출처', 'KPI 출처', ids.map((_, i) => kpiOf(i).source), 'none')
   const kpiRows = KPI_FIELDS.map(([label, field, unit]) => ({ label, unit, field, values: ids.map((_, i) => kpiNumber(kpiOf(i).kpi?.[field])) })).filter((r) => r.values.some((v) => v !== null))
   kpiRows.forEach((r) => add('kpi', r.field, `${r.label} (${r.unit})`, r.label, r.values.map((v, i) => {
     if (v === null) return null
     const b = r.values[0]
-    return i > 0 && b ? `${v.toFixed(1)} (${v >= b ? '+' : ''}${(((v - b) / b) * 100).toFixed(1)}%)` : v.toFixed(1)
+    return i > 0 && b ? `${fnum(v, 1)} (${v >= b ? '+' : ''}${fnum(((v - b) / b) * 100, 1)}%)` : fnum(v, 1)
   }), 'none', r.values))
 
   const SECTIONS: [string, string][] = [['cond', '조건 · 기준과 다른 값 강조'], ['hw', 'HW 구성 · node → IP (과제 태그 제외)'], ['size', '처리 크기 · node sim size'], ['perf', 'Timing · DMA 요약 (trace / 모델 계산)'], ['lever', 'Memory power lever · 녹색 = LLC · 분홍 = 압축 · teal = vOTF'], ['dma', 'DMA 전송 · 파랑 = 기준에 없음, 빨강 = 기준에만 있음'], ['kpi', 'KPI · 값 (기준 대비 Δ%) · evidence 출처']]
@@ -358,7 +359,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   const analysis = ids.length > 1 && (
     <section className="panel fit" style={{ padding: 10 }}>
       <div className="panel-head" style={{ padding: '0 0 8px' }}><h2>분석 요약 · 기준(★) 대비 Power · BW · Latency</h2>
-        <span className="muted" style={{ fontSize: 12 }}>★ {itemLbl[0]?.full}</span><span className="grow" />
+        <span className="muted" style={{ fontSize: 'var(--fs-caption)' }}>★ {itemLbl[0]?.full}</span><span className="grow" />
         <div className="seg sm" role="group" aria-label="KPI 출처">
           <button className={kpiMode === 'evidence' ? 'on' : ''} onClick={() => setKpiMode('evidence')} title="실측/등록 evidence 우선, 없으면 즉석 예측">Evidence 우선</button>
           <button className={kpiMode === 'sim' ? 'on' : ''} onClick={() => setKpiMode('sim')} title="모든 항목을 같은 simulation 모델로 계산 (공정 비교)">Simulation 통일</button>
@@ -367,7 +368,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
         {unsaved.length > 1 && <button className="btn" onClick={() => saveSim(unsaved)} title="즉석 계산 결과를 simulation evidence로 저장 (같은 조건은 1건으로 합쳐짐)">즉석 결과 {unsaved.length}개 저장</button>}
         {noKpi.length > 0 && <button className="btn primary" onClick={() => runSim(noKpi)} title="같은 기본 조건 simulation으로 KPI 계산 (비교용 미리보기 — 저장은 결과 옆 “결과 저장”). 예측 조건 설정 · 등록은 Timing Budget">{kpiMode === 'sim' ? `${noKpi.length}개 예측 실행` : `KPI 없는 ${noKpi.length}개 예측 실행`}</button>}
       </div>
-      {mixed && <div className="faint" style={{ fontSize: 12, margin: '0 0 8px' }}>⚠ KPI 출처가 섞여 있습니다 ({[...new Set(kpiSources.filter(Boolean))].join(' · ')}) — 출처가 다른 값은 Δ를 표시하지 않습니다. 설계 대안 비교는 “Simulation 통일”.</div>}
+      {mixed && <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '0 0 8px' }}>⚠ KPI 출처가 섞여 있습니다 ({[...new Set(kpiSources.filter(Boolean))].join(' · ')}) — 출처가 다른 값은 Δ를 표시하지 않습니다. 설계 대안 비교는 “Simulation 통일”.</div>}
       <CompareSummary items={summaryItems} metrics={metrics} battery={battery} batteries={batteries} onUnify={unify} />
     </section>
   )
@@ -388,13 +389,13 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
           <div key={r.field} className="kpi-mini"><div className="faint t-caption">{r.label} ({r.unit})</div>
             <Bars unit={r.unit} base={r.values[0]} labelW={150} title={r.label} lowerIsBetter={r.field !== 'fps_effective'} data={ids.map((id, i) => {
               const v = r.values[i], b = r.values[0]
-              return { id, label: labels[id], value: v, color: color(i), note: i > 0 && v !== null && b ? `(${v >= b ? '+' : ''}${(((v - b) / b) * 100).toFixed(1)}%)` : undefined }
+              return { id, label: labels[id], value: v, color: color(i), note: i > 0 && v !== null && b ? `(${v >= b ? '+' : ''}${fnum(((v - b) / b) * 100, 1)}%)` : undefined }
             })} /></div>)) : <div className="empty">KPI evidence 없음 — 분석 요약의 “예측 실행”으로 계산</div>}
       </Card>
       <Card id="cmp.power" title="전력 구성 · 어디서 달라지나" note="CPU(cluster) · IP(동작/leakage/clock 초과) · 메모리(traffic/MIF base) · ★ 기준 대비" defaultWide>
         {powerRows.length ? <>
           <PowerStack rows={powerRows} />
-          {powerRows.length > 1 && <details open style={{ marginTop: 6 }}><summary className="faint" style={{ fontSize: 12 }}>구성별 값 · 기준 대비 Δ</summary><PowerDeltaTable rows={powerRows} /></details>}
+          {powerRows.length > 1 && <details open style={{ marginTop: 6 }}><summary className="faint" style={{ fontSize: 'var(--fs-caption)' }}>구성별 값 · 기준 대비 Δ</summary><PowerDeltaTable rows={powerRows} /></details>}
         </> : <div className="empty">예측 evidence 없음 — 분석 요약의 “예측 실행”으로 계산하면 구성이 표시됩니다</div>}
       </Card>
       <Card id="cmp.cpu" title="CPU 예측 전력 · 차이 원인" note="★ 대비 Δ = SW 부하 + 주기(fps) + cluster 배치·계수 + task 추가/제거 · task별 근거" defaultWide>
@@ -412,9 +413,9 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   return (
     <PageLayout id="compare" bottomOpenDefault={false} top={
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span className="muted" style={{ fontSize: 13 }}>비교 대상</span>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>비교 대상</span>
         {ids.map((id, i) => (
-          <span key={id} className="mono" title={itemLbl[i]?.full} style={{ fontSize: 12, padding: '5px 8px', borderRadius: 6, display: 'inline-flex', gap: 6, alignItems: 'center',
+          <span key={id} className="mono" title={itemLbl[i]?.full} style={{ fontSize: 'var(--fs-caption)', padding: '5px 8px', borderRadius: 6, display: 'inline-flex', gap: 6, alignItems: 'center',
             background: i === 0 ? 'var(--primary)' : '#fff', color: i === 0 ? '#fff' : 'var(--text)', border: i === 0 ? 0 : '1px solid var(--line)', borderLeft: `4px solid ${color(i)}` }}>
             {labels[id]}{i === 0 ? ' · 기준' : <>
               <button className="btn" style={{ padding: '0 5px', minHeight: 0, fontSize: 'var(--fs-caption)' }} onClick={() => makeRef(i)} title="기준으로">★</button>
@@ -431,7 +432,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
           <button className={orient === 'items' ? 'on' : ''} onClick={() => setOrient('items')} title="행 = 항목, 열 = variant">항목 × Variant</button>
           <button className={orient === 'variants' ? 'on' : ''} onClick={() => setOrient('variants')} title="행 = variant, 열 = 항목 (열 정렬로 순위 비교)">Variant × 항목</button>
         </div>
-        <label className="muted" style={{ fontSize: 13, display: 'flex', gap: 6 }}><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />다른 행만</label>
+        <label className="muted" style={{ fontSize: 'var(--fs-body)', display: 'flex', gap: 6 }}><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />다른 행만</label>
       </div>} main={<>
       <CandidateReview scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} />
       {ids.length < 2 && <div className="empty panel fit">비교하려면 2개 이상 추가하세요. 과제 · scenario가 달라도 됩니다 — Ctrl K에서 과제/scenario를 바꾼 뒤 Shift+Enter, 또는 Scenario Matrix에서 여러 행 선택.</div>}
@@ -446,7 +447,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       bottomTabs={pmTarget ? [{ id: 'pm', label: <>예측 vs 실측 <span className="tab-note">{labels[ids[pmTarget.i]]}</span></>, content: <>
         <div className="panel-head"><h2>예측 vs 실측 · {itemLbl[pmTarget.i]?.full}</h2>
           <span className={`badge src-${evidenceSource(pmTarget.meas!)}`}>{evidenceSource(pmTarget.meas!)}</span>
-          <span className="muted" style={{ fontSize: 12 }}>{pmTarget.sim!.id} ↔ {pmTarget.meas!.id}</span></div>
+          <span className="muted" style={{ fontSize: 'var(--fs-caption)' }}>{pmTarget.sim!.id} ↔ {pmTarget.meas!.id}</span></div>
         {pmQ.error && <div className="err">{pmQ.error}</div>}
         {pmQ.data && <PredMeasGroups detail={pmQ.data} simId={pmTarget.sim!.id}
           href={`#/calibration?scenario=${encodeURIComponent(cItems[pmTarget.i].scenario)}&variant=${encodeURIComponent(cItems[pmTarget.i].variant)}&m=${encodeURIComponent(pmTarget.meas!.id)}&real=0&caps=1`} />}
@@ -462,18 +463,18 @@ export function PredMeasGroups({ detail, simId, href }: { detail: MeasDetail; si
   const p = sims.find((x) => x.id === simId && x.rows) ?? sims.find((x) => x.rows) ?? sims.find((x) => x.id === simId)
   if (!p) return <div className="empty">이 측정과 비교할 simulation evidence 없음</div>
   const rows = PM_CATS.map((c) => p.rows?.find((r) => r.category === c) ?? { category: c, prediction_mw: null, measurement_mw: detail.measured.categories[c] ?? null, delta_mw: null, delta_pct: null })
-  const pct = (v: number | null) => (v === null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`)
+  const pct = (v: number | null) => (v === null ? '—' : `${v >= 0 ? '+' : ''}${fnum(v, 1)}%`)
   return <div className="table-scroll">
-    <div className="faint" style={{ fontSize: 12, margin: '0 0 6px' }}>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '0 0 6px' }}>
       <span className="mono">{p.id}</span>{p.id !== simId && ' (rail 분해가 있는 simulation)'} · {p.conditions ? CONDITION_LABEL[p.conditions.overall] : '조건 미기록'} · <a href={href}>예측 ↔ 실측에서 rail 상세 →</a></div>
     <table className="grid"><thead><tr><th>rail 그룹</th><th style={{ textAlign: 'right' }}>예측 mW</th><th style={{ textAlign: 'right' }}>실측 mW</th><th style={{ textAlign: 'right' }}>Δ mW</th><th style={{ textAlign: 'right' }}>Δ%</th></tr></thead>
       <tbody>{rows.map((r) => <tr key={r.category}><td>{CAT_LABEL[r.category]}</td>
-        <td className="mono" style={{ textAlign: 'right' }}>{r.prediction_mw === null ? <span className="faint">미모델</span> : r.prediction_mw.toFixed(1)}</td>
-        <td className="mono" style={{ textAlign: 'right' }}>{r.measurement_mw === null ? '—' : r.measurement_mw.toFixed(1)}</td>
-        <td className="mono" style={{ textAlign: 'right' }}>{r.delta_mw === null ? '—' : `${r.delta_mw >= 0 ? '+' : ''}${r.delta_mw.toFixed(1)}`}</td>
+        <td className="mono" style={{ textAlign: 'right' }}>{r.prediction_mw === null ? <span className="faint">미모델</span> : fnum(r.prediction_mw, 1)}</td>
+        <td className="mono" style={{ textAlign: 'right' }}>{r.measurement_mw === null ? '—' : fnum(r.measurement_mw, 1)}</td>
+        <td className="mono" style={{ textAlign: 'right' }}>{r.delta_mw === null ? '—' : `${r.delta_mw >= 0 ? '+' : ''}${fnum(r.delta_mw, 1)}`}</td>
         <td className="mono" style={{ textAlign: 'right' }}>{pct(r.delta_pct)}</td></tr>)}
-        <tr><td><b>Total</b></td><td className="mono" style={{ textAlign: 'right' }}>{p.total_mw === null ? '—' : p.total_mw.toFixed(1)}</td>
-          <td className="mono" style={{ textAlign: 'right' }}>{detail.total.mean === null ? '—' : detail.total.mean.toFixed(1)}</td><td />
+        <tr><td><b>Total</b></td><td className="mono" style={{ textAlign: 'right' }}>{p.total_mw === null ? '—' : fnum(p.total_mw, 1)}</td>
+          <td className="mono" style={{ textAlign: 'right' }}>{detail.total.mean === null ? '—' : fnum(detail.total.mean, 1)}</td><td />
           <td className="mono" style={{ textAlign: 'right' }}>{pct(p.delta_pct)}</td></tr></tbody></table>
     {rows.some((r) => r.prediction_mw === null && (r.measurement_mw ?? 0) > 0) && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>미모델 그룹 전력은 예측 total에 없음 — total Δ만 보면 구성 오차가 상쇄돼 보일 수 있음</div>}
   </div>

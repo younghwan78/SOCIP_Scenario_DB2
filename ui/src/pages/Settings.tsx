@@ -57,7 +57,7 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
                 <td className="faint">{t.note}</td>
                 <td><a className="btn tb-mini" href={`${STREAMLIT}/${t.page}`} target="_blank" rel="noreferrer">Streamlit 열기</a></td></tr>))}</tbody>
           </table>
-          <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>Streamlit 주소: <span className="mono">{STREAMLIT}</span> (빌드 시 <span className="mono">VITE_STREAMLIT_BASE</span>로 변경)</div>
+          <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>Streamlit 주소: <span className="mono">{STREAMLIT}</span> (빌드 시 <span className="mono">VITE_STREAMLIT_BASE</span>로 변경)</div>
         </Card>
         <Card id="set-recorder" title="기록자 ID" note="사내 SSO 연동 전 임시">
           <RecorderForm />
@@ -77,9 +77,9 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
           </form>
         </Card>
         <Card id="set-prefs" title="화면 설정">
-          <p className="faint" style={{ fontSize: 13, marginTop: 0 }}>카드 폭, 표 정렬·열 폭, sidebar 상태는 이 브라우저에만 저장됩니다.</p>
+          <p className="faint" style={{ fontSize: 'var(--fs-body)', marginTop: 0 }}>카드 폭, 표 정렬·열 폭, sidebar 상태는 이 브라우저에만 저장됩니다.</p>
           <button className="btn" onClick={clearPrefs}>화면 설정 초기화</button>
-          {cleared !== null && <span className="faint" style={{ fontSize: 12, marginLeft: 8 }}>{cleared}개 항목 초기화 · 새로고침하면 적용</span>}
+          {cleared !== null && <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginLeft: 8 }}>{cleared}개 항목 초기화 · 새로고침하면 적용</span>}
         </Card>
       </div>
     </div>

@@ -4,8 +4,9 @@ import { Card } from './ui/Card'
 import { useAsync } from '../lib/route'
 import { cpuSnapshotApi } from '../lib/reviewCpu'
 import { fmt } from '../lib/timingBudget'
+import { num } from '../lib/format'
 
-const gx = (g: number | null | undefined) => (g === null || g === undefined ? '—' : `×${(Math.round(g * 100) / 100).toFixed(Math.abs(g * 10 - Math.round(g * 10)) < 1e-6 ? 1 : 2)}`)
+const gx = (g: number | null | undefined) => (g === null || g === undefined ? '—' : `×${num(Math.round(g * 100) / 100, Math.abs(g * 10 - Math.round(g * 10)) < 1e-6 ? 1 : 2)}`)
 
 export function CpuReviewSnapshotCard({ projectRef, scenarioId, variantId, canRecord, onRecord }: {
   projectRef: string; scenarioId: string | null; variantId: string | null; canRecord: boolean

@@ -1,6 +1,7 @@
 // CPU what-if: the MID rebalance over SW growth factors (POST /cpu/rebalance/sweep, CPU-02..05).
 import { postCalculation } from './calculation'
 import type { BwCoefficient, CpuRebalanceRequest } from './rebalance'
+import { num } from './format'
 
 export interface SweepSplit { total_mw: number; feasible: boolean; mhz: Record<string, number>; mw: Record<string, number>; moved: string[]; min_slack_ms?: number | null }
 export interface SweepStrategy { kind: 'concentrate' | 'spread'; clusters: string[]; total_mw: number; feasible: boolean; mhz: Record<string, number> }
@@ -37,7 +38,7 @@ export function sweepStageTip(st: SweepStage): { k: string; v: string; tone: 'ba
   const chainBinds = st.chain_slack_ms !== undefined && st.chain_slack_ms < st.slack_ms - 1e-6
   return {
     k: `${st.stage.toUpperCase()} 여유`,
-    v: `${s.toFixed(2)} ms${chainBinds ? ` (RT chain · SW room ${st.slack_ms.toFixed(2)})` : ''}`,
+    v: `${num(s, 2)} ms${chainBinds ? ` (RT chain · SW room ${num(st.slack_ms, 2)})` : ''}`,
     tone: s < 0 ? 'bad' : undefined,
   }
 }

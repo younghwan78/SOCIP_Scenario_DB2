@@ -1,5 +1,6 @@
 import { getJson, postJson } from './api'
 import type { IpRow, TimingReport } from './timingBudget'
+import { num } from './format'
 
 export interface WhatIfScope { project_ref: string; scenario_id: string; variant_id: string }
 /** ``target`` names a server-registered change kind (``WhatIfTargets.change_kinds``); the editor is driven by that metadata. */
@@ -297,8 +298,8 @@ export function describeChange(change: WhatIfChange): string {
     : `${CHANGE_LABELS[change.target] ?? change.target} ${change.anchor_id ?? ''}`
   return `${where} → ${change.width}×${change.height}`
 }
-const pct = (a: number, b: number) => (a ? ` (${b - a >= 0 ? '+' : ''}${(((b - a) / a) * 100).toFixed(1)}%)` : '')
-const signed = (v: number, digits = 1) => `${v >= 0 ? '+' : ''}${v.toFixed(digits)}`
+const pct = (a: number, b: number) => (a ? ` (${b - a >= 0 ? '+' : ''}${num(((b - a) / a) * 100, 1)}%)` : '')
+const signed = (v: number, digits = 1) => `${v >= 0 ? '+' : ''}${num(v, digits)}`
 /** Answer lines for the question: the metrics it asked about first (power + feasibility when it named none). */
 export function answerLines(result: WhatIfResult, focus: FocusMetric[] = []): { key: FocusMetric; text: string; warn?: boolean }[] {
   const keys: FocusMetric[] = focus.length ? [...focus] : ['power', 'feasible']
@@ -308,19 +309,19 @@ export function answerLines(result: WhatIfResult, focus: FocusMetric[] = []): { 
   for (const key of keys) {
     if (key === 'power') {
       const [x, y] = [b.metrics.modeled_power_mw, c.metrics.modeled_power_mw]
-      lines.push({ key, text: `모델 전력 ${x.toFixed(1)} → ${y.toFixed(1)} mW (${signed(y - x)} mW${x ? `, ${signed(((y - x) / x) * 100)}%` : ''}) · IP ${signed(c.metrics.ip_power_mw - b.metrics.ip_power_mw)} · 메모리 ${signed(c.metrics.memory_power_mw - b.metrics.memory_power_mw)} · CPU ${signed(c.metrics.cpu_power_mw - b.metrics.cpu_power_mw)} mW` })
+      lines.push({ key, text: `모델 전력 ${num(x, 1)} → ${num(y, 1)} mW (${signed(y - x)} mW${x ? `, ${signed(((y - x) / x) * 100)}%` : ''}) · IP ${signed(c.metrics.ip_power_mw - b.metrics.ip_power_mw)} · 메모리 ${signed(c.metrics.memory_power_mw - b.metrics.memory_power_mw)} · CPU ${signed(c.metrics.cpu_power_mw - b.metrics.cpu_power_mw)} mW` })
     } else if (key === 'bw') {
       const [x, y] = [b.metrics.bw_mbs, c.metrics.bw_mbs]
-      lines.push({ key, text: `BW ${x.toFixed(0)} → ${y.toFixed(0)} MB/s (${signed(y - x, 0)}${pct(x, y)})` })
+      lines.push({ key, text: `BW ${num(x, 0)} → ${num(y, 0)} MB/s (${signed(y - x, 0)}${pct(x, y)})` })
     } else if (key === 'clock') {
       const base = new Map(b.report.ips.map((ip) => [ip.node, ip]))
       const moved = c.report.ips.map((ip) => ({ ip, d: ip.set_clock_mhz - (base.get(ip.node)?.set_clock_mhz ?? ip.set_clock_mhz) }))
         .filter((row) => Math.abs(row.d) >= 0.5).sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 4)
-      lines.push({ key, text: moved.length ? `적용 clock 변화: ${moved.map(({ ip, d }) => `${ip.node} ${(ip.set_clock_mhz - d).toFixed(0)}→${ip.set_clock_mhz.toFixed(0)} MHz`).join(' · ')}` : '적용 clock 변화 없음 (DVFS 단계 유지)' })
+      lines.push({ key, text: moved.length ? `적용 clock 변화: ${moved.map(({ ip, d }) => `${ip.node} ${num(ip.set_clock_mhz - d, 0)}→${num(ip.set_clock_mhz, 0)} MHz`).join(' · ')}` : '적용 clock 변화 없음 (DVFS 단계 유지)' })
     } else if (key === 'timing') {
       const tight = (r: WhatIfResult['candidate']) => [...r.report.stages].sort((p, q) => (q.fill_pct ?? 0) - (p.fill_pct ?? 0))[0]
       const s0 = tight(b), s1 = tight(c)
-      if (s1) lines.push({ key, warn: !s1.feasible, text: `가장 빠듯한 stage ${s1.name}: ${(s1.hw_ms + s1.sw_ms).toFixed(2)} / ${s1.budget_ms.toFixed(2)} ms (사용률 ${(s1.fill_pct ?? 0).toFixed(0)}%${s0 ? `, 기준 ${s0.name} ${(s0.fill_pct ?? 0).toFixed(0)}%` : ''}) · frame period ${b.metrics.period_ms.toFixed(2)} → ${c.metrics.period_ms.toFixed(2)} ms` })
+      if (s1) lines.push({ key, warn: !s1.feasible, text: `가장 빠듯한 stage ${s1.name}: ${num(s1.hw_ms + s1.sw_ms, 2)} / ${num(s1.budget_ms, 2)} ms (사용률 ${num(s1.fill_pct ?? 0, 0)}%${s0 ? `, 기준 ${s0.name} ${num(s0.fill_pct ?? 0, 0)}%` : ''}) · frame period ${num(b.metrics.period_ms, 2)} → ${num(c.metrics.period_ms, 2)} ms` })
     } else if (key === 'feasible') {
       lines.push({ key, warn: !c.metrics.feasible, text: c.metrics.feasible ? `처리량 조건 충족${b.metrics.feasible ? '' : ' (기준은 미달)'}` : `처리량 조건 미달 — ${c.report.verdict.reasons.join(' · ') || '사유 미상'}` })
     }

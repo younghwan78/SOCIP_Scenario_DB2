@@ -2,6 +2,7 @@
 // Families keep the same hue everywhere (CPU = blue, IP = green, memory = orange),
 // so a part can be recognised across rows / pages without reading the legend.
 import type { Dict } from './api'
+import { num as fnum } from './format'
 
 export type Family = 'cpu' | 'ip' | 'mem'
 export interface PowerPart { key: string; label: string; family: Family; mw: number; note?: string }
@@ -88,7 +89,7 @@ export function mifSummary(pb: Dict | null | undefined): string | null {
   const mif = obj(obj(pb?.memory).mif)
   if (!mif.mif_mhz) return null
   const reason = mif.reason === 'qos_lock' ? 'QoS lock' : mif.reason === 'saturated' ? '포화' : 'governor'
-  const util = typeof mif.utilization === 'number' ? ` · ${(mif.utilization * 100).toFixed(0)}%` : ''
+  const util = typeof mif.utilization === 'number' ? ` · ${fnum(mif.utilization * 100, 0)}%` : ''
   return `MIF ${mif.mif_mhz} MHz (${reason}${util})`
 }
 

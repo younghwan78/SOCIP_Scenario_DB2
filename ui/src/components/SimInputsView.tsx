@@ -3,9 +3,9 @@
 import { useMemo } from 'react'
 import type { SimInputCheck, SimInputRow, SimInputs } from '../lib/api'
 import { DataTable, type Column, type RowGroup } from './DataTable'
+import { num } from '../lib/format'
 
-const num = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : v.toFixed(d))
-const rate = (hz: number | null) => (hz === null ? '—' : hz >= 10 ? hz.toFixed(0) : hz.toFixed(2))
+const rate = (hz: number | null) => (hz === null ? '—' : hz >= 10 ? num(hz, 0) : num(hz, 2))
 const CHECK_LABEL: Record<SimInputCheck['kind'], string> = { value: '값 충돌', rate: '주기', add: '그래프 누락', info: '참고' }
 
 export function SimInputsView({ data, error, loading, selected, onSelect }: {

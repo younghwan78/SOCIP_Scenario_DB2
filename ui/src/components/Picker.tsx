@@ -135,7 +135,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
         <div className="dialog-head">
           <Icon name="search" size={18} />
           <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="variant 검색 (공백 = AND, 예: uhd30 vdis)" aria-label="Variant 검색" />
-          <span className="mono faint" style={{ fontSize: 12 }}>{scenarioItem?.scenario_name ?? scenario} · {rows.length}</span>
+          <span className="mono faint" style={{ fontSize: 'var(--fs-caption)' }}>{scenarioItem?.scenario_name ?? scenario} · {rows.length}</span>
           <button className="btn" onClick={onClose} aria-label="닫기"><Icon name="close" /></button>
         </div>
         <div className="dialog-facets">
@@ -156,7 +156,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
           <div className="facet-row">
             <span className="facet-label">Mode</span>
             <span className="facet-box">
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--primary-strong)', marginRight: 2 }}>KPI</span>
+              <span style={{ fontSize: 'var(--fs-caption)', fontWeight: 600, color: 'var(--primary-strong)', marginRight: 2 }}>KPI</span>
               {KPI_SET.map((k) => {
                 const n = count((r) => recordingMode(r) === 'kpi' && kpiLabel(r.design_conditions) === k)
                 return <button key={k} className={`facet ${facet.kpi.has(k) ? 'on' : ''}`} disabled={!n} onClick={() => toggle('kpi', k)}>{k}{n ? <> <span className="cnt">({n})</span></> : ''}</button>

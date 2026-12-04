@@ -26,6 +26,7 @@ import { useRegistrationGuard } from '../lib/registration'
 import { RegistrationBasis } from '../components/RegistrationBasis'
 import { CondDrawer, changedConditions } from '../components/CondDrawer'
 import { InfoTip } from '../components/InfoTip'
+import { num } from '../lib/format'
 
 const SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
 
@@ -123,7 +124,7 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
       <div className="toolbar" style={{ flexWrap: 'wrap', gap: 14 }}>
         <span title={STAT_TIP}><Seg label="SW 통계" value={statistic} options={[['mean', 'mean (기본)'], ['max', 'max']]} onPick={(v) => set('stat', v === DEFAULT_STATISTIC ? undefined : v)} /></span>
         <Seg label="EIS" value={eis} options={[['auto', `auto${r ? (r.eis.auto ? ' (ON)' : ' (OFF)') : ''}`], ['on', 'ON'], ['off', 'OFF']]} onPick={(v) => set('eis', v === 'auto' ? undefined : v)} />
-        <Seg label="차기 SW 증가" value={String(scale)} options={[...new Set([...SCALES, scale])].sort((a, b) => a - b).map((s) => [String(s), `×${Number.isInteger(s) ? s.toFixed(1) : s}`])} onPick={(v) => set('scale', v === '1' ? undefined : v)} />
+        <Seg label="차기 SW 증가" value={String(scale)} options={[...new Set([...SCALES, scale])].sort((a, b) => a - b).map((s) => [String(s), `×${Number.isInteger(s) ? num(s, 1) : s}`])} onPick={(v) => set('scale', v === '1' ? undefined : v)} />
         <span title="가정 = 한 cluster·고정 OPP의 coeff·f·V²·util (기존) · 측정 profile = 이 variant의 측정 CPU profile을 EAS + schedutil로 재현, SW 증가에 따라 OPP·DSU·leakage가 함께 변함 (CPU BW도 측정 bus bytes)">
           <Seg label="CPU 모델" value={cpuModel} options={[['flat', '가정'], ['profile', '측정 profile']]} onPick={(v) => set('cpu', v === 'flat' ? undefined : v)} /></span>
         <span title={'pipeline (buffer) = stage 사이 M2M buffer로 분리: 각 SW task가 1 frame 안에, NRT/Post HW는 IP rule clock. SW+HW 합이 period를 넘으면 latency만 증가하고 fps는 출력 간격으로 판정 (기본)\nstage 1 frame = NRT · Post SW + HW 합이 1 frame 안에 (보수적, 이전 기준)'}>
@@ -131,18 +132,18 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
             options={[['pipelined', `pipeline (buffer)${policyTp === 'pipelined' ? ' · 과제 기준' : ''}`], ['stage', `stage 1 frame${policyTp === 'stage' ? ' · 과제 기준' : ''}`]]}
             onPick={(v) => set('tp', v === policyTp ? undefined : v)} /></span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} title="RT · Output HW는 frame period의 (1 − margin) 안에 끝나야 함. NRT · Post 필요 clock의 rule 기준선도 같은 margin을 사용. 기본 25%">
-          <span className="muted" style={{ fontSize: 13 }}>SW margin</span>
+          <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>SW margin</span>
           <div className="seg" role="group" aria-label="SW margin">
             {SW_MARGINS.map((m) => <button key={m} className={Math.abs(margin - m) < 1e-9 ? 'on' : ''} onClick={() => set('margin', Math.abs(m - 0.25) < 1e-9 ? undefined : String(Math.round(m * 100)))}>{pct0(m)}{Math.abs(m - 0.25) < 1e-9 ? ' (기본)' : ''}</button>)}
           </div>
           <input className="input" type="number" min={5} max={60} step={1} value={marginDraft} aria-label="SW margin %" style={{ width: 64, padding: '5px 6px' }}
             onChange={(e) => setMarginDraft(e.target.value)}
             onBlur={() => { const v = Math.round(Number(marginDraft)); set('margin', Number.isFinite(v) && v >= 5 && v <= 60 && v !== 25 ? String(v) : undefined) }}
-            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} /><span className="faint" style={{ fontSize: 12 }}>%</span>
+            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} /><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>%</span>
         </div>
         <ProfileSelect profiles={sp.profiles} value={cfg} onChange={(v) => set('cfg', v)} basis={sp.basis} followsBasis={sp.followsBasis} overrides={basisOv} />
         <MeasuredPicker options={measQ.data ?? []} value={measured} onChange={setMeasured} />
-        <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }} className="muted"
+        <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 'var(--fs-body)' }} className="muted"
           title={sp.basis ? `power model 계수 버전 — 기본은 예측 기준 ${sp.basis.code}가 고정한 ${sp.basis.power_params_ref ?? 'profile 계수'}. 다른 것을 고르면 ${sp.basis.code}*(기준 외)` : 'power model 계수 버전 — 기본은 설정 profile의 것. 보정(S5)으로 만든 draft를 골라 비교 · 등록'}>power params
           <select value={pp} onChange={(e) => set('pp', e.target.value || undefined)} aria-label="power params" style={{ maxWidth: 270 }}
             className={sp.basis && pp && pp !== sp.basis.power_params_ref ? 'sel-off-basis' : undefined}>
@@ -223,9 +224,9 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
       {kpis.map((k) => <Kpi key={k.label} label={k.label} value={k.value} unit={k.unit} note={k.note} bad={k.bad} small={k.small}
         badges={<>{k.prov && <> <ProvBadge prov={k.prov} compact /></>}{k.rule && <> <UiCalcBadge rule={k.rule} /></>}</>} />)}
     </KpiRow>
-    {r.verdict.reasons.length > 0 && <div className="err" style={{ fontSize: 13 }}>{r.verdict.reasons.slice(0, 4).map((x) => <div key={x}>{x}</div>)}</div>}
-    {(r.verdict.notes?.length ?? 0) > 0 && <div className="panel tb-notes" role="note" style={{ fontSize: 13, padding: '6px 12px', borderLeft: '3px solid var(--warn-text, #B7791F)' }}>
-      <b>참고 (clock ↑ · pipeline latency)</b> {r.verdict.notes!.map((x) => <div key={x} className="mono" style={{ fontSize: 12 }}>{x}</div>)}</div>}
+    {r.verdict.reasons.length > 0 && <div className="err" style={{ fontSize: 'var(--fs-body)' }}>{r.verdict.reasons.slice(0, 4).map((x) => <div key={x}>{x}</div>)}</div>}
+    {(r.verdict.notes?.length ?? 0) > 0 && <div className="panel tb-notes" role="note" style={{ fontSize: 'var(--fs-body)', padding: '6px 12px', borderLeft: '3px solid var(--warn-text, #B7791F)' }}>
+      <b>참고 (clock ↑ · pipeline latency)</b> {r.verdict.notes!.map((x) => <div key={x} className="mono" style={{ fontSize: 'var(--fs-caption)' }}>{x}</div>)}</div>}
     {r.measured_compare && <MeasuredCompareCard data={r.measured_compare} battery={battery} />}
     <SectionNav />
     <div className="tb-grid">
@@ -240,7 +241,7 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
           <div className="seg sm" role="group" aria-label="timeline frame 수">{[6, 12, 20].map((n) => <button key={n} className={frames === n ? 'on' : ''} onClick={() => setFrames(n)}>{n} frame</button>)}</div></span>}><Gantt report={r} detail={ganttDetail} /></Card>
       <Card id="interval" title="⑤ 출력 frame 간격 · pipeline latency" defaultWide note="합격 기준 = 간격 · latency는 참고 · jitter · drop · SW 편차 분포는 참고 지표"
         actions={<div className="seg sm" role="group" aria-label="warm-up 제외" title="앞쪽 출력 간격 N개를 판정에서 제외 (pipeline fill · AE/AWB 안정화). 0 = 모두 판정">{[0, 1, 2, 4].map((n) => <button key={n} className={warmup === n ? 'on' : ''} onClick={() => setWarmup(n)}>{n ? `warm-up ${n}` : 'warm-up 없음'}</button>)}</div>}><Intervals report={r} />
-        <label className="faint" style={{ fontSize: 12, display: 'inline-flex', gap: 4, marginTop: 6 }}><input type="checkbox" checked={distOn} onChange={(e) => setDistOn(e.target.checked)} />SW 편차 box plot</label>
+        <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'inline-flex', gap: 4, marginTop: 6 }}><input type="checkbox" checked={distOn} onChange={(e) => setDistOn(e.target.checked)} />SW 편차 box plot</label>
         {distOn && (distError ? <div className="err">{distError}</div> : dist ? <IntervalBoxes data={dist} /> : distLoading ? <Busy label="SW 편차 분포 계산 중" /> : null)}</Card>
       <Card id="whatif" title="⑥ 차기 SW 증가 → NRT 필요 clock" note="NRT 예산 = period − SW(runtime+latency) · DVFS domain별 (CAM / INTCAM …)">
         {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 SW 증가 조건을 비교합니다.</div> : whatLoading && !whatif.length ? <Busy label="SW 증가 what-if 계산 중" skeleton="table" rows={4} /> : <WhatIf rows={whatif} current={current} margin={margin} />}
@@ -249,14 +250,14 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
         {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 DVFS 조합을 비교합니다.</div> : dvfsError ? <div className="err">{dvfsError}</div> : !dvfs ? (dvfsLoading ? <Busy label="IP clock level what-if 계산 중" skeleton="table" rows={4} /> : <div className="empty">—</div>) : <DvfsWhatIfTable data={dvfs} battery={battery} />}
       </Card>
     </div>
-    {r.warnings.length > 0 && <details id="tb-warnings" className="panel" style={{ padding: '8px 12px', fontSize: 12 }}><summary>경고 {r.warnings.length}</summary>{r.warnings.map((w) => <div key={w} className="faint">{w}</div>)}</details>}
+    {r.warnings.length > 0 && <details id="tb-warnings" className="panel" style={{ padding: '8px 12px', fontSize: 'var(--fs-caption)' }}><summary>경고 {r.warnings.length}</summary>{r.warnings.map((w) => <div key={w} className="faint">{w}</div>)}</details>}
   </>
 }
 
 function Seg({ label, value, options, onPick }: { label: string; value: string; options: string[][]; onPick: (v: string) => void }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span className="muted" style={{ fontSize: 13 }}>{label}</span>
+      <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>{label}</span>
       <div className="seg" role="group" aria-label={label}>
         {options.map(([v, l]) => <button key={v} className={value === v ? 'on' : ''} onClick={() => onPick(v)}>{l}</button>)}
       </div>

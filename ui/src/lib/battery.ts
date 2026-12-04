@@ -4,6 +4,7 @@
 import { api } from './api'
 import { useAsync } from './route'
 import { NO_PROFILE, pickProfile } from './simProfile'
+import { num } from './format'
 
 export interface Battery { vbat: number; eff: number; source: string }
 export const DEFAULT_BATTERY: Battery = { vbat: 4.0, eff: 0.85, source: '기본값' }
@@ -17,7 +18,7 @@ export function toMa(mw: number | null | undefined, b: Battery = DEFAULT_BATTERY
 export function maText(mw: number | null | undefined, b: Battery = DEFAULT_BATTERY, signed = false): string {
   const ma = toMa(mw, b)
   if (ma === null) return '—'
-  const v = Math.abs(ma) >= 100 ? ma.toFixed(0) : ma.toFixed(1)
+  const v = Math.abs(ma) >= 100 ? num(ma, 0) : num(ma, 1)
   return `${signed && ma >= 0 ? '+' : ''}${v} mA`
 }
 
@@ -48,7 +49,7 @@ export function deltaMaText(candMw: number | null | undefined, candB: Battery, r
   const a = toMa(candMw, candB), b = toMa(refMw, refB)
   if (a === null || b === null) return '—'
   const d = a - b
-  const v = Math.abs(d) >= 100 ? d.toFixed(0) : d.toFixed(1)
+  const v = Math.abs(d) >= 100 ? num(d, 0) : num(d, 1)
   return `${d >= 0 ? '+' : ''}${v} mA`
 }
 

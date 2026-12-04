@@ -3,6 +3,7 @@ import { postCalculation } from './calculation'
 import type { CpuSweepRequest } from './cpu'
 import { dsuPower, residency, type DsuModelInfo, type DsuParams, type DsuPolicy } from './dsu'
 import { fmt } from './timingBudget'
+import { num } from './format'
 
 export interface RbSplit {
   assign: Record<string, string>; moved: string[]; total_mw: number; delta_mw: number; feasible: boolean
@@ -108,7 +109,7 @@ export function strategyVerdict(s: RbStrategies): { text: string; tone: 'ok' | '
   if (!c && !p) return { text: 'budget을 만족하는 분배가 없습니다 — budget·SW 부하 가정을 확인하세요.', tone: 'warn' }
   const name = (r: RbStrategyRow) => r.clusters.join(' + ')
   if (s.winner === 'spread' && c && p) return { text: `분산이 유리: ${name(p)}에 나누면 ${name(c)} 한 곳 집중보다 ${s.spread_gain_mw?.toFixed(1)} mW 낮습니다 (OPP가 내려감).`, tone: 'ok' }
-  if (s.winner === 'concentrate' && c && p) return { text: `집중이 유리: ${name(c)} 한 곳에 두면 분산(${name(p)})보다 ${Math.abs(s.spread_gain_mw ?? 0).toFixed(1)} mW 낮습니다 (다른 cluster를 깨우는 비용 > OPP 절감).`, tone: 'ok' }
+  if (s.winner === 'concentrate' && c && p) return { text: `집중이 유리: ${name(c)} 한 곳에 두면 분산(${name(p)})보다 ${num(Math.abs(s.spread_gain_mw ?? 0), 1)} mW 낮습니다 (다른 cluster를 깨우는 비용 > OPP 절감).`, tone: 'ok' }
   if (s.winner === 'tie') return { text: '집중과 분산의 차이가 작습니다 — 응답성(slack)·thermal 기준으로 고르세요.', tone: '' }
   return { text: c ? `한 곳 집중만 budget을 만족합니다 (${name(c)}).` : `분산만 budget을 만족합니다 (${name(p!)}).`, tone: 'warn' }
 }
@@ -116,8 +117,8 @@ export function strategyVerdict(s: RbStrategies): { text: string; tone: 'ok' | '
 export function bigVerdict(b: NonNullable<RbStrategies['big_check']>): { text: string; tone: 'ok' | 'warn' } {
   const m = b.best
   if (!m) return { text: `${b.clusters.join(', ')}로 옮기면 모두 budget 미충족입니다.`, tone: 'ok' }
-  if (b.gain) return { text: `${m.unit} → ${m.cluster} 이동이 ${Math.abs(m.delta_mw).toFixed(1)} mW 낮습니다 — 고부하(BW·고속) 조건이면 BIG 사용을 검토하세요.`, tone: 'warn' }
-  return { text: `BIG 사용 이득 없음: 가장 유리한 경우(${m.unit} → ${m.cluster})도 +${m.delta_mw.toFixed(1)} mW.`, tone: 'ok' }
+  if (b.gain) return { text: `${m.unit} → ${m.cluster} 이동이 ${num(Math.abs(m.delta_mw), 1)} mW 낮습니다 — 고부하(BW·고속) 조건이면 BIG 사용을 검토하세요.`, tone: 'warn' }
+  return { text: `BIG 사용 이득 없음: 가장 유리한 경우(${m.unit} → ${m.cluster})도 +${num(m.delta_mw, 1)} mW.`, tone: 'ok' }
 }
 
 /** Budget verdict of a split. Own slack (budget − own time) decides feasibility. The wait on a shared CPU only grades it:
