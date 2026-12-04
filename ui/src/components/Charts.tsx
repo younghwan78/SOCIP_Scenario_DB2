@@ -31,8 +31,9 @@ export interface BoxRow { id: string; label: ReactNode; box: BoxStats | null; va
 
 const nf = (v: number, unit: string) => `${Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(unit === '%' ? 1 : 3)} ${unit}`
 
-/** Horizontal box plots (Tukey-less: whiskers = min/max) with raw points and an optional target line. */
-export function BoxPlot({ rows, unit = 'ms', target, targetLabel, tolerance = 0.05, labelW = 210 }: { rows: BoxRow[]; unit?: string; target?: number | null; targetLabel?: string; tolerance?: number; labelW?: number }) {
+/** Horizontal box plots (Tukey-less: whiskers = min/max) with raw points and an optional target line.
+ * `tick` is the size of the axis, unit, target and n labels: the Cadence view keeps 9.5 (diagram, unchanged); other callers pass 11. */
+export function BoxPlot({ rows, unit = 'ms', target, targetLabel, tolerance = 0.05, labelW = 210, tick = 9.5 }: { rows: BoxRow[]; unit?: string; target?: number | null; targetLabel?: string; tolerance?: number; labelW?: number; tick?: number }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const tip = useTip()
   const vals = rows.flatMap((r) => (r.box ? [r.box.min, r.box.max] : []))
@@ -49,12 +50,12 @@ export function BoxPlot({ rows, unit = 'ms', target, targetLabel, tolerance = 0.
       {!vals.length ? <div className="empty">데이터 없음</div> :
         <svg width={width} height={H} style={{ display: 'block' }}>
           {ticks.map((t) => <g key={t}><line x1={x(t)} y1={top - 6} x2={x(t)} y2={H - 20} stroke="#EFEAE2" />
-            <text x={x(t)} y={H - 6} fontSize={9.5} textAnchor="middle" fill="var(--muted)" fontFamily="var(--mono)">{t}</text></g>)}
-          <text x={labelW + plotW + 6} y={H - 6} fontSize={9.5} fill="var(--faint)">{unit}</text>
+            <text x={x(t)} y={H - 6} fontSize={tick} textAnchor="middle" fill="var(--muted)" fontFamily="var(--mono)">{t}</text></g>)}
+          <text x={labelW + plotW + 6} y={H - 6} fontSize={tick} fill="var(--faint)">{unit}</text>
           {target && <g>
             <rect x={x(target * (1 - tolerance))} y={top - 8} width={x(target * (1 + tolerance)) - x(target * (1 - tolerance))} height={rows.length * RH + 8} fill="#E3EEEB" opacity={0.7} />
             <line x1={x(target)} y1={top - 10} x2={x(target)} y2={top + rows.length * RH} stroke="var(--primary)" strokeWidth={1.6} strokeDasharray="5 3" />
-            <text x={x(target) + 4} y={top - 2} fontSize={9.5} fontWeight={700} fill="var(--primary-strong)">{targetLabel ?? `target ${target.toFixed(2)}`}</text>
+            <text x={x(target) + 4} y={top - 2} fontSize={tick} fontWeight={700} fill="var(--primary-strong)">{targetLabel ?? `target ${target.toFixed(2)}`}</text>
           </g>}
           {rows.map((r, i) => {
             const cy = top + i * RH + RH / 2
@@ -86,7 +87,7 @@ export function BoxPlot({ rows, unit = 'ms', target, targetLabel, tolerance = 0.
                   <path d={`M${x(b.mean)} ${cy - 4} l4 4 l-4 4 l-4 -4z`} fill="#fff" stroke={c} />
                 </>}
                 {r.values.map((v, k) => <circle key={k} cx={x(v)} cy={cy + ((k * 7) % 13) - 6} r={2.2} fill={c} opacity={0.55} />)}
-                <text x={labelW + plotW + 6} y={cy + 4} fontSize={9.5} fill="var(--muted)" fontFamily="var(--mono)">{b ? `n${b.n}` : '—'}</text>
+                <text x={labelW + plotW + 6} y={cy + 4} fontSize={tick} fill="var(--muted)" fontFamily="var(--mono)">{b ? `n${b.n}` : '—'}</text>
               </g>
             )
           })}
@@ -116,11 +117,11 @@ export function Bars({ data, unit, base, labelW = 180, format = (v: number) => v
           if (base !== undefined && base !== null) rowsTip.push({ k: '기준(★) 값', v: `${format(base)} ${unit}`, tone: 'muted' })
           return <g key={d.id} {...tip({ title: d.label, color: d.color ?? SERIES[i % SERIES.length], head: { label: title ?? '값', value: d.value === null ? '없음' : `${format(d.value)} ${unit}`, tone: 'strong' }, rows: rowsTip })}>
             <rect x={0} y={y} width={width} height={RH} fill="transparent" />
-            <text x={labelW - 8} y={y + 14} fontSize={10.5} textAnchor="end" fill="var(--text-2)" fontFamily="var(--mono)">{d.label.length > 26 ? d.label.slice(0, 25) + '…' : d.label}</text>
+            <text x={labelW - 8} y={y + 14} fontSize={11} textAnchor="end" fill="var(--text-2)" fontFamily="var(--mono)">{d.label.length > 26 ? d.label.slice(0, 25) + '…' : d.label}</text>
             {d.value !== null ? <>
               <rect x={Math.min(x(0), x(d.value))} y={y + 3} width={Math.max(1, Math.abs(x(d.value) - x(0)))} height={RH - 7} rx={3} fill={d.color ?? SERIES[i % SERIES.length]} opacity={0.85} />
-              <text x={Math.max(x(0), x(d.value)) + 5} y={y + 14} fontSize={10} fill="var(--text-2)" fontFamily="var(--mono)">{format(d.value)} {unit}{d.note ? ` ${d.note}` : ''}</text>
-            </> : <text x={x(0) + 4} y={y + 14} fontSize={10} fill="var(--faint)">없음</text>}
+              <text x={Math.max(x(0), x(d.value)) + 5} y={y + 14} fontSize={11} fill="var(--text-2)" fontFamily="var(--mono)">{format(d.value)} {unit}{d.note ? ` ${d.note}` : ''}</text>
+            </> : <text x={x(0) + 4} y={y + 14} fontSize={11} fill="var(--faint)">없음</text>}
           </g>
         })}
         {base !== undefined && base !== null && <line x1={x(base)} y1={0} x2={x(base)} y2={H} stroke="var(--primary)" strokeDasharray="4 3" />}
@@ -149,7 +150,7 @@ export function StackedBars({ rows, unit, labelW = 180 }: { rows: StackRow[]; un
           const y = 3 + i * RH
           let acc = 0
           return <g key={r.id}>
-            <text x={labelW - 8} y={y + 15} fontSize={10.5} textAnchor="end" fill="var(--text-2)" fontFamily="var(--mono)">{r.label.length > 26 ? r.label.slice(0, 25) + '…' : r.label}</text>
+            <text x={labelW - 8} y={y + 15} fontSize={11} textAnchor="end" fill="var(--text-2)" fontFamily="var(--mono)">{r.label.length > 26 ? r.label.slice(0, 25) + '…' : r.label}</text>
             {r.parts.map((p) => {
               const x0 = labelW + (acc / hi) * plotW
               acc += p.value
@@ -160,7 +161,7 @@ export function StackedBars({ rows, unit, labelW = 180 }: { rows: StackRow[]; un
                   rows: [{ k: '행 합계 대비', v: `${totals[i] ? ((p.value / totals[i]) * 100).toFixed(1) : '—'}%` }, ...(i > 0 ? [deltaRow('첫 행(기준) 대비', p.value, ref0, unit)] : []),
                     { section: `${r.label} 상위 구성` }, ...[...r.parts].sort((a, b) => b.value - a.value).slice(0, 5).map((x) => ({ k: x.key, v: `${x.value.toFixed(1)} ${unit}`, color: color(x.key), tone: x.key === p.key ? 'strong' as const : undefined }))] })} />
             })}
-            <text x={labelW + (totals[i] / hi) * plotW + 5} y={y + 15} fontSize={10} fill="var(--text-2)" fontFamily="var(--mono)">{totals[i].toFixed(0)} {unit}</text>
+            <text x={labelW + (totals[i] / hi) * plotW + 5} y={y + 15} fontSize={11} fill="var(--text-2)" fontFamily="var(--mono)">{totals[i].toFixed(0)} {unit}</text>
           </g>
         })}
       </svg>

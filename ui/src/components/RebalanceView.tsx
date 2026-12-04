@@ -83,14 +83,14 @@ export function RebalanceSetup({ clusters, pool, setPool, rows, states, setState
       <CgroupSummary rows={rows} groups={groups} states={states} pool={pool} />
       <div className="table-x"><table className="grid cpu-matrix rb-setup">
         <thead><tr><th>task</th><th>측정 위치</th>
-          {pool.map((c) => <th key={c} style={{ borderTop: `3px solid ${color(c)}`, textAlign: 'right' }} title="fmax에서 task 시간 (가장 긴 thread) · util">{c}<div className="faint" style={{ fontSize: 10.5, fontWeight: 400 }}>ms @fmax · util</div></th>)}
+          {pool.map((c) => <th key={c} style={{ borderTop: `3px solid ${color(c)}`, textAlign: 'right' }} title="fmax에서 task 시간 (가장 긴 thread) · util">{c}<div className="faint" style={{ fontSize: 'var(--fs-caption)', fontWeight: 400 }}>ms @fmax · util</div></th>)}
           <th title="frame당 허용 시간 (가장 긴 thread)">budget ms</th><th>상태</th><th title="cpuset cgroup — 같은 cgroup의 task는 같은 cluster로 함께 pinning (task_profiles · EMS tuning 방식). 가정값: 사용자가 지정, task 이름 기준으로 기억 · TBD: cgroup 구성·분리 비용 data 없음 — 지금은 같은 cluster 제약만 적용">cgroup (함께 이동) <span className="badge">TBD</span></th></tr></thead>
         <tbody>{rows.map((r) => {
           const st = states[r.task] ?? 'auto'
           const movable = inPool(r.home)
           return <tr key={r.task} className={st === 'auto' && movable ? '' : 'row-off'}>
             <td className="mono">{r.task}</td>
-            <td><span className="sw pm-sw" style={{ background: color(r.home) }} />{r.home}{!movable && <span className="faint" style={{ fontSize: 11 }}> · pool 밖 (고정)</span>}</td>
+            <td><span className="sw pm-sw" style={{ background: color(r.home) }} />{r.home}{!movable && <span className="faint t-caption"> · pool 밖 (고정)</span>}</td>
             {pool.map((c) => <td key={c} className={`mono ${c === r.home ? 'measured' : ''}`} style={{ textAlign: 'right' }}>
               {r.tms?.[c] !== undefined ? <>{fmt(r.tms[c], 2)}<span className="faint"> · {fmt(r.util?.[c] ?? 0, 0)}</span></> : <span className="faint">—</span>}</td>)}
             <td><input style={{ width: 52 }} value={budgets[r.task] ?? ''} placeholder={r.budget !== null ? String(r.budget) : '—'} onChange={(e) => setBudget(r.task, e.target.value)} aria-label={`${r.task} budget`} /></td>
@@ -155,8 +155,8 @@ export function MoveCurve({ r, sel, onPick }: { r: CpuRebalance; sel: string; on
       <div className="legend-row">{parts.map((p) => <span key={p.k} className="legend-item"><span className="sw" style={{ background: p.color }} />{p.label}</span>)}
         <span className="legend-item faint">— 총 CPU mW · ★ 현재 · ● 곡선 최저 · 점선 = 전체 탐색 최저 · 흐린 막대 = budget 미충족</span></div>
       <svg width={width} height={H + B} role="img" aria-label="이동 곡선">
-        {ticks.map((t) => <g key={t}><line x1={L} x2={L + plotW} y1={y(t)} y2={y(t)} stroke="#EFEAE2" /><text x={L - 6} y={y(t) + 4} fontSize={10} textAnchor="end" fill="var(--muted)">{fmt(t, 0)}</text></g>)}
-        {r.best && <line x1={L} x2={L + plotW} y1={y(r.best.total_mw)} y2={y(r.best.total_mw)} stroke="#2F855A" strokeDasharray="5 4"><title>전체 탐색 최저 {fmt(r.best.total_mw, 1)} mW</title></line>}
+        {ticks.map((t) => <g key={t}><line x1={L} x2={L + plotW} y1={y(t)} y2={y(t)} stroke="#EFEAE2" /><text x={L - 6} y={y(t) + 4} fontSize={11} textAnchor="end" fill="var(--muted)">{fmt(t, 0)}</text></g>)}
+        {r.best && <line x1={L} x2={L + plotW} y1={y(r.best.total_mw)} y2={y(r.best.total_mw)} stroke="var(--good-text)" strokeDasharray="5 4"><title>전체 탐색 최저 {fmt(r.best.total_mw, 1)} mW</title></line>}
         {pts.map((p, i) => {
           let acc = 0
           const id = `s${i}`
@@ -167,14 +167,14 @@ export function MoveCurve({ r, sel, onPick }: { r: CpuRebalance; sel: string; on
                 { k: '옮긴 util', v: `${p.moved_util_pct ?? 0}%` }, verdictRow(p)] }))}>
             {parts.map((q) => { const v = p.mw[q.k] ?? 0; const y0 = y(acc + v), h = y(acc) - y0; acc += v
               return <rect key={q.k} x={x(i) - bw / 2} y={y0} width={bw} height={Math.max(0, h)} fill={q.color} stroke={sel === id ? '#1F2430' : 'none'} /> })}
-            <text x={x(i)} y={H + 14} fontSize={10} textAnchor="middle" fill="var(--muted)">{i}</text>
-            <text x={x(i) + 3} y={H + 26} fontSize={9.5} textAnchor="end" fill="var(--text-2)" transform={`rotate(-35 ${x(i) + 3} ${H + 26})`}>{i === 0 ? '현재' : p.moved_unit}</text>
+            <text x={x(i)} y={H + 14} fontSize={11} textAnchor="middle" fill="var(--muted)">{i}</text>
+            <text x={x(i) + 3} y={H + 26} fontSize={11} textAnchor="end" fill="var(--text-2)" transform={`rotate(-35 ${x(i) + 3} ${H + 26})`}>{i === 0 ? '현재' : p.moved_unit}</text>
           </g>
         })}
         <polyline points={pts.map((p, i) => `${x(i)},${y(p.total_mw)}`).join(' ')} fill="none" stroke="#1F2430" strokeWidth={1.5} />
         {pts.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.total_mw)} r={2.5} fill="#1F2430" />)}
         <text x={x(0)} y={y(pts[0].total_mw) - 8} fontSize={13} textAnchor="middle">★</text>
-        {lowest > 0 && <circle cx={x(lowest)} cy={y(pts[lowest].total_mw)} r={6} fill="none" stroke="#2F855A" strokeWidth={2} />}
+        {lowest > 0 && <circle cx={x(lowest)} cy={y(pts[lowest].total_mw)} r={6} fill="none" stroke="var(--good-text)" strokeWidth={2} />}
       </svg>
     </div>
   )
@@ -219,7 +219,7 @@ function SplitDetail({ s, r, title, knob = 'cpuset' }: { s: RbSplit; r: CpuRebal
           const at = s.assign[u.unit] ?? u.home, ms = s.task_ms?.[t], sl = s.slack_ms?.[t], resp = response[t], cls = schedText(r.task_sched?.[t])
           const sh = sl !== undefined && ms !== undefined && resp !== undefined ? sl - (resp - ms) : undefined
           return <tr key={t}><td className="mono">{t}{u.tasks.length > 1 && <span className="faint"> ({u.unit})</span>}
-            {cls && <span className="faint" style={{ fontSize: 11 }} title="scheduler.task_policy 스케줄링 클래스 · 우선순위"> · {cls}</span>}</td>
+            {cls && <span className="faint t-caption" title="scheduler.task_policy 스케줄링 클래스 · 우선순위"> · {cls}</span>}</td>
             <td>{u.home}{at !== u.home ? <b> → {at}</b> : ''}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{ms !== undefined ? fmt(ms, 2) : '—'}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{fmt(u.budget_ms, 2)}</td>
@@ -242,7 +242,7 @@ function Boundaries({ list, title }: { list: RbBoundary[]; title: string }) {
         <td className="mono" style={{ textAlign: 'right' }}>{b.next_lower_mhz ? `${b.next_lower_mhz} (${b.next_lower_mv})` : '최저 OPP'}</td>
         <td className="mono" style={{ textAlign: 'right' }} title={b.boosted_by?.length ? `schedutil은 ${b.sched_mhz} MHz지만 budget 때문에 올림: ${b.boosted_by.join(', ')}` : undefined}>
           {b.boosted_by?.length ? <span className="badge v-warn">budget ↑ {b.boosted_by.slice(0, 2).join(', ')}{b.boosted_by.length > 2 ? '…' : ''}</span> : (b.delta_util_needed ?? '—')}</td>
-        <td className="mono faint" style={{ fontSize: 11 }}>{(b.candidates ?? []).filter(([, u]) => u >= (b.delta_util_needed ?? 0)).slice(0, 5).map(([t, u]) => `${t} (${fmt(u, 0)})`).join(' · ') || '—'}</td></tr>)}</tbody>
+        <td className="mono faint t-caption">{(b.candidates ?? []).filter(([, u]) => u >= (b.delta_util_needed ?? 0)).slice(0, 5).map(([t, u]) => `${t} (${fmt(u, 0)})`).join(' · ') || '—'}</td></tr>)}</tbody>
     </table>
   </div>
 }
@@ -265,10 +265,10 @@ export function RebalanceResults({ r, sel, setSel, knob = 'cpuset', sensitivity,
     { key: 'slack', label: 'slack ms', width: 70, align: 'right', sort: (c) => c.min_slack_ms ?? null, headTitle: '최소 slack = budget − 자기 실행시간 (판정 기준)',
       render: (c) => <span className={`mono ${c.min_slack_ms != null && c.min_slack_ms < 0 ? 'pm-up' : ''}`}>{c.min_slack_ms == null ? '—' : fmt(c.min_slack_ms, 2)}</span> },
     { key: 'verdict', label: '판정', width: 78, headTitle: '충족 = 같은 CPU 대기를 더해도 충족 · 조건부 = 자체 실행시간으로만 충족 (우선순위 미지정) · 대기 미충족 = 우선순위(task_policy) 반영 대기로 budget 초과 · hover = 원인 task', sort: (c) => TIER_ORDER[slackVerdict(c).tier], render: (c) => <VerdictBadge s={c} /> },
-    { key: 'mv', label: '옮긴 task → cluster', width: 420, title: (c) => c.moved.map((u) => `${u}→${c.assign[u]}`).join('\n'), render: (c) => <span className="mono faint" style={{ fontSize: 11.5 }}>{c.moved.map((u) => `${u}→${c.assign[u]}`).join(' · ') || <span className="badge">현재 배치 그대로</span>}</span> },
+    { key: 'mv', label: '옮긴 task → cluster', width: 420, title: (c) => c.moved.map((u) => `${u}→${c.assign[u]}`).join('\n'), render: (c) => <span className="mono faint t-caption">{c.moved.map((u) => `${u}→${c.assign[u]}`).join(' · ') || <span className="badge">현재 배치 그대로</span>}</span> },
   ], [r]) // eslint-disable-line react-hooks/exhaustive-deps
   const tile = (label: string, value: string, note: string, tone = '') =>
-    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint" style={{ fontSize: 11 }}>{note}</div></div>
+    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>
   return <>
     <div className="tb-kpis">
       {tile('현재 (측정 배치)', `${fmt(ref.total_mw, 1)} mW`, r.pool.map((c) => `${c} ${ref.mhz[c]}`).join(' · ') + ` · DSU ${ref.mhz.dsu}`)}
@@ -446,7 +446,7 @@ export function StrategyCard({ r, onPickCase }: { r: CpuRebalance; onPickCase?: 
           </table>
         </div>}
       </div>
-      {sym.length > 0 && <div className="faint" style={{ fontSize: 11.5, marginTop: 6 }}>같은 구성: {sym.map((g) => g.join(' ≡ ')).join(' · ')} — 한쪽만 표시</div>}
+      {sym.length > 0 && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>같은 구성: {sym.map((g) => g.join(' ≡ ')).join(' · ')} — 한쪽만 표시</div>}
     </Card>
   )
 }

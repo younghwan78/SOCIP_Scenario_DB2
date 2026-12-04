@@ -4,6 +4,7 @@ import { ExperimentEntry } from '../components/CandidateReview'
 import { useAsync } from '../lib/route'
 import { fmt, marginOf, marginOpts, nrtFactor, pct0, timingApi, verdictChip, DEFAULT_STATISTIC, STAT_TIP, statParam, type CpuModel, type FleetRow, type Statistic, type ThroughputModel } from '../lib/timingBudget'
 import { Card, FleetRank } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { DataTable, type Column } from '../components/DataTable'
 import { SW_COLOR } from '../lib/timingBudget'
 import { VariantFailures } from '../components/VariantFailures'
@@ -11,6 +12,7 @@ import { ProvBadge } from '../components/Provenance'
 import { ProfileSelect } from '../components/ProfileSelect'
 import { useSimProfiles } from '../lib/simProfile'
 import { ISSUE_LABEL, ISSUE_ORDER, issueCounts, verdictIssues, type IssueCode } from '../lib/provenance'
+import { Busy } from '../components/StatusViews'
 
 type Filter = 'all' | 'ok' | 'clock_up' | 'fail'
 
@@ -83,8 +85,9 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
         {q.data && <span className="chip">DVFS {q.data.dvfs_table_ref ?? '미연결'}</span>}
       </div>
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
-      {q.loading && !sp.error && <div className="empty">{ctx.scenario} 전체 variant 계산 중…</div>}
+      {q.loading && !sp.error && <Busy label="전체 variant Timing 계산 중" subject={ctx.scenario} skeleton="table" />}
       {q.data && <VariantFailures errors={q.data.errors} />}
+      {q.data && <SectionNav />}
       {q.data && <div className="tb-grid">
         <Card id="fleet-rank" title={`NRT 필요 clock 배율 순위 (${pct0(margin)} rule 대비)`} note="행 = variant · 겹침 없음 · SW 비중 막대" defaultWide
           actions={<button className="btn tb-mini" onClick={() => setShowAll((s) => !s)}>{showAll ? '상위 25' : `전체 ${shown.length}`}</button>}>
@@ -92,7 +95,7 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
         </Card>
         <Card id="fleet-table" title="Scenario 표" note="header 클릭 = 정렬 · 행 클릭 = 상세" defaultWide minHeight={300}>
           <div className="table-x">
-            <DataTable id="timing.fleet" columns={cols} rows={shown} rowKey={(r) => r.variant_id} onRowClick={(r) => open(r.variant_id)} defaultSort={{ key: 'nrtclk', dir: -1 }} />
+            <DataTable id="timing.fleet" tools columns={cols} rows={shown} rowKey={(r) => r.variant_id} onRowClick={(r) => open(r.variant_id)} defaultSort={{ key: 'nrtclk', dir: -1 }} />
           </div>
         </Card>
       </div>}
@@ -103,7 +106,7 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
 function MiniBar({ frac, text, bad }: { frac: number; text: string; bad: boolean }) {
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-      <svg width={60} height={10}><rect x={0} y={0} width={60} height={10} fill="#F7F4EF" /><rect x={0} y={0} width={Math.min(1, frac) * 60} height={10} fill={bad ? '#7F1D1D' : SW_COLOR} /></svg>
+      <svg width={60} height={10}><rect x={0} y={0} width={60} height={10} fill="#F7F4EF" /><rect x={0} y={0} width={Math.min(1, frac) * 60} height={10} fill={bad ? 'var(--bad-text)' : SW_COLOR} /></svg>
       <span className="mono">{text}</span>
     </span>
   )

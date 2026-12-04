@@ -2,6 +2,7 @@
 import { Fragment, useState } from 'react'
 import { fmt, verdictChip, STAGE_COLOR, type DvfsComboRow, type DvfsWhatIf, type StageId } from '../lib/timingBudget'
 import { maText, type Battery } from '../lib/battery'
+import { Hint } from './Hint'
 
 const STAGE_SHORT: Record<StageId, string> = { rt: 'RT', nrt: 'NRT', post: 'Post', output: 'Out' }
 const signed = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`)
@@ -41,28 +42,28 @@ export function DvfsWhatIfTable({ data, battery }: { data: DvfsWhatIf; battery: 
           const cells = [...rows.filter((r) => r.shift < 0), null, ...rows.filter((r) => r.shift > 0)]
           return <Fragment key={d.domain}>
             {cells.map((r) => {
-              if (r === null) return <tr key={`${d.domain}-base`} className="dvfs-base"><td><b>{d.domain}</b> <span className="faint" style={{ fontSize: 11 }}>{d.stages.map((s) => STAGE_SHORT[s]).join('·')} · {d.ips.length} IP</span></td>
+              if (r === null) return <tr key={`${d.domain}-base`} className="dvfs-base"><td><b>{d.domain}</b> <span className="faint t-caption">{d.stages.map((s) => STAGE_SHORT[s]).join('·')} · {d.ips.length} IP</span></td>
                 <td className="mono">L{d.level} (현재)</td><td className="mono" style={{ textAlign: 'right' }}>{fmt(d.mhz, 0)}</td><td><span className={`badge ${verdictChip(base.verdict).cls}`}>{verdictChip(base.verdict).label}</span></td>
                 <td className="mono" style={{ textAlign: 'right' }}>{fmt(base.total_mw, 0)}</td><td className="mono" style={{ textAlign: 'right' }}>{maText(base.total_mw, battery)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{fmt(base.hw_mw, 0)} · {fmt(base.bw_mw, 0)}</td>
                 <td className="mono faint" style={{ textAlign: 'right' }} title="기준 peak stage BW (GB/s)">{gbs(base.peak_stage_mbs)} GB/s</td>
                 {stages.map((s) => <td key={s} className="mono" style={{ textAlign: 'right' }}>{fmt(base.slack_ms[s], 1)}</td>)}
                 <td className="mono" style={{ textAlign: 'right' }}>{fmt(base.latency_ms.video_ms, 1)}</td></tr>
-              if (r.error) return <tr key={`${d.domain}${r.shift}`} className="dvfs-bound"><td className="faint" style={{ fontSize: 11 }}>{r.shift > 0 ? `${r.shift}단계 올림 ▲` : `${-r.shift}단계 내림 ▼`}</td>
+              if (r.error) return <tr key={`${d.domain}${r.shift}`} className="dvfs-bound"><td className="faint t-caption">{r.shift > 0 ? `${r.shift}단계 올림 ▲` : `${-r.shift}단계 내림 ▼`}</td>
                 <td>{r.boundary ? <span className="badge v-info" title="DVFS table 경계 — 더 내릴/올릴 level 없음">{r.boundary}</span> : <span className="mono">{r.level !== null ? `L${r.level}` : '—'}</span>}</td>
                 <td colSpan={11} className="faint">{r.error}</td></tr>
               const v = verdictChip(r.verdict ?? 'fail')
-              return <tr key={`${d.domain}${r.shift}`} className={r.verdict === 'fail' ? 'dvfs-fail' : ''} title={(r.reasons ?? []).join('\n')}>
-                <td className="faint" style={{ fontSize: 11 }}>{r.shift > 0 ? `${r.shift}단계 올림 ▲` : `${-r.shift}단계 내림 ▼`}</td>
+              return <tr key={`${d.domain}${r.shift}`} className={r.verdict === 'fail' ? 'dvfs-fail' : ''}>
+                <td className="faint t-caption">{r.shift > 0 ? `${r.shift}단계 올림 ▲` : `${-r.shift}단계 내림 ▼`}</td>
                 <td className="mono">L{r.level}</td><td className="mono" style={{ textAlign: 'right' }}>{fmt(r.mhz, 0)}</td>
-                <td><span className={`badge ${v.cls}`}>{v.label}</span></td>
+                <td><Hint label="판정 사유" text={(r.reasons ?? []).join('\n')}><span className={`badge ${v.cls}`}>{v.label}</span></Hint></td>
                 <td className={`mono ${(r.delta_mw ?? 0) < 0 ? 'pm-down' : 'pm-up'}`} style={{ textAlign: 'right' }}>{signed(r.delta_mw, 1)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{maText(r.delta_mw, battery, true)}</td>
                 <td className="mono faint" style={{ textAlign: 'right' }}>{signed(r.delta_hw_mw, 0)} · {signed(r.delta_bw_mw, 0)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{signed(r.delta_peak_mbs, 0)}</td>
                 {stages.map((s) => { const dv = r.delta_slack_ms?.[s] ?? 0; const v2 = r.slack_ms?.[s]; return <td key={s} className="mono" style={{ textAlign: 'right' }}>
                   <span style={{ color: v2 !== undefined && v2 < 0 ? 'var(--del-text)' : undefined }}>{fmt(v2 ?? null, 1)}</span>
-                  {Math.abs(dv) > 0.005 && <span className={dv > 0 ? 'pm-down' : 'pm-up'} style={{ fontSize: 10.5 }}> ({signed(dv, 1)})</span>}</td> })}
+                  {Math.abs(dv) > 0.005 && <span className={dv > 0 ? 'pm-down' : 'pm-up'} style={{ fontSize: 'var(--fs-caption)' }}> ({signed(dv, 1)})</span>}</td> })}
                 <td className="mono" style={{ textAlign: 'right' }}>{fmt(r.latency_ms?.video_ms ?? null, 1)}</td>
               </tr>
             })}
@@ -71,7 +72,7 @@ export function DvfsWhatIfTable({ data, battery }: { data: DvfsWhatIf; battery: 
       </table>
     </div>
     {(data.combos?.length ?? 0) > 0 && <ComboTable data={data} battery={battery} />}
-    <div className="faint" style={{ fontSize: 11.5, marginTop: 6 }}>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>
       각 행 = 그 domain만 level을 고정하고 Timing Budget 전체를 다시 계산 (다른 domain은 자동). 여유 = 현재 clock에서 SW가 더 쓸 수 있는 시간
       ({data.throughput_model === 'pipelined' ? 'NRT·Post: frame period − 가장 긴 SW task (pipeline)' : 'NRT·Post: frame period − (SW + HW)'} · RT·Output: HW 예산 − HW).
       RT는 sensor readout에 묶여 clock을 올려도 여유가 늘지 않습니다. 내림이 “fail”이면 그 level에서는 처리량을 못 맞춤.
@@ -95,8 +96,8 @@ function ComboTable({ data, battery }: { data: DvfsWhatIf; battery: Battery }) {
           const name = comboLabel(c, data.domains.length)
           if (c.error) return <tr key={i} className="dvfs-bound"><td>{name}</td><td>{c.boundary ? <span className="badge v-info">{c.boundary}</span> : <span className="badge v-fail">오류</span>}</td><td colSpan={9} className="faint">{c.error}</td></tr>
           const v = verdictChip(c.verdict ?? 'fail')
-          return <tr key={i} className={c.verdict === 'fail' ? 'dvfs-fail' : ''} title={(c.reasons ?? []).join('\n')}>
-            <td style={{ fontSize: 12 }}>{name}</td><td><span className={`badge ${v.cls}`}>{v.label}</span></td>
+          return <tr key={i} className={c.verdict === 'fail' ? 'dvfs-fail' : ''}>
+            <td style={{ fontSize: 12 }}>{name}</td><td><Hint label="판정 사유" text={(c.reasons ?? []).join('\n')}><span className={`badge ${v.cls}`}>{v.label}</span></Hint></td>
             <td className={`mono ${(c.delta_mw ?? 0) < 0 ? 'pm-down' : 'pm-up'}`} style={{ textAlign: 'right' }}>{signed(c.delta_mw, 1)}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{maText(c.delta_mw, battery, true)}</td>
             <td className="mono faint" style={{ textAlign: 'right' }}>{signed(c.delta_hw_mw, 0)} · {signed(c.delta_bw_mw, 0)}</td>

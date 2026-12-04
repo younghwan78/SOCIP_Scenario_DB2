@@ -47,7 +47,7 @@ function Drivers({ list, battery, mixed }: { list: Driver[]; battery: Battery; m
         <td className="cs-drv-l" title={d.label}>{d.label}</td>
         <td className={`mono cs-drv-v ${up ? 't-bad' : 't-good'}`}>{up ? '▲' : '▼'} {up ? '+' : '−'}{Math.abs(d.delta).toFixed(d.unit === 'mW' ? 1 : 0)} {d.unit}
           {d.unit === 'mW' && !mixed && <span className="faint"> ({maText(d.delta, battery, true)})</span>}</td>
-        <td className="cs-drv-bar"><span style={{ width: `${Math.round((Math.abs(d.delta) / maxOf(d.kind)) * 100)}%`, background: up ? 'var(--del-text, #C2410C)' : 'var(--add-text, #15803D)' }} /></td>
+        <td className="cs-drv-bar"><span style={{ width: `${Math.round((Math.abs(d.delta) / maxOf(d.kind)) * 100)}%`, background: up ? 'var(--bad-text)' : 'var(--good-text)' }} /></td>
       </tr> })}</tbody></table>
   </div>
 }
@@ -182,7 +182,7 @@ export function CompareSummary({ items, metrics: given, battery = DEFAULT_BATTER
           )
         })}
       </table></div>
-      <div className="faint" style={{ fontSize: 11.5 }}>▼ 개선 · ▲ 악화 · ＝ ±1% 이내 (fps는 높을수록 개선) · 출처 다름 = ★와 다른 모델·측정이라 Δ 생략 · 굵은 테두리 = 행별 최선 · hover = 절대값·Δ · {anyMixed ? '열마다 Vbat·효율이 다름 — 전류는 각 열의 과제 설정으로 환산, ΔI = 각 전류의 차' : batteryNote(bat(0))}</div>
+      <div className="faint t-caption">▼ 개선 · ▲ 악화 · ＝ ±1% 이내 (fps는 높을수록 개선) · 출처 다름 = ★와 다른 모델·측정이라 Δ 생략 · 굵은 테두리 = 행별 최선 · hover = 절대값·Δ · {anyMixed ? '열마다 Vbat·효율이 다름 — 전류는 각 열의 과제 설정으로 환산, ΔI = 각 전류의 차' : batteryNote(bat(0))}</div>
     </div>
   )
 }

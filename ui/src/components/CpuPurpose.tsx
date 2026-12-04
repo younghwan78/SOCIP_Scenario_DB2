@@ -50,8 +50,8 @@ export function CpuPurpose({ rb, cmp, runs, growth, bwScale, onRebalance, onPres
       {onClear && <button className="btn tb-mini" style={{ margin: '4px 0' }} onClick={onClear}>기록 지우기</button>}
       <table className="tb-mini-table"><thead><tr><th>#</th><th>시각</th><th>Profile</th><th>SoC</th><th>SW ×</th><th>BW ×</th><th>gating</th><th style={{ textAlign: 'right' }}>현재 배치 mW</th><th style={{ textAlign: 'right' }}>최적 mW</th><th>집중/분산</th><th style={{ textAlign: 'right' }}>비교 SoC 최적</th></tr></thead>
         <tbody>{runs.map((r) => <tr key={r.n} className={r === last ? 'selected' : ''}><td>{r.n}</td>
-          <td className="mono faint" style={{ fontSize: 11 }}>{r.at ? r.at.slice(5, 16).replace('T', ' ') : '—'}</td>
-          <td className="mono" style={{ fontSize: 11 }} title={r.context}>{r.profile}</td><td className="mono" style={{ fontSize: 11 }}>{r.target}</td><td>{r.growth}</td><td>{r.bwScale}</td><td>{r.pgEff}</td>
+          <td className="mono faint t-caption">{r.at ? r.at.slice(5, 16).replace('T', ' ') : '—'}</td>
+          <td className="mono t-caption" title={r.context}>{r.profile}</td><td className="mono t-caption">{r.target}</td><td>{r.growth}</td><td>{r.bwScale}</td><td>{r.pgEff}</td>
           <td className="mono" style={{ textAlign: 'right' }}>{fmt(r.ref_mw, 1)}</td><td className="mono" style={{ textAlign: 'right' }}>{r.best_mw === null ? '—' : fmt(r.best_mw, 1)}</td><td>{r.winner ?? '—'}</td>
           <td className="mono" style={{ textAlign: 'right' }}>{r.cmp_best_mw === null ? '—' : `${fmt(r.cmp_best_mw, 1)} (${r.cmp})`}</td></tr>)}</tbody></table></details>}
   </section>

@@ -1,5 +1,6 @@
 import { useExperimentContext } from '../lib/experimentContext'
 import type { Page } from '../lib/route'
+import { InfoTip } from './InfoTip'
 import './ExperimentWorkspace.css'
 
 /** U-02: the three ways to change a condition are one workspace — the same variant, one tab bar.
@@ -55,17 +56,16 @@ export function ExperimentWorkspaceBar({ page, project, scenario, variant, exper
   const context = useExperimentContext({ project_ref: project, scenario_id: scenario, variant_id: variant })
   const active = EXPERIMENT_TABS.find((t) => t.page === page)!
   const keep = { project, scenario, variant, experiment }
+  // V-03: one line — the tab's question opens from ⓘ (and shows on hover), the body starts higher
   return <section className="xws" aria-label="실험 workspace">
     <nav className="xws-tabs seg" aria-label="실험 방법">
-      {EXPERIMENT_TABS.map((t) => <a key={t.page} aria-current={t.page === page ? 'page' : undefined} className={t.page === page ? 'on' : ''}
+      {EXPERIMENT_TABS.map((t) => <a key={t.page} aria-current={t.page === page ? 'page' : undefined} className={t.page === page ? 'on' : ''} title={t.question}
         href={t.page === page ? activeTabHref(page, keep) : experimentTabHref(t.page, keep)}>{t.label} <span className="faint">· {t.tool}</span></a>)}
     </nav>
-    <div className="xws-info">
-      <span><b>{active.label}</b> — {active.question}</span>
-      <span className="faint">
-        {page === 'whatif' ? '기준' : '현재 선택'}: {variant ? <span className="mono">{variant}</span> : 'variant 미선택'}
-        {draftNote(page, context)}
-      </span>
-    </div>
+    <InfoTip label={`${active.label} — 이 탭이 답하는 질문`}>{active.question}</InfoTip>
+    <span className="xws-info faint">
+      {page === 'whatif' ? '기준' : '현재 선택'}: {variant ? <span className="mono">{variant}</span> : 'variant 미선택'}
+      {draftNote(page, context)}
+    </span>
   </section>
 }

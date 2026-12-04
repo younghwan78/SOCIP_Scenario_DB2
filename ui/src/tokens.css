@@ -1,0 +1,87 @@
+/* U-05 · U-06: type / spacing / chart-color tokens and layout utilities.
+ * New and touched screens use these instead of inline font sizes, gaps and colour literals; a dark theme
+ * (or the in-house design system) redefines the tokens instead of a thousand call sites. */
+:root {
+  /* type scale (V-06): 11 · 12 · 13 · 14 · 16 · 20. Body 13 px and auxiliary 12 px are the floor for text;
+     --fs-mini (11 px) is only for badges, keyboard hints, chips, counts and chart ticks. Diagram areas keep their sizes. */
+  --fs-mini: 11px;
+  --fs-caption: 12px;
+  --fs-body: 13px;
+  --fs-lead: 14px;
+  --fs-title: 16px;
+  --fs-kpi: 20px;
+  /* spacing scale (4 px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  /* control heights (V-09): sm 26 · md 32 · lg 40 */
+  --ctl-sm: 26px;
+  --ctl-md: 32px;
+  --ctl-lg: 40px;
+  /* status (V-08): text · soft ground · line, one set per meaning (--warn-text and --warn-soft are in styles.css).
+     theme.css (#161) defines the same values; either file alone carries them. */
+  --good-text: #1E6B3A;
+  --good-soft: #E1F1E6;
+  --good-line: #A9CDBF;
+  --bad-text: #B42318;
+  --bad-soft: #FBEAE7;
+  --bad-line: #F0C5BE;
+  --warn-line: #F0D29B;
+  --info-text: #26406B;
+  --info-soft: #E7ECF5;
+  --info-line: #C9D5EA;
+  /* chart colours: power components (colour-blind safe) */
+  --chart-total: #4A5160;
+  --chart-cpu: #0072B2;
+  --chart-cpu-bw: #56B4E9;
+  --chart-ip: #009E73;
+  --chart-ip-bw: #E69F00;
+  /* image-quality classes */
+  --iq-neutral: #2F6F68;
+  --iq-eval: #B45309;
+  --iq-trade: #9B1C1C;
+  /* scenario categories */
+  --cat-camera: #C23B22;
+  --cat-video: #0A8391;
+  --cat-display: #6E7F10;
+  --cat-audio: #5B6770;
+  --cat-voice-call: #4338CA;
+  --cat-game: #D9730D;
+  --cat-other: #8A8274;
+}
+
+/* layout utilities */
+.stack { display: grid; gap: var(--sp-2); }
+.stack-1 { display: grid; gap: var(--sp-1); }
+.stack-3 { display: grid; gap: var(--sp-3); }
+.row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.row-1 { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
+.row-end { justify-content: flex-end; }
+/* type utilities replace inline font sizes, so they keep inline precedence (!important, as Bootstrap's do):
+   a class such as .faint or .mono in a more specific rule must not win back the old size */
+.t-mini { font-size: var(--fs-mini) !important; }
+.t-caption { font-size: var(--fs-caption) !important; }
+.t-body { font-size: var(--fs-body) !important; }
+
+/* Hint: an explanation that keyboard and touch can reach (focusable trigger, aria-describedby).
+ * The popover is portalled to <body> with fixed coordinates (Hint.tsx), so it is never clipped by a scrolling card. */
+.hint { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.hint-trigger { border: 0; background: transparent; padding: 0 2px; color: var(--muted); cursor: help; font: inherit;
+  font-size: var(--fs-caption); line-height: 1; border-radius: 4px; }
+.hint-trigger:hover, .hint.open .hint-trigger { color: var(--primary); }
+.hint-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.hint-pop { position: fixed; z-index: 1000; min-width: 180px; max-width: 360px; pointer-events: none;
+  padding: var(--sp-2) var(--sp-3); background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; box-shadow: 0 4px 14px rgba(31, 36, 48, .14); font-size: var(--fs-caption); font-weight: 400;
+  line-height: 1.45; white-space: pre-line; text-align: left; overflow-wrap: anywhere; }
+.reason-line { display: block; font-size: var(--fs-caption); color: var(--del-text); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; max-width: 100%; }
+
+/* V-13: keyboard focus on hand-made rows and chart rows that act on click (lib/pressable.ts adds data-press).
+   DataTable rows keep `.dt :focus-visible`; diagram nodes (.ipt-node, .handoff-layer) keep their own. */
+tr[data-press]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+tr[data-press]:focus-visible > td { background: var(--primary-soft); }
+g[data-press]:focus { outline: none; }
+g[data-press]:focus-visible > rect:first-of-type { stroke: var(--primary); stroke-width: 2px; }

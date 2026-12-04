@@ -21,6 +21,7 @@ import { calibrationApi, freshnessOf, measCellKey, measTooltip, predictionToolti
 import { batteryNote, maText, useBattery } from '../lib/battery'
 import { DEFAULT_CANONICAL, canonicalOf } from '../lib/projects'
 import { idleColumns } from '../lib/columnPolicy'
+import { Busy } from '../components/StatusViews'
 
 type FacetKey = 'resolution' | 'fps' | 'stab' | 'hdr' | 'camera'
 const FACET_LABEL: Record<FacetKey, string> = { resolution: 'Res', fps: 'fps', stab: 'Stab', hdr: 'HDR', camera: 'Camera' }
@@ -156,7 +157,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
       const isRef = r.variant_id === reference
       return <span className="mono" style={{ fontWeight: isRef ? 600 : 400 }}>{r.variant_id}
         {isRef && <span className="badge" style={{ background: 'var(--primary)', color: '#fff', marginLeft: 6 }}>기준</span>}
-        {r.derived_from_variant && <span className="faint" style={{ marginLeft: 6, fontSize: 11 }}>← {r.derived_from_variant}</span>}</span>
+        {r.derived_from_variant && <span className="faint" style={{ marginLeft: 6, fontSize: 'var(--fs-caption)' }}>← {r.derived_from_variant}</span>}</span>
     } },
     // 예측 = which model basis the registered number rests on + whether today's inputs still give it (not a count)
     { key: 'pred', label: '예측 기준', width: 150, firstDir: -1,
@@ -193,7 +194,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
       render: (r) => c.get(r.design_conditions) })),
     { key: 'pw', label: 'Power mW · mA', width: 150, align: 'right', firstDir: -1, headTitle: `등록(current) 예측 total power · 조합 탐색에서 등록 · ${batteryNote(battery)}`,
       sort: (r) => board.get(r.variant_id)?.power.total_mw ?? null,
-      render: (r) => { const b = board.get(r.variant_id); return b ? <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><span className="mono">{b.power.total_mw.toFixed(0)}</span><span className="mono faint" style={{ fontSize: 11 }} title={batteryNote(battery)}>{maText(b.power.total_mw, battery)}</span>
+      render: (r) => { const b = board.get(r.variant_id); return b ? <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><span className="mono">{b.power.total_mw.toFixed(0)}</span><span className="mono faint t-caption" title={batteryNote(battery)}>{maText(b.power.total_mw, battery)}</span>
         <ProvBadge compact prov={{ kind: 'registered', engine: 'Arch exploration', id: shortIds.get(b.id) ?? b.id, at: b.created_at, notes: [`CPU ${b.power.cpu_mw.toFixed(0)} · IP ${b.power.hw_mw.toFixed(0)} · BW ${b.power.bw_mw.toFixed(0)} mW`] }} /></span> : <span className="faint">—</span> } },
     { key: 'vd', label: '판정', width: 84, headTitle: `등록 예측의 timing 판정 — 클릭하면 사유. ${VERDICT_HELP}`, sort: (r) => { const v = board.get(r.variant_id)?.verdict; return v ? ({ fail: 0, clock_up: 1, ok: 2 } as Record<string, number>)[v] ?? 3 : null },
       render: (r) => { const b = board.get(r.variant_id), v = b?.verdict; if (!v) return <span className="faint">—</span>; const c = verdictChip(v as 'ok' | 'clock_up' | 'fail')
@@ -221,7 +222,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
   return (
     <PageLayout id="explorer" top={
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span className="muted" style={{ fontSize: 13, marginRight: 4 }}>Scenario type <span className="faint" style={{ fontSize: 11 }}>(scenario 수)</span></span>
+        <span className="muted" style={{ fontSize: 13, marginRight: 4 }}>Scenario type <span className="faint t-caption">(scenario 수)</span></span>
         <button className={`tpill ${type === 'all' ? 'on' : ''}`} onClick={() => ctx.navigate(undefined, { type: 'all' })} title={`${ctx.catalog.length} scenarios · ${totalVariants} variants`}><Icon name="all" />전체 <span className="cnt">({ctx.catalog.length})</span></button>
         {CATEGORY_ORDER.filter((c) => byType.get(c)).map((c) => (
           <button key={c} className={`tpill cat ${type === c ? 'on' : ''}`} style={catStyle(c)} onClick={() => ctx.navigate(undefined, { type: c, scenario: ctx.catalog.find((s) => primaryCategory(s.category) === c)?.scenario_id, variant: undefined })} title={`${byType.get(c)} scenarios · ${variantsByType.get(c) ?? 0} variants`}>
@@ -315,7 +316,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
             <DataTable id="explorer.variants" columns={shownColumns} rows={visible} rowKey={(r) => r.variant_id}
               rowClass={(r) => (r.variant_id === reference ? 'sel' : '')} stickyTop={isRef} />
             {!variantsQ.loading && !visible.length && <div className="empty">조건에 맞는 variant가 없습니다.</div>}
-            {variantsQ.loading && <div className="empty">불러오는 중…</div>}
+            {variantsQ.loading && <Busy label="variant 목록 불러오는 중" skeleton="table" rows={5} />}
           </div>
           {measAt && <MeasurePopover measId={measAt.id} at={measAt} project={ctx.project} onClose={() => setMeasAt(null)}
             onEvidence={() => { const m = measAt; setMeasAt(null); ctx.navigate('calibration', { scenario: m.scenario, m: m.id }) }} />}

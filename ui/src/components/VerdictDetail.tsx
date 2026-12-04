@@ -37,7 +37,7 @@ export function VerdictPopover({ d, at, onClose, onTiming }: { d: VerdictDetail;
         <span className="mono">{Object.entries(d.intervals).map(([k, v]) => `${k} ${fmt(v, 2)}`).join(' · ') || '—'}{d.period_ms ? ` ms (주기 ${fmt(d.period_ms, 2)})` : ''}</span></div>}
       {d.latency && <div className="vp-kv"><span>지연</span><span className="mono">{Object.entries(d.latency).filter(([k, v]) => v !== null && k.endsWith('_ms')).map(([k, v]) => `${k.replace('_ms', '')} ${fmt(v as number, 1)} ms`).join(' · ') || '—'}</span></div>}
       <div className="vp-kv"><span>조건</span><span className="mono">SW {d.statistic ?? '—'} · 증가 ×{d.runtime_scale ?? 1}</span></div>
-      <div className="faint" style={{ fontSize: 11, marginTop: 6 }}>{d.derived ? '이 예측은 사유가 저장되기 전에 등록되어 stage·간격으로 다시 계산한 사유입니다. ' : ''}{VERDICT_HELP}</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>{d.derived ? '이 예측은 사유가 저장되기 전에 등록되어 stage·간격으로 다시 계산한 사유입니다. ' : ''}{VERDICT_HELP}</div>
       {onTiming && <div style={{ marginTop: 6 }}><button className="btn tb-mini" onClick={onTiming}>Timing Budget에서 보기 →</button></div>}
     </div>
   )

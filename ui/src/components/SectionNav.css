@@ -1,0 +1,26 @@
+/* V-11: card chips pinned to the top of a long page (SectionNav.tsx) and the card fold control (Card in TimingCharts.tsx) */
+.secnav { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  background: var(--bg); border-bottom: 1px solid var(--line-soft);
+  box-shadow: -24px 0 0 var(--bg), 24px 0 0 var(--bg); } /* covers the page gutters the cards scroll under */
+.secnav[hidden] { display: none; }
+.secnav-head { flex: 0 0 auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.secnav-chips { position: relative; display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; padding: 1px; overflow-x: auto; scrollbar-width: thin; }
+.secnav-chip, .secnav-all { flex: 0 0 auto; height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  color: var(--text-2); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.secnav-chip { max-width: 20em; overflow: hidden; text-overflow: ellipsis; } /* the full title is the chip's tooltip */
+.secnav-chip:hover, .secnav-all:hover { border-color: var(--primary-line); color: var(--primary-strong); }
+.secnav-chip[aria-current] { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-strong); font-weight: 600; }
+.secnav-chip.folded { border-style: dashed; color: var(--muted); }
+.secnav-chip.folded::after { content: ' ▸'; }
+.secnav-all { border-radius: 6px; color: var(--muted); }
+.secnav-chip:focus-visible, .secnav-all:focus-visible, .tb-fold:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* card fold: the chevron left of the title; a folded card keeps only its header row */
+.tb-fold { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0 -6px 0 -8px;
+  padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.tb-fold:hover { background: var(--surface-soft); color: var(--text); }
+.tb-fold > span { display: inline-block; transition: transform .15s; }
+.tb-card.folded .tb-fold > span { transform: rotate(-90deg); }
+.tb-card.folded { resize: none; }
+.tb-card.folded > .tb-card-head { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .tb-fold > span { transition: none; } }

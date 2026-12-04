@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { archApi, type ReportMeta } from '../lib/archExplore'
 import { withReadSignal } from '../lib/readRequestScope'
+import { pressRow } from '../lib/pressable'
 import './ReportList.css'
 
 /** Newest first; a report without a generation time goes last. */
@@ -99,7 +100,7 @@ function ReportTable({ reports, currentId, stale, withProject, onPick }: {
     <tbody>{reports.map((r) => {
       const st = stale ? staleText(stale.get(r.id)) : null
       const reviewer = r.review ? (r.review.reviewer ?? r.review.by ?? '—') : null
-      return <tr key={r.id} className={r.id === currentId ? 'selected' : ''} onClick={() => onPick(r.id)} style={{ cursor: 'pointer' }}>
+      return <tr key={r.id} className={r.id === currentId ? 'selected' : ''} {...pressRow(() => onPick(r.id))} style={{ cursor: 'pointer' }}>
         <td><span className={`badge ${r.status === 'published' ? 'v-ok' : 'v-warn'}`}>{r.status}</span></td>
         <td>{r.scope === 'project' ? '과제' : 'run'}</td>
         {withProject && <td className="mono faint">{r.project_ref ?? '미정'}</td>}

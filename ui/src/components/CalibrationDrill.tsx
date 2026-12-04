@@ -3,6 +3,8 @@
 import { Fragment, useState } from 'react'
 import { CAT_COLOR, type Drilldown, type SwCompareRow } from '../lib/calibration'
 import { band, pctS, signed, type CalSummary } from '../lib/calibrationSummary'
+import { EmptyState } from './StatusViews'
+import { pressRow } from '../lib/pressable'
 
 const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(1))
 const fmt2 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(2))
@@ -12,7 +14,9 @@ const VERDICT_BADGE: Record<string, string> = { ok: 'v-ok', bias: 'v-warn', mode
 /** CAL-09 (model level): median Δ per rail group over all compared variants, largest |ΔmW| first. */
 export function RailBiasTable({ s }: { s: CalSummary }) {
   const rows = s.rail_bias ?? []
-  if (!rows.length) return <div className="empty">rail 단위 비교 없음 (예측 IP node 분해 또는 실측 rail 필요)</div>
+  if (!rows.length) return <EmptyState title="rail 단위 비교가 아직 없습니다"
+    reason="비교한 variant 중 예측 IP node 분해(simulation dvfs_breakdown)와 실측 rail 값을 함께 가진 것이 없습니다. 총 전력 비교는 위의 표에 있습니다."
+    action={<>rail 실측 넣는 방법: <code>docs/guides/measurement/measurement-import-guide-ko.md</code> · 4.3 Power CSV 매핑</>} />
   const hi = Math.max(1, ...rows.map((r) => r.median_abs_delta_mw ?? 0))
   const lat = s.latency_bias
   return (
@@ -46,7 +50,9 @@ export function RailBiasTable({ s }: { s: CalSummary }) {
 export function RailDrill({ d }: { d: Drilldown }) {
   const [open, setOpen] = useState<string | null>(null)
   const gs = d.rails.groups
-  if (!gs.length) return <div className="empty">rail 실측 없음</div>
+  if (!gs.length) return <EmptyState title="이 측정에는 rail 단위 실측이 없습니다"
+    reason="등록된 measurement evidence에 rail별 전력 행이 없어 rail별 비교를 만들 수 없습니다. 총 전력 비교는 위의 오차 표에 있습니다."
+    action={<>rail 실측 넣는 방법: <code>docs/guides/measurement/measurement-import-guide-ko.md</code> · 4.3 Power CSV 매핑</>} />
   const hi = Math.max(1, ...gs.flatMap((g) => [g.meas_mw, g.pred_mw ?? 0]))
   const W = 170
   return (
@@ -54,10 +60,10 @@ export function RailDrill({ d }: { d: Drilldown }) {
       <table className="tb-mini-table cal-drill" style={{ width: '100%' }}>
         <thead><tr><th>rail 그룹 (|Δ| 큰 순)</th><th>실측 mW</th><th>예측 mW</th><th>Δ mW</th><th>Δ%</th><th title="|Δ mW| / Σ|Δ mW|">오차 기여</th><th>실측 ▬ · 예측 ▭</th></tr></thead>
         <tbody>{gs.map((g) => <Fragment key={g.key}>
-          <tr onClick={() => setOpen(open === g.key ? null : g.key)} style={{ cursor: 'pointer' }} aria-expanded={open === g.key}>
+          <tr {...pressRow(() => setOpen(open === g.key ? null : g.key))} style={{ cursor: 'pointer' }} aria-expanded={open === g.key}>
             <td><span className="legend-item"><span style={{ width: 10, height: 10, background: CAT_COLOR[g.category] }} /><b>{g.label}</b></span>
-              <span className="faint" style={{ fontSize: 11 }}> {open === g.key ? '▾' : '▸'} rail {g.rails.length}{g.pred_items.length ? ` · 예측 항목 ${g.pred_items.length}` : ''}</span>
-              {g.note && <div className="faint" style={{ fontSize: 11 }}>{g.note}</div>}</td>
+              <span className="faint t-caption"> {open === g.key ? '▾' : '▸'} rail {g.rails.length}{g.pred_items.length ? ` · 예측 항목 ${g.pred_items.length}` : ''}</span>
+              {g.note && <div className="faint t-caption">{g.note}</div>}</td>
             <td className="mono">{fmt1(g.meas_mw)}</td>
             <td className="mono">{g.pred_mw === null ? <span className="faint">—</span> : fmt1(g.pred_mw)}</td>
             <td className="mono">{signed(g.delta_mw)}</td>
@@ -76,7 +82,7 @@ export function RailDrill({ d }: { d: Drilldown }) {
                   : <div className="faint">{g.category === 'bw' ? 'BW(DMA) 항 1개 — MIF · DRAM rail 합과 비교' : g.category === 'other' ? '모델 범위 밖' : '분해 없음'}</div>}</div>
               {g.category === 'cpu' && d.rails.cpu_clusters.length > 0 && <div><b>실측 cluster 비중</b>
                 <ul>{d.rails.cpu_clusters.map((c) => <li key={c.rail}><span className="mono">{c.cluster}</span> {fmt1(c.mw)} mW · {c.share_pct.toFixed(0)}%</li>)}</ul>
-                <div className="faint" style={{ fontSize: 11 }}>예측은 CPU를 task 단위로만 계산 — cluster 배치 비교는 CPU what-if에서</div></div>}
+                <div className="faint t-caption">예측은 CPU를 task 단위로만 계산 — cluster 배치 비교는 CPU what-if에서</div></div>}
             </div>
           </td></tr>}
         </Fragment>)}</tbody>
@@ -95,7 +101,9 @@ const SW_STATUS: Record<SwCompareRow['status'], [string, string]> = {
 /** CAL-10: measured task p95 vs the assumed value (prediction statistic) with stage margin. */
 export function SwCompare({ d }: { d: Drilldown }) {
   const sw = d.sw
-  if (!sw || !sw.rows.length) return <div className="empty">SW task 실측 · 가정 없음</div>
+  if (!sw || !sw.rows.length) return <EmptyState title="SW task 실측도 가정도 없습니다"
+    reason="이 측정에 Perfetto SW task 요약이 없고 이 variant에 SW timing 가정도 없어 task별 비교를 만들 수 없습니다."
+    action={<>실측 넣는 방법: <code>docs/guides/measurement/measurement-import-guide-ko.md</code> · 4.4 Perfetto digest</>} />
   const hi = Math.max(1, ...sw.rows.flatMap((r) => [r.assumed_ms ?? 0, r.p95_ms ?? 0, r.max_ms ?? 0]), sw.budget_ms ?? 0)
   const W = 200
   const X = (v: number) => (v / hi) * W

@@ -1,0 +1,35 @@
+/* V-15 · V-16 status views (StatusViews.tsx) */
+.busy { display: grid; gap: 10px; padding: 6px 2px; }
+.busy-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 2px 0; font-size: 13px; color: var(--muted); }
+.busy-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); opacity: .7; flex: none; }
+.busy-time { color: var(--faint); font-variant-numeric: tabular-nums; margin-left: -6px; }
+
+.skel { display: grid; gap: 10px; }
+.skel > span { display: block; background: var(--line-soft); border-radius: 6px; }
+.skel-table { gap: 8px; }
+.skel-table > span { height: 16px; }
+.skel-table > span:first-child { height: 26px; }
+.skel-cards { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.skel-cards > span { height: 220px; border-radius: 10px; }
+.skel-lines > span { height: 12px; }
+.skel-lines > span:last-child { width: 60%; }
+
+.empty-state { display: grid; gap: 4px; padding: 14px 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.empty-state > b { color: var(--text-2); font-weight: 600; }
+.empty-state > p { margin: 0; }
+.empty-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.empty-action code { font-size: 12px; overflow-wrap: anywhere; }
+
+/* a kept result while a changed condition recomputes */
+.stale-view { display: contents; }
+.stale-view.is-stale > * { opacity: .5; transition: opacity .15s; }
+.tb-page > .stale-view > * { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .stale-view.is-stale > * { transition: none; } }
+
+/* an error that says what differs and how to fix it (V-17); the server text stays under "자세히" */
+.err-box { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--bad-line); border-radius: 8px;
+  background: var(--bad-soft); color: var(--bad-text); font-size: 13px; line-height: 1.5; }
+.err-box > p { margin: 0; color: var(--text-2); }
+.err-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.err-box details > summary { cursor: pointer; color: var(--muted); font-size: 12px; width: max-content; }
+.err-box details .mono { margin-top: 4px; font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }

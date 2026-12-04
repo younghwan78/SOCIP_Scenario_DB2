@@ -20,7 +20,7 @@ export function SimSaveLine({ st, onSave }: { st: Extract<SimState, { status: 'd
   const label = saveLabel(st)
   const canSave = !st.res.persisted && (!st.save || st.save.status === 'error')
   const id = st.save?.status === 'saved' ? st.save.evidence_id : st.res.persisted ? st.res.evidence_id : null
-  return <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11.5, flexWrap: 'wrap' }}>
+  return <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'var(--fs-caption)', flexWrap: 'wrap' }}>
     <span className="faint">{st.res.persisted || st.save?.status === 'saved' ? '저장된 sim' : '즉석 sim (미저장)'}</span>
     {canSave && <button className="btn tb-mini" onClick={onSave} title="이 결과를 simulation evidence로 저장 — 이후 Scenario의 sim 개수 · Pipeline · Calibration에서 사용">결과 저장</button>}
     {label && <span className={st.save?.status === 'error' ? 'err' : 'faint'} style={{ margin: 0 }} title={id ?? undefined}>{label}</span>}

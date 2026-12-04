@@ -4,12 +4,14 @@ import { updateExperimentContext } from '../lib/experimentContext'
 import { useAsync } from '../lib/route'
 import { SW_MARGINS, runtimeScaleOf, fmt, stageDomainsOf, stageSlack, marginOf, marginOpts, pct0, timingApi, verdictChip, DEFAULT_STATISTIC, STAT_TIP, appliedCpuModel, statisticOf, type CpuModel, type EisMode, type ThroughputModel, type TimingReport, type DvfsWhatIf, type TimingConfig, type IntervalDistribution, DEFAULT_COMBOS, formatOverrides, parseOverrides, parseMeasured, formatMeasuredFlags, type MeasuredInputs } from '../lib/timingBudget'
 import { Card, ClockChart, Gantt, Intervals, PowerBw, SlotBudget, WhatIf } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { ProvBadge } from '../components/Provenance'
 import { powerScope, type Prov } from '../lib/provenance'
 import { ProfileSelect } from '../components/ProfileSelect'
 import { DEFAULT_POWER_MODEL, defaultPowerParams, effectiveProfile, useSimProfiles } from '../lib/simProfile'
 import { TimingInputsHelp } from '../components/TimingInputsHelp'
 import { maText, useBattery, batteryNote, type Battery } from '../lib/battery'
+import { Busy, StaleView, useKept } from '../components/StatusViews'
 import { DvfsWhatIfTable } from '../components/DvfsWhatIf'
 import { useReferences } from '../lib/review'
 import { usePref } from '../components/Layout'
@@ -18,6 +20,8 @@ import { ConditionBar, DvfsOverrideTable, IntervalBoxes, MeasuredCompareCard, Me
 import { calibrationApi } from '../lib/calibration'
 import { useRegistrationGuard } from '../lib/registration'
 import { RegistrationBasis } from '../components/RegistrationBasis'
+import { CondDrawer, changedConditions } from '../components/CondDrawer'
+import { InfoTip } from '../components/InfoTip'
 
 const SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
 
@@ -76,6 +80,7 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
   const distQ = useAsync<IntervalDistribution | null>(() => (variant && distOn && mainReady && !dq.loading && !wq.loading && !q.loading ? timingApi.distribution(scenario, variant, baseOpts, cfg, config) : Promise.resolve(null)),
     [scenario, variant, distOn, mainReady, dq.loading, wq.loading, q.loading, cfg, margin, statistic, eis, scale, cpuModel, tpParam, warmup, condKey])
   const r = q.data?.report
+  const shown = useKept(r ? q.data : undefined, q.loading) // V-15: the last result stays, dimmed and inert, while a changed condition recomputes
   const guard = useRegistrationGuard([{ scenario_id: scenario, variant_id: variant }], ctx.project, r?.condition_hash ?? '')
   const whatif = wq.data?.report.whatif ?? []
   const effTp = tpParam ?? (r?.stages?.find((x) => x.id === 'nrt')?.throughput === 'pipelined' ? 'pipelined' : r ? 'stage' : policyTp)
@@ -83,6 +88,10 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
     basis: q.data?.basis_code ? { code: q.data.basis_code, overrides: q.data.basis_overrides ?? [] } : null }
   // B2 vs B2*: the server's resolution once calculated; before that, what the URL already says
   const basisOv = q.data ? (q.data.basis_overrides ?? []) : sp.basis ? [...(sp.followsBasis ? [] : ['config_profile']), ...(pp && pp !== sp.basis.power_params_ref ? ['power_params'] : [])] : undefined
+  // V-02: the controls fold under the condition summary (closed by default, the choice is remembered)
+  const [condOpen, setCondOpen] = usePref<boolean>('tb.cond.open', false)
+  const changed = changedConditions({ statistic, defaultStatistic: DEFAULT_STATISTIC, eis, scale, cpuModel, throughput: tpParam, margin,
+    offBasisProfile: ctx.params.cfg && !sp.followsBasis ? String(cfg ?? ctx.params.cfg) : null, measured: !!measured, powerParams: pp })
   const experimentBlocked = cpuModel === 'profile' || !!measured ? '측정 replay는 변경 조건으로 외삽할 수 없습니다. 가정 CPU·정의 SW 조건을 선택하세요.'
     : !sp.followsBasis ? '기준 외 profile은 What-if의 모델 설정에서 명시적으로 지정하세요.' : null
   const startExperiment = () => {
@@ -97,8 +106,17 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="page tb-page">
+      <CondDrawer open={condOpen} onToggle={() => setCondOpen((o) => !o)} changed={changed}
+        summary={r && variant ? <ConditionBar key={JSON.stringify([scenario, variant, cond, r.condition_hash])} cond={cond} verdict={r.verdict.status} registrationReady={guard.ready}
+          onSaveEvidence={async () => { const x = await timingApi.saveEvidence(scenario, variant, baseOpts, cfg, config, r.condition_hash); invalidateCache('/evidence'); invalidateCache('/calibration'); invalidateCache(`/scenarios/${encodeURIComponent(scenario)}`)
+            return x.existed ? `이미 저장된 같은 조건 (${x.evidence_id})` : `저장됨 ${x.evidence_id}` }}
+          onRegister={async (reason) => { if (!guard.ready || !guard.expected) throw new Error('등록 기준을 먼저 확인하세요.')
+            try { const x = await timingApi.register(scenario, variant, baseOpts, reason, cfg, config, ctx.project, r.condition_hash, guard.expected[0].prediction_id)
+              guard.refresh(); const p = x.promoted[0]; return p ? `등록됨 ${p.id}${x.total_mw ? ` · ${fmt(x.total_mw, 0)} mW` : ''}` : `등록 안 됨: ${x.skipped.map((k) => k.reason).join(', ')}`
+            } catch (e) { throw new Error(guard.fail(e)) } }}
+          onOpenPredictions={() => ctx.navigate('predictions', { sf: scenario })} />
+          : <span className="faint cond-empty">예측 조건</span>}>
       <div className="toolbar" style={{ flexWrap: 'wrap', gap: 14 }}>
-        <button className="btn" disabled={!r || !!experimentBlocked} title={experimentBlocked ?? '현재 SW·DVFS·power 설정을 한 조건 바꿔보기의 기준으로 전달'} onClick={startExperiment}>이 조건으로 한 조건 바꿔보기 →</button>
         <span title={STAT_TIP}><Seg label="SW 통계" value={statistic} options={[['mean', 'mean (기본)'], ['max', 'max']]} onPick={(v) => set('stat', v === DEFAULT_STATISTIC ? undefined : v)} /></span>
         <Seg label="EIS" value={eis} options={[['auto', `auto${r ? (r.eis.auto ? ' (ON)' : ' (OFF)') : ''}`], ['on', 'ON'], ['off', 'OFF']]} onPick={(v) => set('eis', v === 'auto' ? undefined : v)} />
         <Seg label="차기 SW 증가" value={String(scale)} options={[...new Set([...SCALES, scale])].sort((a, b) => a - b).map((s) => [String(s), `×${Number.isInteger(s) ? s.toFixed(1) : s}`])} onPick={(v) => set('scale', v === '1' ? undefined : v)} />
@@ -133,29 +151,28 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
           measuredOption: (measQ.data ?? []).find((o) => o.id === measured?.measurement_ref) ?? null, powerParams: pp, defaultPowerParams: defaultPp,
           pinnedDomains: Object.keys(overrides).sort(), cpuModel: appliedCpuModel(r, measured?.cpu ? 'profile' : cpuModel) }} />
         <span className="grow" />
-        {r && <span className={`badge ${verdictChip(r.verdict.status).cls}`} title={r.verdict.reasons.join('\n')}>{verdictChip(r.verdict.status).label}</span>}
-        {r && r.warnings.length > 0 && <button className="badge v-warn" style={{ border: 0, cursor: 'pointer' }} title={r.warnings.slice(0, 8).join('\n')}
-          onClick={() => { const d = document.getElementById('tb-warnings') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }}>경고 {r.warnings.length}</button>}
         {r && <span className="chip">{fmt(r.fps, 0)} fps · P {fmt(r.period_ms, 3)} ms</span>}
         {r && <span className="chip" title={r.dvfs.tables.join(', ')}>DVFS {r.dvfs.applied ? r.dvfs.table_ref ?? 'custom' : '미연결'}</span>}
         <button className="btn" title="현재 scenario의 모든 variant를 같은 모델(CPU · 처리량 · margin · 통계)로" onClick={() => ctx.navigate('timing-fleet', { cfg: ctx.params.cfg, margin: ctx.params.margin, cpu: ctx.params.cpu, tp: ctx.params.tp, stat: ctx.params.stat })}>전체 variant →</button>
       </div>
-      {r && variant && <RegistrationBasis guard={guard} />}
-      {r && variant && <ConditionBar key={JSON.stringify([scenario, variant, cond, r.condition_hash])} cond={cond} verdict={r.verdict.status} registrationReady={guard.ready}
-        onSaveEvidence={async () => { const x = await timingApi.saveEvidence(scenario, variant, baseOpts, cfg, config, r.condition_hash); invalidateCache('/evidence'); invalidateCache('/calibration'); invalidateCache(`/scenarios/${encodeURIComponent(scenario)}`)
-          return x.existed ? `이미 저장된 같은 조건 (${x.evidence_id})` : `저장됨 ${x.evidence_id}` }}
-        onRegister={async (reason) => { if (!guard.ready || !guard.expected) throw new Error('등록 기준을 먼저 확인하세요.')
-          try { const x = await timingApi.register(scenario, variant, baseOpts, reason, cfg, config, ctx.project, r.condition_hash, guard.expected[0].prediction_id)
-            guard.refresh(); const p = x.promoted[0]; return p ? `등록됨 ${p.id}${x.total_mw ? ` · ${fmt(x.total_mw, 0)} mW` : ''}` : `등록 안 됨: ${x.skipped.map((k) => k.reason).join(', ')}`
-          } catch (e) { throw new Error(guard.fail(e)) } }}
-        onOpenPredictions={() => ctx.navigate('predictions', { sf: scenario })} />}
+      </CondDrawer>
+      {/* verdict · warnings · 보조 탐색 · the next step stay on one line under the condition summary, open or closed */}
+      <div className="tb-status">
+        {r && variant && <RegistrationBasis guard={guard} />}
+        <span className="grow" />
+        {r && <span className={`badge ${verdictChip(r.verdict.status).cls}`} title={r.verdict.reasons.join('\n')}>{verdictChip(r.verdict.status).label}</span>}
+        {r && r.warnings.length > 0 && <button className="badge v-warn" style={{ border: 0, cursor: 'pointer' }} title={r.warnings.slice(0, 8).join('\n')}
+          onClick={() => { const d = document.getElementById('tb-warnings') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }}>경고 {r.warnings.length}</button>}
+        <label className="tb-extras"><input type="checkbox" checked={extrasOn} onChange={(e) => setExtrasOn(e.target.checked)} />보조 탐색 계산 (SW 증가 · DVFS 조합)</label>
+        <InfoTip label="보조 탐색 계산">기준 결과를 먼저 표시합니다. 보조 탐색을 켜면 조건 변경 시 순서대로 다시 계산합니다.</InfoTip>
+        <button className="btn tb-mini" disabled={!r || !!experimentBlocked} title={experimentBlocked ?? '현재 SW·DVFS·power 설정을 한 조건 바꿔보기의 기준으로 전달'} onClick={startExperiment}>이 조건으로 한 조건 바꿔보기 →</button>
+      </div>
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
-      {q.loading && !r && !sp.error && <div className="empty">계산 중…</div>}
-      <div className="workflow-note"><label><input type="checkbox" checked={extrasOn} onChange={(e) => setExtrasOn(e.target.checked)} /> 보조 탐색 계산 (SW 증가 · DVFS 조합)</label><span>기준 결과를 먼저 표시합니다. 보조 탐색을 켜면 조건 변경 시 순서대로 다시 계산합니다.</span></div>
-      {r && <Body r={r} cfg={q.data?.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: r.eis.on, scale }} margin={r.sw_margin?.rt ?? margin}
+      {q.loading && !sp.error && <Busy label="Timing Budget 계산 중" subject={variant} skeleton={shown.value ? undefined : 'cards'} />}
+      {shown.value && <StaleView stale={shown.stale}><Body r={shown.value.report} cfg={shown.value.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: shown.value.report.eis.on, scale }} margin={shown.value.report.sw_margin?.rt ?? margin}
         frames={frames} setFrames={(n) => set('frames', n === 20 ? undefined : String(n))} warmup={warmup} setWarmup={(n) => set('warmup', n ? String(n) : undefined)}
         overrides={overrides} setOverrides={(o) => set('dvo', formatOverrides(o))}
-        dist={distQ.data ?? null} distLoading={distQ.loading} distError={distQ.error ?? null} distOn={distOn} setDistOn={setDistOn} />}
+        dist={distQ.data ?? null} distLoading={distQ.loading} distError={distQ.error ?? null} distOn={distOn} setDistOn={setDistOn} /></StaleView>}
     </div>
   )
 }
@@ -203,7 +220,7 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
         <div key={k.label} className="panel tb-kpi">
           <div className="faint" style={{ fontSize: 12 }}>{k.label}{k.prov && <> <ProvBadge prov={k.prov} compact /></>}</div>
           <div><span className="mono" style={{ fontSize: k.small ? 16 : 20, fontWeight: 600, color: k.bad ? 'var(--del-text)' : 'var(--text)' }}>{k.value}</span> <span className="faint" style={{ fontSize: 12 }}>{k.unit}</span></div>
-          <div className="faint" style={{ fontSize: 11 }}>{k.note}</div>
+          <div className="faint t-caption">{k.note}</div>
         </div>
       ))}
     </section>
@@ -211,25 +228,26 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
     {(r.verdict.notes?.length ?? 0) > 0 && <div className="panel tb-notes" role="note" style={{ fontSize: 13, padding: '6px 12px', borderLeft: '3px solid var(--warn-text, #B7791F)' }}>
       <b>참고 (clock ↑ · pipeline latency)</b> {r.verdict.notes!.map((x) => <div key={x} className="mono" style={{ fontSize: 12 }}>{x}</div>)}</div>}
     {r.measured_compare && <MeasuredCompareCard data={r.measured_compare} battery={battery} />}
+    <SectionNav />
     <div className="tb-grid">
       <Card id="slot" title="① 1 frame 예산 — stage별 slot" note={pipelined ? 'stage는 M2M buffer로 pipeline · 각 SW task / HW stage가 1 frame 안에 · 합이 넘으면 latency만 증가 (fps = 출력 간격)' : 'stage 1 frame 기준 · 각 stage SW+HW가 1 frame 안에 끝나야 함 (보수적)'} defaultWide><SlotBudget report={r} margin={margin} /></Card>
       <Card id="clock" title="② IP별 필요 clock · DVFS level (계산 / override)" note={`DVFS domain별 묶음 · domain level = 최고 요구 IP · RT = sensor readout 기준 · Output ${pct0(margin)} rule · NRT·Post = SW 반영 예산`}>
         <ClockChart ips={r.ips} dvfsApplied={r.dvfs.applied} margin={margin} />
         <DvfsOverrideTable report={r} overrides={overrides} onChange={setOverrides} /></Card>
       <Card id="power" title="③ 예상 Power · BW" note="CPU(SW) / HW(IP별) / BW(HW·SW) 비중"><PowerBw report={r} /></Card>
-      <Card id="gantt" title="④ Pipeline timeline" note={`${r.timeline.length ? Math.max(...r.timeline.map((t) => t.frame)) + 1 : 0} frames · 점선 = ${fmt(r.fps, 0)} fps frame 경계 (${fmt(r.period_ms, 2)} ms)`} defaultWide
+      <Card id="gantt" foldable={false} title="④ Pipeline timeline" note={`${r.timeline.length ? Math.max(...r.timeline.map((t) => t.frame)) + 1 : 0} frames · 점선 = ${fmt(r.fps, 0)} fps frame 경계 (${fmt(r.period_ms, 2)} ms)`} defaultWide
         actions={<span style={{ display: 'inline-flex', gap: 6 }}>
           <div className="seg sm" role="group" aria-label="timeline 상세도"><button className={ganttDetail ? 'on' : ''} onClick={() => setGanttDetail(true)} title="IP · SW task별 행">상세</button><button className={!ganttDetail ? 'on' : ''} onClick={() => setGanttDetail(false)} title="stage별 묶음">요약</button></div>
           <div className="seg sm" role="group" aria-label="timeline frame 수">{[6, 12, 20].map((n) => <button key={n} className={frames === n ? 'on' : ''} onClick={() => setFrames(n)}>{n} frame</button>)}</div></span>}><Gantt report={r} detail={ganttDetail} /></Card>
       <Card id="interval" title="⑤ 출력 frame 간격 · pipeline latency" defaultWide note="합격 기준 = 간격 · latency는 참고 · jitter · drop · SW 편차 분포는 참고 지표"
         actions={<div className="seg sm" role="group" aria-label="warm-up 제외" title="앞쪽 출력 간격 N개를 판정에서 제외 (pipeline fill · AE/AWB 안정화). 0 = 모두 판정">{[0, 1, 2, 4].map((n) => <button key={n} className={warmup === n ? 'on' : ''} onClick={() => setWarmup(n)}>{n ? `warm-up ${n}` : 'warm-up 없음'}</button>)}</div>}><Intervals report={r} />
         <label className="faint" style={{ fontSize: 12, display: 'inline-flex', gap: 4, marginTop: 6 }}><input type="checkbox" checked={distOn} onChange={(e) => setDistOn(e.target.checked)} />SW 편차 box plot</label>
-        {distOn && (distError ? <div className="err">{distError}</div> : dist ? <IntervalBoxes data={dist} /> : distLoading ? <div className="faint" style={{ fontSize: 12 }}>SW 편차 분포 계산 중…</div> : null)}</Card>
+        {distOn && (distError ? <div className="err">{distError}</div> : dist ? <IntervalBoxes data={dist} /> : distLoading ? <Busy label="SW 편차 분포 계산 중" /> : null)}</Card>
       <Card id="whatif" title="⑥ 차기 SW 증가 → NRT 필요 clock" note="NRT 예산 = period − SW(runtime+latency) · DVFS domain별 (CAM / INTCAM …)">
-        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 SW 증가 조건을 비교합니다.</div> : whatLoading && !whatif.length ? <div className="empty">what-if 계산 중…</div> : <WhatIf rows={whatif} current={current} margin={margin} />}
+        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 SW 증가 조건을 비교합니다.</div> : whatLoading && !whatif.length ? <Busy label="SW 증가 what-if 계산 중" skeleton="table" rows={4} /> : <WhatIf rows={whatif} current={current} margin={margin} />}
       </Card>
       <Card id="dvfs" title="⑦ IP clock level ±1 / ±2 → SW 여유 · Power · BW" note={`DVFS domain (RT / NRT / M2M) 하나를 L±1·L±2로 고정, 나머지는 현재 그대로 · ${batteryNote(battery)}`} defaultWide>
-        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 DVFS 조합을 비교합니다.</div> : dvfsError ? <div className="err">{dvfsError}</div> : !dvfs ? <div className="empty">{dvfsLoading ? 'level what-if 계산 중…' : '—'}</div> : <DvfsWhatIfTable data={dvfs} battery={battery} />}
+        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 DVFS 조합을 비교합니다.</div> : dvfsError ? <div className="err">{dvfsError}</div> : !dvfs ? (dvfsLoading ? <Busy label="IP clock level what-if 계산 중" skeleton="table" rows={4} /> : <div className="empty">—</div>) : <DvfsWhatIfTable data={dvfs} battery={battery} />}
       </Card>
     </div>
     {r.warnings.length > 0 && <details id="tb-warnings" className="panel" style={{ padding: '8px 12px', fontSize: 12 }}><summary>경고 {r.warnings.length}</summary>{r.warnings.map((w) => <div key={w} className="faint">{w}</div>)}</details>}

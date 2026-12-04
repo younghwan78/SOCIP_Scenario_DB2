@@ -4,6 +4,7 @@ import { fmt } from '../lib/timingBudget'
 import { CAT_COLOR, CAT_LABEL, CONDITION_LABEL, calibrationApi, errClass, type Category, type Conditions, type MeasDetail, type MeasRow, type PredictionCmp, type Rail } from '../lib/calibration'
 import { short } from '../lib/archExplore'
 import { Card } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { useWidth } from '../components/Charts'
 import { DataTable, type Column } from '../components/DataTable'
 import { ProvBadge } from '../components/Provenance'
@@ -14,6 +15,7 @@ import { BiasDiagnosis, BiasStrip, CorrectionPreview, ErrorMatrix, ErrorWaterfal
 import { summaryApi, type MatrixSort } from '../lib/calibrationSummary'
 import { usePref } from '../components/Layout'
 import { ClockLatency, RailBiasTable, RailDrill, SwCompare } from '../components/CalibrationDrill'
+import { EmptyState } from '../components/StatusViews'
 
 const CATS: Category[] = ['cpu', 'ip', 'bw', 'other']
 type Prov = Parameters<typeof ProvBadge>[0]['prov']
@@ -85,6 +87,7 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
       {list.data && !rows.length && <div className="empty">{realOnly && (synthCount || unknownCount) ? '실제 측정 evidence가 없습니다 (합성·출처 미상 근거는 전체 보기에서 확인).' : '실측 evidence가 없습니다. 측정 결과를 import하면 여기에 나타납니다.'}</div>}
       {summary.error && <div className="err">{summary.error}</div>}
       {summary.data && summary.data.coverage.compared > 0 && <SummaryTiles s={summary.data} />}
+      {rows.length > 0 && <SectionNav />}
       {rows.length > 0 && <div className="tb-grid">
         {summary.data && summary.data.coverage.compared > 0 && <>
           <Card id="cal-bias" title="구성별 체계 오차" defaultWide minHeight={140}
@@ -118,7 +121,7 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
           note={allCaptures ? '행 클릭 = 상세' : `대표 = total 있음 > 실측 > 합성 아님 > 최신 · 행 클릭 = 상세${hiddenCaptures > 0 ? ` · 나머지 ${hiddenCaptures}건 숨김` : ''}`}
           actions={summary.data ? <button className="btn tb-mini" onClick={() => ctx.navigate(undefined, { caps: allCaptures ? undefined : '1' }, true)}>{allCaptures ? '대표만' : '모든 capture'}</button> : undefined}>
           <div className="table-x">
-            <DataTable id="cal.list" columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => pick(r.id)}
+            <DataTable id="cal.list" tools columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => pick(r.id)}
               rowClass={(r) => (r.id === selId ? 'selected' : '')} defaultSort={{ key: 'at', dir: -1 }} />
           </div>
         </Card>
@@ -154,7 +157,7 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
       {kpis.map(([l, v, n, cls, prov]) => (
         <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}{prov && <> <ProvBadge prov={prov} compact /></>}</div>
           <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div>
-          <div style={{ fontSize: 11 }}>{cls ? <span className={`badge ${cls}`}>{n}</span> : <span className="faint">{n}</span>}</div></div>))}
+          <div className="t-caption">{cls ? <span className={`badge ${cls}`}>{n}</span> : <span className="faint">{n}</span>}</div></div>))}
     </section>
     <Card id="cal-split" title={`${short(d.variant_id)} — CPU · IP · BW 예측 vs 실측`} note={`rail 합 ${fmt(d.measured.rail_total_mw, 1)} mW · 미귀속 ${fmt(d.unexplained_mw, 1)} mW · rail map ${d.rail_domain_map_ref ?? '이름 규칙'}`} defaultWide>
       <SplitChart d={d} />
@@ -192,7 +195,8 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
       {d.drilldown?.sw?.rows.length ? <SwCompare d={d.drilldown} /> : d.sw_tasks.length ? <table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th>task</th><th>mean ms</th><th>p95 ms</th><th>max ms</th><th>cluster</th></tr></thead>
         <tbody>{d.sw_tasks.map((t) => <tr key={t.task}><td className="mono">{t.task}</td><td className="mono">{fmt(t.mean_ms, 2)}</td><td className="mono">{fmt(t.p95_ms, 2)}</td><td className="mono">{fmt(t.max_ms, 2)}</td><td className="faint">{t.cluster ?? '—'}</td></tr>)}</tbody>
-      </table> : <div className="empty">SW task 실측 없음</div>}
+      </table> : <EmptyState title="이 측정에는 SW task 실측이 없습니다" reason="measurement evidence에 Perfetto SW task 요약이 없어 Timing Budget의 SW 가정과 비교할 수 없습니다. 아래에서 가정 값은 볼 수 있습니다."
+        action={<>실측 넣는 방법: <code>docs/guides/measurement/measurement-import-guide-ko.md</code> · 4.4 Perfetto digest</>} />}
       <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
         <a className="btn" href={`#/timing?scenario=${encodeURIComponent(d.scenario_id)}&variant=${encodeURIComponent(d.variant_id)}`}>Timing Budget →</a>
         <a className="btn" href={`#/library?tab=sw&scenario=${encodeURIComponent(d.scenario_id)}`}>SW timing 가정 →</a>
@@ -265,7 +269,7 @@ function RailTable({ rails }: { rails: Rail[] }) {
     <table className="tb-mini-table" style={{ width: '100%' }}>
       <thead><tr><th>rail</th><th>구분</th><th>mW</th><th /></tr></thead>
       <tbody>{rails.map((r) => (
-        <tr key={r.rail}><td className="mono" style={{ fontSize: 11 }}>{r.rail}</td><td>{CAT_LABEL[r.category]}</td>
+        <tr key={r.rail}><td className="mono t-caption">{r.rail}</td><td>{CAT_LABEL[r.category]}</td>
           <td className="mono">{fmt(r.power_mw, 1)}</td>
           <td style={{ width: 120 }}><svg width={110} height={8} aria-hidden="true"><rect width={(r.power_mw / hi) * 110} height={8} fill={CAT_COLOR[r.category]} /></svg></td></tr>))}</tbody>
     </table>

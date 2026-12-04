@@ -132,7 +132,7 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
       </div>
       <div className="lever-select-grid">
         <section>
-          <div className="faint" style={{ fontSize: 11.5, marginBottom: 4 }}>Compression (buffer별)</div>
+          <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>Compression (buffer별)</div>
           <table className="tb-mini-table"><tbody>{bufModes.map(({ buffer, modes }) => (
             <tr key={buffer} className={moot.includes(buffer) ? 'faint' : ''}><td className="mono" style={{ fontSize: 12 }}>{buffer}{moot.includes(buffer) && <span className="badge v-info" style={{ marginLeft: 4 }} title="선택한 option이 이 buffer를 없앰">무효</span>}</td>
               <td><div className="seg seg-sm">
@@ -141,11 +141,11 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
                   style={sel.comp[buffer] === m ? { color: isLossy(m) ? IQ_COLOR.trade : IQ_COLOR.neutral } : undefined}>{isLossy(m) ? 'lossy' : 'lossless'}</button>)}
               </div></td></tr>))}</tbody></table>
           {options.length > 0 && <>
-            <div className="faint" style={{ fontSize: 11.5, margin: '8px 0 4px' }}>IQ 평가 필요 option</div>
+            <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '8px 0 4px' }}>IQ 평가 필요 option</div>
             {options.map((o) => { const st = reviewOf(o.key); return (
               <label key={o.key} className="ax-check" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 <input type="checkbox" checked={sel.options.includes(o.key)} onChange={() => toggleOpt(o.key)} />
-                <span>{o.label}</span><span className="faint mono" style={{ fontSize: 11 }}>{s1(o.alone?.total_mw)} mW</span>
+                <span>{o.label}</span><span className="faint mono t-caption">{s1(o.alone?.total_mw)} mW</span>
                 {st && <span className={`badge ${REVIEW[st].cls}`}>{REVIEW[st].label}</span>}
               </label>) })}
           </>}
@@ -157,8 +157,8 @@ export function LeverSelect({ la, battery, runId, scenarioId, variantId, project
             <div><span className="mono lever-tile-v">{fmt(point.total_mw, 1)}</span> mW <span className="faint">{maText(point.total_mw, battery)}</span>
               <span className="badge" style={{ marginLeft: 6, background: IQ_COLOR[iq], color: '#fff' }}>{IQ_LABEL[iq]}</span></div>
             <div className="mono" style={{ fontSize: 12 }}>baseline {s1(point.total_mw - base.total_mw)} mW · 무손실 최적 {keep ? s1(point.total_mw - keep.total_mw) : '—'} mW · {fmt(point.bw_mbs / 1000, 2)} GB/s</div>
-            <div className="mono faint" style={{ fontSize: 11.5 }}>CPU {fmt(point.cpu_mw, 0)} · IP {fmt(point.hw_mw, 0)} · BW {fmt(point.bw_mw, 0)} mW · SW {la.basis?.statistic} ×{la.basis?.runtime_scale} · DVFS 해석 level</div>
-            {moot.length > 0 && <div className="faint" style={{ fontSize: 11.5 }}>{moot.join(', ')} 압축은 선택한 option 때문에 무효 — 등록 시 제외</div>}
+            <div className="mono faint t-caption">CPU {fmt(point.cpu_mw, 0)} · IP {fmt(point.hw_mw, 0)} · BW {fmt(point.bw_mw, 0)} mW · SW {la.basis?.statistic} ×{la.basis?.runtime_scale} · DVFS 해석 level</div>
+            {moot.length > 0 && <div className="faint t-caption">{moot.join(', ')} 압축은 선택한 option 때문에 무효 — 등록 시 제외</div>}
           </> : <div className="err" style={{ fontSize: 12 }}>이 조합은 평가되지 않았습니다 (같은 dimension의 option 두 개 등) — 다른 조합을 고르세요.</div>}
 
           {sel.options.length > 0 && <div className="lever-iq">

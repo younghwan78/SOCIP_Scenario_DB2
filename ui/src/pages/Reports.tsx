@@ -9,6 +9,7 @@ import { latestProjectReports } from '../lib/reportPortfolio'
 import { ReportList, toStaleState } from '../components/ReportList'
 import { ReportToc, frameDocument, readSections } from '../components/ReportToc'
 import { stripCommonPrefix } from '../lib/idLabels'
+import { pressRow } from '../lib/pressable'
 
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [tick, setTick] = useState(0)
@@ -69,7 +70,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
             const pwCls = s ? (s.power.over || s.power.flip ? 'fail' : s.power.missing || s.power.similar || s.power.conditional ? 'warn' : 'ok') : ''
             const su = s?.sustained
             const thCls = s ? (su ? (su.total === 0 || su.over ? (su.over ? 'fail' : 'warn') : su.watch ? 'warn' : 'ok') : s.thermal.items && s.thermal.reach10 < s.thermal.items ? 'fail' : 'ok') : ''
-            return <tr key={project.id} className={r && r.id === id ? 'selected' : ''} onClick={() => (r ? ctx.navigate(undefined, { report: r.id, project: project.id }, true) : ctx.setProject(project.id))}>
+            return <tr key={project.id} className={r && r.id === id ? 'selected' : ''} {...pressRow(() => (r ? ctx.navigate(undefined, { report: r.id, project: project.id }, true) : ctx.setProject(project.id)))}>
               <td><b>{project.soc}</b> <span className="faint">{project.board || project.id}</span></td>
               <td className="faint">{r ? `${r.generated_at?.slice(0, 10)} · ${r.status}` : '과제 보고서 없음'}</td>
               <td className={`pf-cell ${fpsCls}`}>{s ? `${s.fps.ok} / ${s.fps.total}` : '—'}</td>

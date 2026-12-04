@@ -4,11 +4,12 @@ import { useAsync, useRoute, type Page } from './lib/route'
 import { Icon } from './components/Icons'
 import { Resizer, usePref, useResizable } from './components/Layout'
 import { Picker } from './components/Picker'
-import { ModelStatusBar } from './components/Provenance'
+import { ModelStatusChip } from './components/ModelStatusChip'
+import { useMediaQuery } from './lib/motion'
 import { ExperimentContextBar } from './components/ExperimentContext'
 import { ExperimentWorkspaceBar, experimentTab, isExperimentPage } from './components/ExperimentWorkspace'
 import { PREFERRED_REFERENCE } from './lib/defaults'
-import { addItem, canonicalOf, compareItems, counterpart, defaultScenario, formatItems, loadCompareSet, parseItems, projectText, projectsOf, type ProjectInfo } from './lib/projects'
+import { addItem, canonicalOf, compareItems, counterpart, defaultScenario, formatItems, loadCompareSet, parseItems, projectShort, projectText, projectsOf, type ProjectInfo } from './lib/projects'
 import { AdmissionWaitPill } from './components/AdmissionWait'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { StatusToast } from './components/StatusToast'
@@ -61,9 +62,11 @@ const NEXT: Partial<Record<Page, { page: Page; label: string }>> = {
 }
 
 const TITLES: Record<Page, string> = {
-  home: 'Home', explorer: 'Scenario', matrix: 'Scenario', pipeline: 'Pipeline', behavior: 'Behavior · full-stack', compare: 'Compare', timing: 'Timing Budget · variant', 'timing-fleet': 'Timing Budget · 전체 variant',
+  home: 'Home', explorer: 'Scenario', matrix: 'Scenario', pipeline: 'Pipeline', behavior: 'Behavior · full-stack', compare: 'Compare', timing: 'Timing Budget', 'timing-fleet': 'Timing Budget', // the Variant · 전체 variant switch is on the same line
   explore: '실험 · 범위 탐색 (조합 탐색)', predictions: '예측 현황', reports: 'Architecture 검토 보고서', calibration: '예측 ↔ 실측', cpu: '실험 · CPU 배치 · 주파수 (CPU what-if)', whatif: '실험 · 한 조건 바꿔보기 (What-if)', library: 'Library', settings: '설정',
 }
+
+const projectFull = (p: ProjectInfo | undefined) => (p ? `${projectText(p)} (${p.scenarios} · ${p.variants})` : undefined)
 
 /** Where a variant picked in the picker opens: pages with a variant crumb stay where they are, else Pipeline. */
 export const pickerTarget = (page: Page): Page => (page === 'timing' || page === 'behavior' || page === 'cpu' ? page : 'pipeline')
@@ -88,6 +91,7 @@ export default function App() {
   const [picker, setPicker] = useState<null | 'open' | 'compare'>(null)
   const side = useResizable('sidebar.w', 224, 168, 360)
   const [sideOpen, setSideOpen] = usePref('sidebar.open', true)
+  const narrowTop = useMediaQuery('(max-width: 1600px)') // top bar: short 과제 label (the model chip shares the line)
   const catalogQ = useAsync(() => api.catalog(), [])
   const catalog = useMemo(() => catalogQ.data?.items ?? [], [catalogQ.data])
   const projects = useMemo(() => projectsOf(catalog), [catalog])
@@ -194,8 +198,9 @@ export default function App() {
           {projects.length > 0 && route.page !== 'compare' && (
             <label className="proj-select" title="과제 (SoC · board) 선택">
               <span className="faint">과제</span>
-              <select aria-label="과제 선택" value={project} onChange={(e) => setProject(e.target.value)}>
-                {projects.map((p) => <option key={p.id} value={p.id}>{projectText(p)} ({p.scenarios} · {p.variants})</option>)}
+              <select aria-label="과제 선택" value={project} onChange={(e) => setProject(e.target.value)}
+                title={narrowTop ? projectFull(projects.find((p) => p.id === project)) : undefined}>
+                {projects.map((p) => <option key={p.id} value={p.id}>{narrowTop ? projectShort(p) : projectFull(p)}</option>)}
               </select>
             </label>
           )}
@@ -219,12 +224,12 @@ export default function App() {
               <a className={route.page === 'timing-fleet' ? 'on' : ''} href={link('timing-fleet')}>전체 variant</a>
             </div>
           )}
-          {NEXT[route.page] && <a className="btn next-step" href={link(NEXT[route.page]!.page)} title="검토 흐름의 다음 단계">다음: {NEXT[route.page]!.label} →</a>}
+          {NEXT[route.page] && <a className="btn next-step" href={link(NEXT[route.page]!.page)} title="검토 흐름의 다음 단계"><span className="next-pre">다음: </span>{NEXT[route.page]!.label} →</a>}
           <button className="find-btn" onClick={() => setPicker('open')}>
             <Icon name="search" size={15} /><span style={{ flexGrow: 1, textAlign: 'left' }}>Variant 찾기</span><span className="kbd">Ctrl K</span>
           </button>
+          {!catalogQ.error && route.page !== 'settings' && <ModelStatusChip ctx={ctx} />}
         </header>}
-        {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && <ModelStatusBar ctx={ctx} />}
         {!catalogQ.error && isExperimentPage(route.page) && <ExperimentWorkspaceBar page={route.page} project={project} scenario={scenario} variant={variant} experiment={route.params.experiment} />}
         {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && route.page !== 'whatif' && <ExperimentContextBar scope={{ project_ref: project, scenario_id: scenario, variant_id: variant }} page={route.page} />}
         {catalogQ.error && route.page !== 'home' && route.page !== 'settings' && <div className="page"><div className="err">API에 연결할 수 없습니다: {catalogQ.error}<br />FastAPI(:18000)를 실행하고 <span className="mono">npm run dev</span>의 /api 프록시를 확인하세요.</div></div>}

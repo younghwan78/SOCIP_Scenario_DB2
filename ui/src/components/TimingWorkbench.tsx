@@ -56,7 +56,7 @@ export function ConditionBar({ cond, verdict, onSaveEvidence, onRegister, onOpen
   const canRegister = verdict !== 'fail' && registrationReady
   return <div className="panel tb-cond" style={{ padding: '6px 10px', display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 12 }}>
     <b style={{ fontSize: 12 }}>예측 조건</b>
-    {conditionChips(cond).map((c) => <span key={c} className="chip" style={{ fontSize: 11.5 }}>{c}</span>)}
+    {conditionChips(cond).map((c) => <span key={c} className="chip t-caption">{c}</span>)}
     <span className="grow" />
     <button className="btn tb-mini" disabled={act.status === 'busy'} onClick={() => run(onSaveEvidence)}
       title="이 조건의 계산 결과(timeline 포함)를 simulation evidence로 저장 — Pipeline trace · Compare · 예측↔실측에서 사용. 같은 조건은 1건">Sim evidence 저장</button>
@@ -86,7 +86,7 @@ export function DvfsOverrideTable({ report, overrides, onChange }: { report: Tim
       <thead><tr><th>DVFS domain</th><th title="domain level을 정하는 IP (최고 필요 clock) · hover = 전체">결정 IP</th><th style={{ textAlign: 'right' }}>필요 max</th><th>계산 level</th><th>적용</th><th>판정</th></tr></thead>
       <tbody>{rows.map((d) => <tr key={d.domain}>
         <td><b>{d.domain}</b></td>
-        <td style={{ fontSize: 11.5 }} title={d.ips.map((i) => `${i.node} ${fmt(i.required_clock_mhz, 0)} MHz`).join('\n')}>{(() => {
+        <td className="t-caption" title={d.ips.map((i) => `${i.node} ${fmt(i.required_clock_mhz, 0)} MHz`).join('\n')}>{(() => {
           const top = [...d.ips].sort((a, b) => b.required_clock_mhz - a.required_clock_mhz)[0]
           return top ? <><span className="mono">{top.node}</span> 최고{d.ips.length > 1 ? <span className="faint"> 외 {d.ips.length - 1}개</span> : null}</> : '—'
         })()}</td>
@@ -101,7 +101,7 @@ export function DvfsOverrideTable({ report, overrides, onChange }: { report: Tim
           : <span className="badge v-info" title="필요보다 높은 level로 고정 — 여유 증가, power ↑">override</span>}</td>
       </tr>)}</tbody>
     </table>
-    <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>계산 level = domain IP 중 최고 필요 clock을 만족하는 가장 낮은 level · override는 조건의 일부 (URL · Sim evidence · 등록에 함께 저장). domain 안 IP는 같은 level을 공유합니다.</div>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>계산 level = domain IP 중 최고 필요 clock을 만족하는 가장 낮은 level · override는 조건의 일부 (URL · Sim evidence · 등록에 함께 저장). domain 안 IP는 같은 level을 공유합니다.</div>
   </div>
 }
 
@@ -112,12 +112,12 @@ export function IntervalBoxes({ data }: { data: IntervalDistribution }) {
   const label = (s: IntervalDistribution['streams'][number]) => `${s.kind === 'preview' ? 'Preview' : 'Video'} · ${s.node}`
   return <div style={{ marginTop: 10 }}>
     <div style={{ fontSize: 12, fontWeight: 600 }}>SW 편차 반영 분포 <span className="faint" style={{ fontWeight: 400 }} title={data.method}>— SW task별 runtime을 frame마다 min~max에서 추출 (기대 평균 유지) · {data.trials}회 × {data.frames} frame · 앞 {data.warmup_excluded}개 제외</span></div>
-    <div className="faint" style={{ fontSize: 11.5, margin: '2px 0 4px' }}>출력 간격</div>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '2px 0 4px' }}>출력 간격</div>
     <BoxPlot rows={data.streams.map((s) => ({ id: `iv-${s.node}`, label: label(s), box: boxStats(s.intervals), values: s.intervals, color: COLOR[s.kind], tipTitle: `${label(s)} · 출력 간격`,
-      note: `drop ${s.drops}${s.off_cadence_pct !== null ? ` · 목표 이탈 ${fmt(s.off_cadence_pct, 0)}%` : ''}` }))} target={P} targetLabel={`목표 ${fmt(P, 2)} ms`} tolerance={data.tolerance} />
-    <div className="faint" style={{ fontSize: 11.5, margin: '6px 0 4px' }}>Pipeline latency (frame 경계 → 출력 완료)</div>
-    <BoxPlot rows={data.streams.map((s) => ({ id: `lat-${s.node}`, label: label(s), box: boxStats(s.latency), values: s.latency, color: COLOR[s.kind], tipTitle: `${label(s)} · latency` }))} />
-    <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>
+      note: `drop ${s.drops}${s.off_cadence_pct !== null ? ` · 목표 이탈 ${fmt(s.off_cadence_pct, 0)}%` : ''}` }))} target={P} targetLabel={`목표 ${fmt(P, 2)} ms`} tolerance={data.tolerance} tick={11} />
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '6px 0 4px' }}>Pipeline latency (frame 경계 → 출력 완료)</div>
+    <BoxPlot rows={data.streams.map((s) => ({ id: `lat-${s.node}`, label: label(s), box: boxStats(s.latency), values: s.latency, color: COLOR[s.kind], tipTitle: `${label(s)} · latency` }))} tick={11} />
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>
       편차 반영 SW: {data.varied.length ? data.varied.join(', ') : '없음 (min/max 통계가 있는 SW task 없음)'}{data.fixed.length ? ` · 고정: ${data.fixed.join(', ')}` : ''}.
       clock은 현재 조건 그대로 · display vsync / encoder queue 완충은 미모델이라 간격 흔들림은 상한 쪽 추정 · 판정(합격/불합격)은 위 고정 통계 기준을 따릅니다.
     </div>
@@ -159,14 +159,14 @@ export function MeasuredCompareCard({ data, battery }: { data: MeasuredCompare; 
   return <section className="panel" style={{ padding: '8px 12px' }} aria-label="실측 대비">
     <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
       <b style={{ fontSize: 13 }}>실측 대비</b>
-      <span className="mono faint" style={{ fontSize: 11.5 }} title={data.measurement_ref}>{data.measurement_ref}</span>
+      <span className="mono faint t-caption" title={data.measurement_ref}>{data.measurement_ref}</span>
       {data.synthetic && <span className="badge v-warn" title="SYNTHETIC fixture — silicon 측정 아님. 오차는 모델 검증 근거가 될 수 없음">합성</span>}
       <span className="faint" style={{ fontSize: 12 }}>{(data.measured_at ?? '').slice(0, 10)} · {data.context ? Object.values(data.context).filter(Boolean).join(' · ') : ''}</span>
-      <span className="chip" style={{ fontSize: 11.5 }}>{used.length ? `실측 입력: ${used.map((k) => ({ sw: 'SW runtime', clock: 'IP clock', cpu: 'CPU profile' })[k]).join(' · ')}` : '실측은 비교 기준만 (입력은 모델)'}</span>
+      <span className="chip t-caption">{used.length ? `실측 입력: ${used.map((k) => ({ sw: 'SW runtime', clock: 'IP clock', cpu: 'CPU profile' })[k]).join(' · ')}` : '실측은 비교 기준만 (입력은 모델)'}</span>
       <span className="grow" />
       <span className="mono" style={{ fontSize: 13 }}>예측 <b>{fmt(t.prediction_mw, 0)}</b> vs 실측 <b>{fmt(t.measurement_mw, 0)}</b> mW
         {t.delta_pct !== null && <span className={`badge ${dCls(t.delta_pct)}`} style={{ marginLeft: 6 }}>{t.delta_pct >= 0 ? '+' : ''}{fmt(t.delta_pct, 1)}%</span>}
-        <span className="faint" style={{ fontSize: 11.5, marginLeft: 6 }}>{t.delta_mw !== null ? `Δ ${maText(t.delta_mw, battery, true)}` : ''}</span></span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginLeft: 6 }}>{t.delta_mw !== null ? `Δ ${maText(t.delta_mw, battery, true)}` : ''}</span></span>
     </div>
     <div className="table-x"><table className="tb-mini-table" style={{ marginTop: 4, fontSize: 12 }}>
       <thead><tr><th>구분</th><th style={{ textAlign: 'right' }}>예측 mW</th><th style={{ textAlign: 'right' }}>실측 mW</th><th style={{ textAlign: 'right' }}>Δ mW</th><th style={{ textAlign: 'right' }}>Δ%</th></tr></thead>
@@ -176,6 +176,6 @@ export function MeasuredCompareCard({ data, battery }: { data: MeasuredCompare; 
         <td className="mono" style={{ textAlign: 'right' }}>{r.delta_mw === null ? '—' : `${r.delta_mw >= 0 ? '+' : ''}${fmt(r.delta_mw, 0)}`}</td>
         <td style={{ textAlign: 'right' }}>{r.delta_pct === null ? '—' : <span className={`badge ${dCls(r.delta_pct)}`}>{r.delta_pct >= 0 ? '+' : ''}{fmt(r.delta_pct, 1)}%</span>}</td></tr>)}</tbody>
     </table></div>
-    <div className="faint" style={{ fontSize: 11 }}>rail → 구분은 예측 ↔ 실측 페이지와 같은 규칙 · |Δ| ≤10% 녹색 · ≤25% 주황 · 기타 rail은 scenario power model 밖. 입력을 실측으로 바꾸면 남는 오차는 모델 계수(IP · BW · CPU) 쪽 — 계수 보정은 S5.</div>
+    <div className="faint t-caption">rail → 구분은 예측 ↔ 실측 페이지와 같은 규칙 · |Δ| ≤10% 녹색 · ≤25% 주황 · 기타 rail은 scenario power model 밖. 입력을 실측으로 바꾸면 남는 오차는 모델 계수(IP · BW · CPU) 쪽 — 계수 보정은 S5.</div>
   </section>
 }

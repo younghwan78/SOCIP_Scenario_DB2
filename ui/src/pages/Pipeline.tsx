@@ -21,6 +21,7 @@ import { CadenceView, TimingContextStrip } from '../components/CadenceView'
 import { TimingCompare } from '../components/TimingCompare'
 import { BufferTooltip, IpTooltip } from '../components/NodeTooltip'
 import { PowerChip } from '../components/MeasurePopover'
+import { InfoTip } from '../components/InfoTip'
 import { DataTable, type Column } from '../components/DataTable'
 import { useWidth } from '../components/Charts'
 import { rememberRecent } from '../components/Picker'
@@ -193,6 +194,8 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
   const flowsOf = (dir: 'in' | 'out') => (slice && timeline ? timeline.flows.filter((f) => (dir === 'in' ? f.to === slice.id : f.from === slice.id))
     .map((f) => timeline.slices.find((s) => s.id === (dir === 'in' ? f.from : f.to))).filter((s): s is Slice => !!s) : [])
 
+  // the lens description opens from ⓘ next to the lens buttons; its line goes to the Sequence · Timing panes
+  const lensInfo = LENS.find((l) => l.id === lens)
   const legend = lens === 'ip' || lens === 'sim' ? null : (
     <div className="legend-mini">
       <span className="legend-item"><svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#2563EB" strokeWidth="2" /></svg>OTF</span>
@@ -257,7 +260,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
       render: (i) => { const b = ipBw.get(i.pid); if (!b) return <span className="faint">—</span>
         const m = b.meas?.[k], d = b.delta_pct?.[k]
         return <span className="mono">{b.pred[k] ? b.pred[k].toFixed(0) : '0'}{m != null && <span className="faint"> · {m.toFixed(0)}</span>}
-          {d != null && <span className={`badge ${errClass(d)}`} style={{ marginLeft: 4, fontSize: 10.5 }}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span>}</span> } })) : []),
+          {d != null && <span className={`badge ${errClass(d)}`} style={{ marginLeft: 4 }}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span>}</span> } })) : []),
     ...(hasMeasBw ? [{ key: 'bw_total', label: 'R+W Δ', width: 70, align: 'right' as const, headTitle: '실측이 total만 있으면 R+W 합으로 비교', sort: (i: IpModel) => ipBw.get(i.pid)?.delta_pct?.total ?? null,
       render: (i: IpModel) => { const d = ipBw.get(i.pid)?.delta_pct?.total; return d == null ? <span className="faint">—</span> : <span className={`badge ${errClass(d)}`}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span> } }] : []),
     { key: 'start', label: '+start ms', width: 80, align: 'right', sort: (i) => timing?.get(i.pid)?.offset ?? null, render: (i) => <span className="mono">{timing?.get(i.pid)?.offset.toFixed(2) ?? '—'}</span> },
@@ -285,6 +288,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
         <div className="seg" role="group" aria-label="보기 관점">
           {LENS.map((l) => <button key={l.id} className={lens === l.id ? 'on' : ''} onClick={() => setLens(l.id)} title={l.hint}>{l.label}</button>)}
         </div>
+        {lensInfo && <InfoTip label={`${lensInfo.label} 설명`}>{lensInfo.hint}</InfoTip>}
         {lens !== 'ip' && lens !== 'sim' && <label className="muted" style={{ fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={showSw} onChange={(e) => setShowSw(e.target.checked)} />SW task</label>}
         {notes.map((n) => <span key={n.id} className={`chip mode-${n.tone}`} title={n.detail}>{n.label}</span>)}
         <span className="grow" />
@@ -298,7 +302,6 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               {model.levers.votf > 0 && <LeverTag k="votf" text={`vOTF ${model.levers.votf}`} />}{!model.levers.llc && !model.levers.sbwc && !model.levers.votf && <span className="faint">LLC · SBWC · vOTF 없음</span>}</span></span>}</>}
         <button className="btn" onClick={() => ctx.navigate('compare', { items: formatItems(addItem(parseItems(loadCompareSet()), { scenario, variant })), variants: undefined })}>Compare에 추가</button>
       </div>
-      <div className="lens-hint"><b>{LENS.find((l) => l.id === lens)?.label}</b> {LENS.find((l) => l.id === lens)?.hint}</div>
       {graph && lens === 'dma' && mode !== 'timing' && <div className="facet-row">
         <span className="faint" style={{ fontSize: 12, marginRight: 4 }}>그룹 접기</span>
         {graph.groups.map((g) => (
@@ -438,10 +441,10 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
         <div className="table-scroll" style={{ height: '100%' }}>
           {model && <DataTable id="pipeline.ips" columns={ipCols} rows={ipsBySeq} rowKey={(i) => i.pid} onRowClick={onIpRow}
             rowClass={(i) => (i.pid === selectedPid ? 'sel' : '')} />}
-          <div className="faint" style={{ fontSize: 11, padding: '6px 12px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="faint" style={{ fontSize: 'var(--fs-caption)', padding: '6px 12px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span># = Sequence 순서 (기본 정렬) · +start = frame의 sensor readout 시작 기준 평균 · * = trace 없음, 정의된 SW time(assumed)</span>
             {ipBwQ.data?.simulation && <span>· BW 예측 = {ipBwQ.data.simulation.id} ({dayOf(ipBwQ.data.simulation.at)})</span>}
-            {ipBwQ.data && ipBwQ.data.measurements.length > 0 ? <label>· 실측 IP BW <select className="input" style={{ padding: '1px 4px', fontSize: 11 }} value={bwMeas || ipBwQ.data.measurement?.id || ''} onChange={(e) => setBwMeas(e.target.value)}>
+            {ipBwQ.data && ipBwQ.data.measurements.length > 0 ? <label>· 실측 IP BW <select className="input" style={{ padding: '1px 4px', fontSize: 'var(--fs-caption)' }} value={bwMeas || ipBwQ.data.measurement?.id || ''} onChange={(e) => setBwMeas(e.target.value)}>
               {ipBwQ.data.measurements.map((m) => <option key={m.id} value={m.id}>{dayOf(m.at)} · {m.synthetic ? '합성' : '실측'} · {m.id}</option>)}</select> (IP 단위 측정 · DMA별 아님 · Δ = (예측−실측)/실측)</label>
               : ipBwQ.data && <span>· IP별 실측 BW 없음 (metric_observations bandwidth.read/write · scope ip를 import하면 비교 열이 생김)</span>}
             {(ipBwQ.data?.unmatched.length ?? 0) > 0 && <span title={ipBwQ.data!.unmatched.map((u) => `${u.ref}: R ${u.read ?? '—'} · W ${u.write ?? '—'} · total ${u.total ?? '—'} MB/s (node id / HW 이름과 불일치)`).join('\n')}>· 매칭 안 된 실측 IP {ipBwQ.data!.unmatched.length}</span>}

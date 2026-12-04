@@ -31,12 +31,12 @@ function Row({ r, onSaved }: { r: Risk; onSaved: (r: Risk) => void }) {
       <td><span className={`badge ${SEVERITY_CLASS[r.severity]}`}>{SEVERITY_LABEL[r.severity]}</span>
         {r.validity && VALIDITY[r.validity] && <div className="badge v-warn" style={{ marginTop: 3 }} title="Critical은 확정된 판정에만 — 모델 한계 · 미확정 입력은 검증 필요">{VALIDITY[r.validity]}</div>}</td>
       <td>{r.category}</td>
-      <td><b>{r.title}</b><div className="faint" style={{ fontSize: 11.5 }}>{r.detail}</div>
-        {r.checks && r.checks.length > 0 && <div style={{ fontSize: 11.5 }}>먼저 확인: {r.checks.slice(0, 3).join(' → ')}</div>}
-        {r.mitigation && <div style={{ fontSize: 11.5 }}>완화안: {r.mitigation}</div>}
+      <td><b>{r.title}</b><div className="faint t-caption">{r.detail}</div>
+        {r.checks && r.checks.length > 0 && <div className="t-caption">먼저 확인: {r.checks.slice(0, 3).join(' → ')}</div>}
+        {r.mitigation && <div className="t-caption">완화안: {r.mitigation}</div>}
         {candidate && <div className="badge v-ok" style={{ marginTop: 3 }}>해소 후보 — 규칙이 더 이상 발생하지 않음, 확인 후 종료</div>}
         {err && <div className="err" style={{ margin: 0 }}>{err}</div>}</td>
-      <td className="faint" style={{ fontSize: 11.5 }} title={r.affected.join('\n')}>{r.affected.length ? `${r.affected.length} variant` : '전체'}</td>
+      <td className="faint t-caption" title={r.affected.join('\n')}>{r.affected.length ? `${r.affected.length} variant` : '전체'}</td>
       <td><input className="input" aria-label={`${r.label} owner`} value={owner} placeholder="owner" onChange={(e) => setOwner(e.target.value)} style={{ width: 90 }} />
         <input className="input" type="date" aria-label={`${r.label} 기한`} value={due} onChange={(e) => setDue(e.target.value)} style={{ width: 130, marginTop: 3 }} />
         {overdue && <div className="badge v-fail" style={{ marginTop: 3 }}>기한 경과</div>}
@@ -46,7 +46,7 @@ function Row({ r, onSaved }: { r: Risk; onSaved: (r: Risk) => void }) {
       <td><input className="input" aria-label={`${r.label} 의견`} value={note} placeholder="의견 · 결정" onChange={(e) => setNote(e.target.value)} style={{ width: '100%', minWidth: 140 }} />
         <input className="input" aria-label={`${r.label} 종료 근거`} value={evidence} placeholder={status === 'closed' ? '종료 근거 (필수)' : '종료 근거 (확인한 데이터)'}
           onChange={(e) => setEvidence(e.target.value)} style={{ width: '100%', minWidth: 140, marginTop: 3 }} /></td>
-      <td className="faint" style={{ fontSize: 11.5 }}>{TREND[r.trend ?? ''] ?? (candidate ? '해소 후보' : '—')}<div>{r.last_seen_at?.slice(0, 10)}</div></td>
+      <td className="faint t-caption">{TREND[r.trend ?? ''] ?? (candidate ? '해소 후보' : '—')}<div>{r.last_seen_at?.slice(0, 10)}</div></td>
       <td><button className="btn tb-mini primary" disabled={!dirty || busy} onClick={save}>{busy ? '…' : '저장'}</button></td>
     </tr>
   )

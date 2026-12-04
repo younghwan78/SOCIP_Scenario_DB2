@@ -28,9 +28,11 @@ import { runPreview } from '../lib/simRun'
 import { useSimRuns } from '../lib/useSimRuns'
 import { SimSaveLine } from '../components/SimSave'
 import { Card } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
+import { Busy } from '../components/StatusViews'
 
 /** A column whose trace detail failed (deleted evidence, 404): shown as that column's error. */
 type TraceFailure = { id: string; failed: string }
@@ -375,15 +377,15 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     <div className="panel table-x fit cmp-table">
       {orient === 'items'
         ? <DataTable id={`compare.items.${ids.length}`} columns={itemCols} groups={groups} rowKey={(it) => it.id} />
-        : <DataTable id="compare.variants" columns={varCols} rows={vrows} rowKey={(r) => r.id} rowClass={(r) => (r.i === 0 ? 'sel' : '')} />}
-      {viewsQ.loading && <div className="empty">view 불러오는 중…</div>}
+        : <DataTable id="compare.variants" tools columns={varCols} rows={vrows} rowKey={(r) => r.id} rowClass={(r) => (r.i === 0 ? 'sel' : '')} />}
+      {viewsQ.loading && <Busy label="비교 항목 view 불러오는 중" />}
     </div>
   )
   const plots = (
-    <div className="tb-page"><div className="tb-grid">
+    <div className="tb-page"><SectionNav /><div className="tb-grid">
       <Card id="cmp.kpi" title="KPI · 기준(점선) 대비" note="evidence KPI · 없으면 즉석 예측">
         {kpiRows.length ? kpiRows.map((r) => (
-          <div key={r.field} className="kpi-mini"><div className="faint" style={{ fontSize: 11.5 }}>{r.label} ({r.unit})</div>
+          <div key={r.field} className="kpi-mini"><div className="faint t-caption">{r.label} ({r.unit})</div>
             <Bars unit={r.unit} base={r.values[0]} labelW={150} title={r.label} lowerIsBetter={r.field !== 'fps_effective'} data={ids.map((id, i) => {
               const v = r.values[i], b = r.values[0]
               return { id, label: labels[id], value: v, color: color(i), note: i > 0 && v !== null && b ? `(${v >= b ? '+' : ''}${(((v - b) / b) * 100).toFixed(1)}%)` : undefined }
@@ -401,9 +403,9 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       <Card id="cmp.dma" title="DMA traffic by IP (W+R MB/s)" note="view memory × fps · stat/size 미정 제외">
         <StackedBars unit="MB/s" rows={dmaStack} labelW={150} /></Card>
       <Card id="cmp.cadence" title="출력 buffer 간격 / target period (%)" note="100% = fps 충족 · 분포 폭 = jitter">
-        {cadRows.length ? <BoxPlot rows={cadRows} unit="%" target={100} targetLabel="100% (target)" labelW={170} /> : <div className="empty">timeline evidence 없음</div>}</Card>
+        {cadRows.length ? <BoxPlot rows={cadRows} unit="%" target={100} targetLabel="100% (target)" labelW={170} tick={11} /> : <div className="empty">timeline evidence 없음</div>}</Card>
       <Card id="cmp.latency" title="Sensor → Preview 지연 (ms)">
-        {latRows.length ? <BoxPlot rows={latRows} labelW={170} /> : <div className="empty">timeline evidence 없음</div>}</Card>
+        {latRows.length ? <BoxPlot rows={latRows} labelW={170} tick={11} /> : <div className="empty">timeline evidence 없음</div>}</Card>
     </div></div>
   )
 
@@ -415,8 +417,8 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
           <span key={id} className="mono" title={itemLbl[i]?.full} style={{ fontSize: 12, padding: '5px 8px', borderRadius: 6, display: 'inline-flex', gap: 6, alignItems: 'center',
             background: i === 0 ? 'var(--primary)' : '#fff', color: i === 0 ? '#fff' : 'var(--text)', border: i === 0 ? 0 : '1px solid var(--line)', borderLeft: `4px solid ${color(i)}` }}>
             {labels[id]}{i === 0 ? ' · 기준' : <>
-              <button className="btn" style={{ padding: '0 5px', fontSize: 11 }} onClick={() => makeRef(i)} title="기준으로">★</button>
-              <button className="btn" style={{ padding: '0 5px', fontSize: 11 }} onClick={() => remove(i)} aria-label={`${labels[id]} 제거`}>×</button></>}
+              <button className="btn" style={{ padding: '0 5px', minHeight: 0, fontSize: 'var(--fs-caption)' }} onClick={() => makeRef(i)} title="기준으로">★</button>
+              <button className="btn" style={{ padding: '0 5px', minHeight: 0, fontSize: 'var(--fs-caption)' }} onClick={() => remove(i)} aria-label={`${labels[id]} 제거`}>×</button></>}
           </span>
         ))}
         <button className="btn" onClick={() => ctx.openPicker('compare')} title="과제 · scenario · variant 선택 (여러 과제/scenario 혼합 가능)">+ 항목 추가 (Ctrl K)</button>
@@ -437,7 +439,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       {missing.length > 0 && <div className="err">DB에 없는 항목: {missing.join(', ')}</div>}
       {analysis}
       {[viewsQ.error, detailsQ.error, evQ.error, traceQ.error, ...traceErrors].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
-      {(evQ.loading || traceQ.loading) && <div className="empty">Evidence 불러오는 중…</div>}
+      {(evQ.loading || traceQ.loading) && <Busy label="Evidence 불러오는 중" />}
       {show !== 'table' && plots}
       {show !== 'plot' && table}
       </>}
@@ -473,7 +475,7 @@ export function PredMeasGroups({ detail, simId, href }: { detail: MeasDetail; si
         <tr><td><b>Total</b></td><td className="mono" style={{ textAlign: 'right' }}>{p.total_mw === null ? '—' : p.total_mw.toFixed(1)}</td>
           <td className="mono" style={{ textAlign: 'right' }}>{detail.total.mean === null ? '—' : detail.total.mean.toFixed(1)}</td><td />
           <td className="mono" style={{ textAlign: 'right' }}>{pct(p.delta_pct)}</td></tr></tbody></table>
-    {rows.some((r) => r.prediction_mw === null && (r.measurement_mw ?? 0) > 0) && <div className="faint" style={{ fontSize: 11.5, marginTop: 4 }}>미모델 그룹 전력은 예측 total에 없음 — total Δ만 보면 구성 오차가 상쇄돼 보일 수 있음</div>}
+    {rows.some((r) => r.prediction_mw === null && (r.measurement_mw ?? 0) > 0) && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>미모델 그룹 전력은 예측 total에 없음 — total Δ만 보면 구성 오차가 상쇄돼 보일 수 있음</div>}
   </div>
 }
 

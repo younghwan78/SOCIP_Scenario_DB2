@@ -4,6 +4,8 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useAsync } from '../lib/route'
 import { clockApi, freqColor, groupLabel, mhzText, oppColor, pctText, pickStats, type Basis, type ClockView, type ResBin } from '../lib/clockResidency'
 import { Card } from './TimingCharts'
+import { Hint } from './Hint'
+import { pressRow } from '../lib/pressable'
 
 /** Time share stacked by frequency (colour = fraction of fmax: light low → dark near fmax). */
 export function ResidencyStrip({ bins, fmax, width = 220, height = 12 }: { bins: ResBin[]; fmax?: number | null; width?: number; height?: number }) {
@@ -47,7 +49,7 @@ export function ResidencyHist({ wall, active, fmax, marks = [], width = 360, hei
         strokeDasharray={m.dash ? '4 3' : undefined}><title>{`${m.label} ${mhzText(m.mhz)}`}</title></line>)}
       <line x1={padL} x2={width - padR} y1={labelH + plotH} y2={labelH + plotH} stroke="#B9B1A4" />
       {!compact && freqs.map((f, i) => (i === 0 || i === freqs.length - 1 || freqs.length <= 6) &&
-        <text key={f} x={x(f)} y={height - 3} fontSize={10} textAnchor="middle" fill="#7A7468">{f >= 1000 ? `${(f / 1000).toFixed(1)}G` : f}</text>)}
+        <text key={f} x={x(f)} y={height - 3} fontSize={11} textAnchor="middle" fill="#7A7468">{f >= 1000 ? `${(f / 1000).toFixed(1)}G` : f}</text>)}
     </svg>
   )
 }
@@ -94,9 +96,9 @@ export function ClockResidencyCard({ view, cpuLink }: { view: ClockView; cpuLink
             const prev = view.domains[i - 1]
             return <Fragment key={key}>
               {(!prev || groupLabel(prev) !== groupLabel(d)) && <tr className="clk-group"><td colSpan={cols}>{groupLabel(d)}</td></tr>}
-              <tr className={`clickable ${open === key ? 'selected' : ''}`} onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
+              <tr className={`clickable ${open === key ? 'selected' : ''}`} {...pressRow(() => setOpen(open === key ? null : key))} aria-expanded={open === key}>
                 <td className="mono"><b>{d.domain}</b>{used !== basis && <span className="faint" title="선택한 기준의 분포가 없어 다른 기준 표시"> ({used === 'wall' ? '전체' : 'running'})</span>}</td>
-                <td>{s ? <><ResidencyStrip bins={s.bins} fmax={d.opp_max_mhz} /><div className="faint" style={{ fontSize: 11 }}>{mhzText(s.min_mhz)} … {mhzText(s.max_mhz)}{d.opp_max_mhz ? ` / fmax ${mhzText(d.opp_max_mhz)}` : ''}</div></> : '—'}</td>
+                <td>{s ? <><ResidencyStrip bins={s.bins} fmax={d.opp_max_mhz} /><div className="faint t-caption">{mhzText(s.min_mhz)} … {mhzText(s.max_mhz)}{d.opp_max_mhz ? ` / fmax ${mhzText(d.opp_max_mhz)}` : ''}</div></> : '—'}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{mhzText(s?.mean_mhz)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{mhzText(s?.dominant_mhz)} <span className="faint">{pctText(s?.dominant_share)}</span></td>
                 <td className="mono" style={{ textAlign: 'right' }}>{s?.high_share === null || s?.high_share === undefined ? <span className="faint" title="최대 OPP 미상">—</span>
@@ -104,9 +106,9 @@ export function ClockResidencyCard({ view, cpuLink }: { view: ClockView; cpuLink
                 <td className="mono" style={{ textAlign: 'right' }}>{pctText(d.active_ratio)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{d.pass_jsd === null ? <span className="faint">—</span>
                   : <span className={d.pass_jsd > view.thresholds.pass_jsd_warn ? 'badge v-warn' : ''}>{d.pass_jsd.toFixed(3)}</span>}</td>
-                {hasPower && <td className="mono" style={{ textAlign: 'right' }} title={d.power ? [...d.power.notes, d.power.measured_mw !== null ? `실측 rail ${d.power.rails.join(', ')}` : ''].filter(Boolean).join('\n') : ''}>
-                  {d.power ? <>{fmt0(d.power.total_mw)}{d.power.sample && <span className="badge v-warn" style={{ marginLeft: 4 }}>SAMPLE</span>}
-                    {d.power.measured_mw !== null && <div className="faint" style={{ fontSize: 11 }}>실측 {fmt0(d.power.measured_mw)}{d.power.delta_pct !== null ? ` (${d.power.delta_pct >= 0 ? '+' : ''}${d.power.delta_pct.toFixed(0)}%)` : ''}</div>}</> : <span className="faint">—</span>}</td>}
+                {hasPower && <td className="mono" style={{ textAlign: 'right' }}>
+                  {d.power ? <><Hint label="전력 계산 근거" text={[...d.power.notes, d.power.measured_mw !== null ? `실측 rail ${d.power.rails.join(', ')}` : ''].filter(Boolean).join('\n')}>{fmt0(d.power.total_mw)}</Hint>{d.power.sample && <span className="badge v-warn" style={{ marginLeft: 4 }}>SAMPLE</span>}
+                    {d.power.measured_mw !== null && <div className="faint t-caption">실측 {fmt0(d.power.measured_mw)}{d.power.delta_pct !== null ? ` (${d.power.delta_pct >= 0 ? '+' : ''}${d.power.delta_pct.toFixed(0)}%)` : ''}</div>}</> : <span className="faint">—</span>}</td>}
                 <td style={{ maxWidth: 420 }}>{d.notes.length ? d.notes.map((n) => <div key={n.code} className={`clk-note ${n.level}`}>
                   {n.level === 'warn' && <span className={`badge ${NOTE_BADGE[n.level]}`}>확인</span>} {n.text}</div>) : <span className="faint">—</span>}</td>
               </tr>
@@ -162,7 +164,7 @@ export function ClockCompareCard({ scenarioId, selectedId, onPick }: { scenarioI
         <table className="tb-mini-table" style={{ width: '100%' }}>
           <thead><tr><th>Variant</th><th>SW</th><th>측정</th>{domains.map((d) => <th key={d.key} style={{ textAlign: 'center' }}>{d.label}</th>)}</tr></thead>
           <tbody>{data.map((r) => (
-            <tr key={r.id} className={`clickable ${r.id === selectedId ? 'selected' : ''}`} onClick={() => onPick(r.id)}>
+            <tr key={r.id} className={`clickable ${r.id === selectedId ? 'selected' : ''}`} {...pressRow(() => onPick(r.id))}>
               <td className="mono">{r.variant_id?.replace('cam-rec-', '') ?? '기본 시나리오'}{r.synthetic && <span className="badge v-warn" style={{ marginLeft: 6 }}>합성</span>}</td>
               <td className="faint">{r.sw_baseline_ref ?? '—'}</td>
               <td className="mono faint">{r.measured_at?.slice(0, 10) ?? '—'}</td>

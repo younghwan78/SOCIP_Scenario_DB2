@@ -11,6 +11,7 @@ import {
   BIAS_CATS, GROUPS, absGapMw, band, groupOf, pctS, signed, sortRows, waterfall,
   type BiasCat, type CalSummary, type MatrixSort, type SummaryRow,
 } from '../lib/calibrationSummary'
+import { Hint } from './Hint'
 
 const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(1))
 const BADGE = { ok: 'v-ok', warn: 'v-warn', fail: 'v-fail', '': '' } as const
@@ -22,7 +23,7 @@ export function SummaryTiles({ s }: { s: CalSummary }) {
   const tile = (label: string, value: string, note: string, cls = '', key = label) => (
     <div key={key} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div>
       <div className={`mono ${cls}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div>
-      <div className="faint" style={{ fontSize: 11 }}>{note}</div></div>)
+      <div className="faint t-caption">{note}</div></div>)
   const catTile = (k: 'cpu' | 'ip' | 'bw') => {
     const b = s.bias[k]
     const cls = b.median === null ? '' : `cal-t-${band(b.median)}`
@@ -33,7 +34,7 @@ export function SummaryTiles({ s }: { s: CalSummary }) {
     <section className="tb-kpis" aria-label="예측 정확도 요약">
       <div className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>모델 신뢰도</div>
         <div className={`mono cal-grade g-${s.confidence.grade}`} style={{ fontSize: 20, fontWeight: 700 }}>{s.confidence.grade}</div>
-        <div className="faint" style={{ fontSize: 11 }} title={s.confidence.reasons.join('\n')}>{s.confidence.reasons[0] ?? s.confidence.meaning}</div></div>
+        <div className="faint t-caption"><Hint label="신뢰도 근거" text={s.confidence.reasons.length > 1 ? s.confidence.reasons.join('\n') : null}>{s.confidence.reasons[0] ?? s.confidence.meaning}</Hint></div></div>
       {tile('비교 variant', `${s.coverage.compared}`, `등록 예측 ${s.coverage.with_prediction} · 실측 ${s.coverage.with_measurement} / ${s.coverage.variants} variant · 출처 실측 ${o.physical_capture ?? 0} · 합성 ${o.synthetic ?? 0}${o.unknown ? ` · 미기록 ${o.unknown}` : ''}`)}
       {tile('Total |Δ| ≤ 10%', `${t.within10} / ${t.n}`, `${s.offsetting ? `상쇄 ${s.offsetting}건 포함 · ` : ''}≤ 25%: ${t.within25} · median ${pctS(t.median)}`, s.offsetting && s.offsetting >= t.within10 / 2 ? 'cal-t-warn' : '')}
       {catTile('cpu')}{catTile('ip')}{catTile('bw')}
@@ -229,12 +230,12 @@ export function ParityGrid({ rows }: { rows: SummaryRow[] }) {
             <line x1={X(0)} y1={Y(0)} x2={X(top)} y2={Y(top)} stroke="#8A8274" />
             <line x1={X(0)} y1={Y(0)} x2={X(top)} y2={Y(0)} stroke="#DED8CF" /><line x1={X(0)} y1={Y(0)} x2={X(0)} y2={Y(top)} stroke="#DED8CF" />
             <text x={l} y={13} fontSize={12} fontWeight={600} fill="#1F2430">{c.label}</text>
-            <text x={W - r} y={13} fontSize={10.5} textAnchor="end" className="mono" fill="#6B6558">median {pctS(med)}</text>
-            <text x={X(0)} y={Y(0) + 13} fontSize={10} textAnchor="middle" fill="#6B6558">0</text>
-            <text x={X(top)} y={Y(0) + 13} fontSize={10} textAnchor="end" className="mono" fill="#6B6558">{top}</text>
-            <text x={X(0) - 4} y={Y(top) + 4} fontSize={10} textAnchor="end" className="mono" fill="#6B6558">{top}</text>
-            <text x={(X(0) + X(top)) / 2} y={H - 6} fontSize={10} textAnchor="middle" fill="#6B6558">실측 mW</text>
-            <text x={11} y={(Y(0) + Y(top)) / 2} fontSize={10} textAnchor="middle" fill="#6B6558" transform={`rotate(-90 11 ${(Y(0) + Y(top)) / 2})`}>예측 mW</text>
+            <text x={W - r} y={13} fontSize={11} textAnchor="end" className="mono" fill="#6B6558">median {pctS(med)}</text>
+            <text x={X(0)} y={Y(0) + 13} fontSize={11} textAnchor="middle" fill="#6B6558">0</text>
+            <text x={X(top)} y={Y(0) + 13} fontSize={11} textAnchor="end" className="mono" fill="#6B6558">{top}</text>
+            <text x={X(0) - 4} y={Y(top) + 4} fontSize={11} textAnchor="end" className="mono" fill="#6B6558">{top}</text>
+            <text x={(X(0) + X(top)) / 2} y={H - 6} fontSize={11} textAnchor="middle" fill="#6B6558">실측 mW</text>
+            <text x={11} y={(Y(0) + Y(top)) / 2} fontSize={11} textAnchor="middle" fill="#6B6558" transform={`rotate(-90 11 ${(Y(0) + Y(top)) / 2})`}>예측 mW</text>
             {pts.map(({ r: row, m, p }) => {
               const hollow = c.k === 'total' && !!row.fit?.offsetting
               return <circle key={row.measurement_id} cx={X(m)} cy={Y(p)} r={hollow ? 3.6 : 3.2} fill={hollow ? '#fff' : c.color} fillOpacity={hollow ? 1 : 0.8}
@@ -269,7 +270,7 @@ export function ErrorWaterfall({ d }: { d: MeasDetail }) {
     <div ref={ref}>
       <svg width={w} height={H} role="img" aria-label="예측에서 실측까지 구성별 차이">
         {gridTicks.map((t) => <g key={t}><line x1={left} x2={w - right} y1={Y(t)} y2={Y(t)} stroke="#EFEAE2" />
-          <text x={left - 6} y={Y(t) + 4} fontSize={10.5} textAnchor="end" className="mono" fill="#6B6558">{t}</text></g>)}
+          <text x={left - 6} y={Y(t) + 4} fontSize={11} textAnchor="end" className="mono" fill="#6B6558">{t}</text></g>)}
         {wf.steps.map((s, i) => {
           const x = left + i * bw + bw * 0.18, bwid = bw * 0.64
           const yA = Y(Math.max(s.from, s.to)), yB = Y(Math.min(s.from, s.to))

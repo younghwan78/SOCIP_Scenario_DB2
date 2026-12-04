@@ -7,7 +7,7 @@ import { api } from './lib/api'
 
 vi.mock('./pages/Library', () => ({ LibraryPage: () => { throw new Error('library render failed') } }))
 vi.mock('./pages/Settings', () => ({ SettingsPage: () => <p>설정 화면 정상</p> }))
-vi.mock('./components/Provenance', () => ({ ModelStatusBar: () => null }))
+vi.mock('./components/ModelStatusChip', () => ({ ModelStatusChip: () => null }))
 vi.mock('./components/ExperimentContext', () => ({ ExperimentContextBar: () => null }))
 vi.mock('./components/Picker', () => ({ Picker: () => null }))
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

@@ -42,6 +42,8 @@ export function projectsOf(catalog: CatalogItem[]): ProjectInfo[] {
 }
 
 export const projectText = (p: ProjectInfo | undefined) => (p ? `${p.soc} · ${p.board}` : '')
+/** Narrow top bar (≤ 1600 px): "Exynos2600 · SM-S947B" → "E2600 · S947B". */
+export const projectShort = (p: ProjectInfo) => `${p.soc.replace(/^Exynos\s*/i, 'E')} · ${p.board.replace(/^SM-/i, '')}`
 
 /** Short tag distinguishing projects in labels (e.g. "2700·E2700-REF" → "2700"). */
 export function projectTag(p: ProjectInfo | undefined, all: ProjectInfo[]): string {

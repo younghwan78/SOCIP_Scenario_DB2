@@ -8,6 +8,8 @@ import { basisApi, FIELD_LABEL, type ModelBasis, type Trial, type TrialItem } fr
 import { calibrationApi } from '../lib/calibration'
 import { libraryApi } from '../lib/library'
 import { fmt } from '../lib/timingBudget'
+import { Hint } from './Hint'
+import { pressRow } from '../lib/pressable'
 
 const STATUS: Record<ModelBasis['status'], string> = { active: 'v-ok', draft: 'v-warn', retired: '' }
 
@@ -76,7 +78,7 @@ function BasisBody({ project, socRef, onDone, onClose }: Props) {
     </div>}
     <div className="table-x"><table className="tb-mini-table" style={{ fontSize: 12 }}>
       <thead><tr><th>기준</th><th>상태</th><th>구성</th><th>이름</th><th>만든 날</th><th>시험 계산</th><th /></tr></thead>
-      <tbody>{(q.data?.items ?? []).map((b) => <tr key={b.id} className={draft?.id === b.id ? 'selected' : ''} onClick={() => setSel(b.id)} style={{ cursor: 'pointer' }}>
+      <tbody>{(q.data?.items ?? []).map((b) => <tr key={b.id} className={draft?.id === b.id ? 'selected' : ''} {...pressRow(() => setSel(b.id))} style={{ cursor: 'pointer' }}>
         <td className="mono"><b>{b.code}</b></td>
         <td><span className={`badge ${STATUS[b.status]}`}>{b.status}</span></td>
         <td className="mono">{b.components}</td>
@@ -160,14 +162,14 @@ function TrialView({ basis, disabled, onPromoted }: { basis: ModelBasis; disable
     {items.length > 0 && <>
       <div className="faint" style={{ fontSize: 12, margin: '4px 0' }}>{ok.length}/{items.length} 완료 · 건너뜀 {items.filter((x) => x.status === 'skipped').length} · 실패 {items.filter((x) => x.status === 'error').length}
         {deltas.length > 0 && <> · Δ 합 <b className="mono">{fmt(deltas.reduce((a, b) => a + b, 0), 1)} mW</b> · 범위 {fmt(Math.min(...deltas), 1)} ~ {fmt(Math.max(...deltas), 1)} mW</>}</div>
-      <div className="table-x" style={{ maxHeight: 280 }}><table className="tb-mini-table" style={{ fontSize: 11.5 }}>
+      <div className="table-x" style={{ maxHeight: 280 }}><table className="tb-mini-table">
         <thead><tr><th>Scenario</th><th>Variant</th><th>현재 mW</th><th>{basis.code} mW</th><th>Δ mW</th><th>상태</th></tr></thead>
         <tbody>{items.map((x) => <tr key={x.prediction_id}>
           <td className="mono faint">{x.scenario_id}</td><td className="mono">{x.variant_id}</td>
           <td className="mono">{x.old_total_mw != null ? fmt(x.old_total_mw, 0) : '—'}</td>
           <td className="mono">{x.new_total_mw != null ? fmt(x.new_total_mw, 0) : '—'}</td>
           <td className="mono" style={{ color: (x.delta_mw ?? 0) < 0 ? 'var(--primary-strong)' : (x.delta_mw ?? 0) > 0 ? 'var(--del-text)' : undefined }}>{x.delta_mw != null ? `${x.delta_mw > 0 ? '+' : ''}${fmt(x.delta_mw, 1)}` : '—'}</td>
-          <td title={x.reason}>{x.status === 'ok' ? '✓' : x.status === 'pending' ? (running ? '…' : '대기') : `${x.status}${x.reason ? ` · ${x.reason.slice(0, 60)}` : ''}`}</td>
+          <td><Hint label="사유 전체" text={x.reason && (x.status === 'ok' || x.status === 'pending' || x.reason.length > 60) ? x.reason : null}>{x.status === 'ok' ? '✓' : x.status === 'pending' ? (running ? '…' : '대기') : `${x.status}${x.reason ? ` · ${x.reason.slice(0, 60)}` : ''}`}</Hint></td>
         </tr>)}</tbody>
       </table></div>
     </>}
