@@ -1,0 +1,118 @@
+/* Theme layer, loaded after styles.css (main.tsx).
+ *
+ * Readability and control states only: text contrast (WCAG AA 4.5 : 1), tabular
+ * figures, hover · active · focus states, status colours on shared tokens, and a
+ * top bar that stays on one line. Page content keeps its sizes and spacing.
+ *
+ * Diagram areas keep exactly what they draw today: the Pipeline workspace
+ * (Sequence · DMA · Sim · Timing panes), the IP lens, the Behavior panes and the
+ * Timing Budget ④ Gantt card. Their token values are restored below, and every
+ * direct rule in this file ends with
+ *   :not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *)
+ * (zero specificity, so rules keep the specificity of the class they restyle).
+ */
+
+:root {
+  /* text: --text body · --text-2 secondary · --faint weak (≥ 4.5 : 1 on the warm grounds) */
+  --faint: #6F685B;
+  --faint-line: #8A8274; /* the previous --faint: lines, icons, disabled */
+  --sd-group: #6B6458;   /* sidebar group titles and the small caps labels that share it */
+  --accent: var(--primary);
+  --surface-2: #FAF8F4;
+  /* control states */
+  --focus: var(--primary);
+  --hover-bg: #F5F1EB;
+  --hover-line: #CDC4B6;
+  --active-bg: #ECE6DC;
+  /* status: text · soft ground · line (--warn-text and --warn-soft are in styles.css) */
+  --good-text: #1E6B3A;
+  --good-soft: #E1F1E6;
+  --good-line: #A9CDBF;
+  --bad-text: #B42318;
+  --bad-soft: #FBEAE7;
+  --bad-line: #F0C5BE;
+  --warn-line: #F0D29B;
+  --info-text: #26406B;
+  --info-soft: #E7ECF5;
+  --info-line: #C9D5EA;
+}
+
+/* Diagram areas: today's values. --accent back to unset, so var(--accent, x) keeps its fallback. */
+.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"] {
+  --faint: #8A8274;
+  --sd-group: #8A8274;
+  --accent: initial;
+}
+
+/* ---- Weak text without opacity ---------------------------------------------------- */
+.sort-ind:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { opacity: 1; color: var(--faint); }
+th.sorted .sort-ind:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { color: inherit; }
+.cnt:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { opacity: 1; }
+.crumbs .sep { color: var(--faint); }
+/* the segmented-control ground (#EAE4DA) needs the next step darker */
+.seg .faint:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { color: var(--muted); }
+/* chart labels drawn with the old faint colour as an SVG attribute (CSS fill wins over the attribute) */
+:is(text, tspan)[fill="#8A8274" i]:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { fill: var(--faint); }
+
+/* ---- Tabular figures in tables, tiles and key-value rows ------------------------- */
+:where(table.grid td, .kv, .tb-kpi, .tb-tile, .cs-table td, .tb-mini-table td, .pm-table td):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Status colours on the shared tokens ------------------------------------------- */
+:is(.t-good, .v-ok-text, .pm-down, .cpu-down):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { color: var(--good-text); }
+:is(.t-bad, .err-text, .pm-up, .cpu-up):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { color: var(--bad-text); }
+.cmp-insight .down { color: var(--good-text); }
+.cmp-insight .up { color: var(--bad-text); }
+.cs-head.t-good:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { background: var(--good-soft); border-color: var(--good-line); }
+.cs-head.t-bad:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { background: var(--bad-soft); border-color: var(--bad-line); }
+.cs-head.t-good .cs-v:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { color: var(--good-text); }
+.cs-head.t-bad .cs-v:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { color: var(--bad-text); }
+.cs-chip.t-good:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { background: var(--good-soft); color: var(--good-text); }
+.cs-chip.t-bad:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { background: var(--bad-soft); color: var(--bad-text); }
+
+/* ---- Control states: hover, pressed, keyboard focus ----------------------------------
+   Zero-specificity wrappers: a control that already styles its own state keeps it. */
+:where(.btn:not(:disabled):not(.primary)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):hover { background: var(--hover-bg); border-color: var(--hover-line); }
+:where(.btn:not(:disabled):not(.primary)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):active { background: var(--active-bg); }
+.btn.primary:not(:disabled):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):hover { background: var(--primary-strong); border-color: var(--primary-strong); color: #fff; }
+.btn.primary:not(:disabled):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):active { background: #123D38; border-color: #123D38; }
+.seg :where(button:not(.on):not(:disabled), a:not(.on)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):hover { background: rgba(255, 255, 255, .55); }
+.seg :where(button:not(.on):not(:disabled), a:not(.on)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):active { background: rgba(255, 255, 255, .8); }
+:where(.tpill:not(.on):not(.cat), .facet:not(.on):not(:disabled), .find-btn):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):hover { background: var(--hover-bg); border-color: var(--hover-line); }
+.crumb-variant:hover { background: #D5E7E2; }
+/* splitters and resizers show focus with their own line */
+:where(button, a[href], select, summary, textarea, input:not([type="hidden"]), [tabindex]:not([tabindex="-1"])):where(:not(.splitter, .resizer)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+:where(.input):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *):focus-within { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+/* the 20 px card "?" button gets a 26 px target without moving anything */
+.help-q:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) { position: relative; }
+.help-q:not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *)::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; }
+
+/* ---- Top bar: one line at every width ----------------------------------------------
+   The title keeps its line and gives way last; the scenario name is cut before the
+   variant button; below 1600 px the project label and the finder text are visually
+   hidden (the select and the button keep their accessible names). */
+.topbar h1 { flex: 0 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .seg, .topbar .next-step { flex-shrink: 0; white-space: nowrap; }
+.proj-select { flex: 0 4 auto; min-width: 128px; white-space: nowrap; }
+.proj-select select { flex: 0 1 auto; min-width: 0; text-overflow: ellipsis; }
+.crumbs { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: clip; overflow-clip-margin: 6px; }
+.crumbs > span:first-child { flex: 0 1 auto; min-width: 3em; overflow: hidden; text-overflow: ellipsis; }
+.crumbs .sep, .crumbs .crumb-variant { flex-shrink: 0; }
+.find-btn { flex: 0 8 260px; min-width: 150px; white-space: nowrap; }
+.find-btn > span:not(.kbd) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1600px) {
+  .proj-select { min-width: 96px; }
+  .proj-select > .faint, .find-btn > span:not(.kbd) {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .find-btn { flex: 0 0 auto; width: auto; min-width: 0; }
+}
+@media (max-width: 1440px) {
+  .topbar { gap: 10px; }
+  .topbar h1 { flex-shrink: 1; min-width: 4em; }
+}
