@@ -15,7 +15,7 @@ import './CommandPalette.css'
 
 export interface PaletteProps {
   open: boolean; onClose: () => void
-  pages: { page: Page; label: string; keywords?: string }[]
+  pages: { page: Page; label: string; keywords?: string; detail?: string }[]
   link: (page: Page) => string
   variantHash: (scenario: string, variant: string) => string
   catalog: CatalogItem[]; scenario: string; variant: string
@@ -54,7 +54,7 @@ function PaletteBody({ onClose, pages, link, variantHash, catalog, scenario, var
       ...pinned.map((v) => ({ id: `pin:${v.hash}`, group: '고정' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
       ...saved.map((v) => ({ id: `saved:${v.label}`, group: '저장된 보기' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
       ...recent.filter((v) => v.hash !== here).map((v) => ({ id: `recent:${v.hash}`, group: '최근' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
-      ...pages.map((x) => ({ id: `page:${x.page}`, group: '화면' as const, label: x.label, keywords: `${x.page} ${x.keywords ?? ''}`, hash: link(x.page), run: go(link(x.page)) })),
+      ...pages.map((x) => ({ id: `page:${x.page}`, group: '화면' as const, label: x.label, detail: x.detail, keywords: `${x.page} ${x.keywords ?? ''}`, hash: link(x.page), run: go(link(x.page)) })),
       ...(variantsQ.data?.items ?? []).map((v) => ({ id: `variant:${v.id}`, group: 'Variant' as const, label: v.id, detail: scenario, keywords: (v.tags ?? []).join(' '),
         hash: variantHash(scenario, v.id), run: go(variantHash(scenario, v.id)), when: 'query' as const })),
       ...catalog.map((c) => ({ id: `scenario:${c.scenario_id}`, group: 'Scenario' as const, label: c.scenario_name || c.scenario_id, detail: `${c.scenario_id} · variant ${c.variant_count}`,

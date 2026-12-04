@@ -4,6 +4,8 @@ import { useAsync, useRoute, type Page } from './lib/route'
 import { CommandPalette } from './components/CommandPalette'
 import { ShortcutHelp } from './components/ShortcutHelp'
 import { rememberPage } from './lib/views'
+import { PAGE_PURPOSE } from './lib/strings'
+import { Hint } from './components/Hint'
 import { Icon } from './components/Icons'
 import { Resizer, usePref, useResizable } from './components/Layout'
 import { Picker } from './components/Picker'
@@ -91,7 +93,7 @@ const PALETTE_WORDS: Partial<Record<Page, string>> = { explorer: 'scenario 시�
   library: 'library ip dvfs sw sensor 용어 glossary', settings: 'settings 설정 api key 기록자', design: 'design catalog token 부품' }
 /** Screens in the command palette (Home is the brand link; the design catalog only in the dev server). */
 const PALETTE_PAGES = (Object.keys(TITLES) as Page[]).filter((p) => p !== 'home' && (p !== 'design' || import.meta.env.DEV))
-  .map((page) => ({ page, label: TITLES[page], keywords: PALETTE_WORDS[page] }))
+  .map((page) => ({ page, label: TITLES[page], keywords: PALETTE_WORDS[page], detail: PAGE_PURPOSE[page] }))
 
 /** Where a variant picked in the picker opens: pages with a variant crumb stay where they are, else Pipeline. */
 export const pickerTarget = (page: Page): Page => (page === 'timing' || page === 'behavior' || page === 'cpu' ? page : 'pipeline')
@@ -231,6 +233,7 @@ export default function App() {
       <main className="main" id="main" tabIndex={-1}>
         {route.page !== 'home' && <header className="topbar">
           <h1>{TITLES[route.page]}</h1>
+          <Hint label="이 화면에서 하는 일" text={<>{PAGE_PURPOSE[route.page]}<br /><span className="faint">판정 단어의 뜻: Library › 용어 · 단축키: ?</span></>} />
           <span className="vsep" />
           {projects.length > 0 && route.page !== 'compare' && (
             <label className="proj-select" title="과제 (SoC · board) 선택">

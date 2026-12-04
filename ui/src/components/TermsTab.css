@@ -1,0 +1,10 @@
+/* D-11 Library · 용어 */
+.terms-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.terms-family { font-size: var(--fs-lead); margin: 12px 0 6px; }
+.terms-table { width: 100%; }
+.terms-table th[scope="row"] { font-weight: 700; color: var(--text); white-space: nowrap; vertical-align: top; }
+.terms-table td { white-space: normal; vertical-align: top; }
+.terms-table .badge { margin: 0 4px 2px 0; }
+.terms-table .c-term { width: 130px; }
+.terms-table .c-states { width: 210px; }
+.terms-table .c-side { width: 190px; }
