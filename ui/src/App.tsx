@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { api, type CatalogItem } from './lib/api'
 import { useAsync, useRoute, type Page } from './lib/route'
+import { CommandPalette } from './components/CommandPalette'
+import { ShortcutHelp } from './components/ShortcutHelp'
+import { rememberPage } from './lib/views'
 import { Icon } from './components/Icons'
 import { Resizer, usePref, useResizable } from './components/Layout'
 import { Picker } from './components/Picker'
@@ -79,6 +82,17 @@ const TITLES: Record<Page, string> = {
 
 const projectFull = (p: ProjectInfo | undefined) => (p ? `${projectText(p)} (${p.scenarios} · ${p.variants})` : undefined)
 
+/** Recent / pinned label of a view: "Timing Budget · cam-rec-r1-uhd30-vdis" (scenario when there is no variant). */
+const viewLabel = (page: Page, variant: string, scenario: string) => `${TITLES[page]}${variant ? ` · ${variant}` : scenario && page !== 'reports' && page !== 'settings' && page !== 'library' ? ` · ${scenario}` : ''}`
+const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+const PALETTE_WORDS: Partial<Record<Page, string>> = { explorer: 'scenario 시나리오 목록', matrix: 'matrix 전체', pipeline: 'pipeline graph sequence dma 파이프라인',
+  behavior: 'behavior full-stack', compare: 'compare 비교', timing: 'timing budget 타이밍 dvfs clock', 'timing-fleet': 'fleet 전체 variant', explore: 'explore 조합 탐색 range sweep',
+  predictions: 'predictions 예측 board', reports: 'report 보고서', calibration: 'calibration measurement 실측', cpu: 'cpu what-if 배치 주파수', whatif: 'what-if 실험 조건 레버',
+  library: 'library ip dvfs sw sensor 용어 glossary', settings: 'settings 설정 api key 기록자', design: 'design catalog token 부품' }
+/** Screens in the command palette (Home is the brand link; the design catalog only in the dev server). */
+const PALETTE_PAGES = (Object.keys(TITLES) as Page[]).filter((p) => p !== 'home' && (p !== 'design' || import.meta.env.DEV))
+  .map((page) => ({ page, label: TITLES[page], keywords: PALETTE_WORDS[page] }))
+
 /** Where a variant picked in the picker opens: pages with a variant crumb stay where they are, else Pipeline. */
 export const pickerTarget = (page: Page): Page => (page === 'timing' || page === 'behavior' || page === 'cpu' ? page : 'pipeline')
 
@@ -100,6 +114,8 @@ export interface Ctx {
 export default function App() {
   const [route, nav] = useRoute()
   const [picker, setPicker] = useState<null | 'open' | 'compare'>(null)
+  const [palette, setPalette] = useState(false) // D-5 Ctrl+K
+  const [help, setHelp] = useState(false) // D-11 ?
   const side = useResizable('sidebar.w', 224, 168, 360)
   const [sideOpen, setSideOpen] = usePref('sidebar.open', true)
   const narrowTop = useMediaQuery('(max-width: 1600px)') // top bar: short 과제 label (the model chip shares the line)
@@ -118,10 +134,13 @@ export default function App() {
   useEffect(() => { if (project && project !== lastProject && known(project)) setLastProject(project) }, [project]) // eslint-disable-line react-hooks/exhaustive-deps
   // D-4: each tab, history entry and bookmark names its page and target (it was always "ScenarioDB")
   useEffect(() => { document.title = pageTitle(route.page, route.page === 'compare' ? '' : variant) }, [route.page, variant])
+  // D-5: recent pages (per identity, this browser) for the command palette
+  useEffect(() => { if (route.page !== 'home') rememberPage(window.location.hash, viewLabel(route.page, route.page === 'compare' ? '' : variant, scenario)) }, [route, variant, scenario])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPicker('open') }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPicker(null); setPalette(true) }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target)) { e.preventDefault(); setHelp(true) }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setSideOpen((o) => !o) }
     }
     window.addEventListener('keydown', onKey)
@@ -243,8 +262,8 @@ export default function App() {
             </div>
           )}
           {NEXT[route.page] && <a className="btn next-step" href={link(NEXT[route.page]!.page)} title="검토 흐름의 다음 단계"><span className="next-pre">다음: </span>{NEXT[route.page]!.label} →</a>}
-          <button className="find-btn" onClick={() => setPicker('open')}>
-            <Icon name="search" size={15} /><span style={{ flexGrow: 1, textAlign: 'left' }}>Variant 찾기</span><span className="kbd">Ctrl K</span>
+          <button className="find-btn" onClick={() => setPalette(true)} aria-keyshortcuts="Control+K">
+            <Icon name="search" size={15} /><span style={{ flexGrow: 1, textAlign: 'left' }}>찾기 · 명령</span><span className="kbd">Ctrl K</span>
           </button>
           {route.page !== 'settings' && <RecorderChip />}
           {!catalogQ.error && route.page !== 'settings' && <ModelStatusChip ctx={ctx} />}
@@ -276,6 +295,11 @@ export default function App() {
         </ErrorBoundary>
         </Suspense>
       </main>
+      <CommandPalette open={palette} onClose={() => setPalette(false)} pages={PALETTE_PAGES} link={link}
+        variantHash={(s, v) => `#/${pickerTarget(route.page)}?${new URLSearchParams({ project: catalog.find((c) => c.scenario_id === s)?.project_id ?? project, scenario: s, variant: v }).toString()}`}
+        catalog={scopedCatalog} scenario={scenario} variant={variant} currentLabel={viewLabel(route.page, route.page === 'compare' ? '' : variant, scenario)}
+        onPicker={() => setPicker('open')} onCompareAdd={variant ? () => toCompare(scenario, variant) : undefined} onToggleSidebar={() => setSideOpen((o) => !o)} onHelp={() => setHelp(true)} />
+      <ShortcutHelp open={help} onClose={() => setHelp(false)} />
       <Picker open={picker !== null} onClose={() => setPicker(null)} catalog={catalog} projects={projects} scenarioId={scenario}
         onPick={(s, v) => (picker === 'compare' || route.page === 'compare' ? toCompare(s, v)
           : navigate(pickerTarget(route.page), { scenario: s, variant: v }))}
