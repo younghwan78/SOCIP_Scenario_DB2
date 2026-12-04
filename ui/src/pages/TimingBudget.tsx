@@ -18,6 +18,8 @@ import { ConditionBar, DvfsOverrideTable, IntervalBoxes, MeasuredCompareCard, Me
 import { calibrationApi } from '../lib/calibration'
 import { useRegistrationGuard } from '../lib/registration'
 import { RegistrationBasis } from '../components/RegistrationBasis'
+import { CondDrawer, changedConditions } from '../components/CondDrawer'
+import { InfoTip } from '../components/InfoTip'
 
 const SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
 
@@ -83,6 +85,10 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
     basis: q.data?.basis_code ? { code: q.data.basis_code, overrides: q.data.basis_overrides ?? [] } : null }
   // B2 vs B2*: the server's resolution once calculated; before that, what the URL already says
   const basisOv = q.data ? (q.data.basis_overrides ?? []) : sp.basis ? [...(sp.followsBasis ? [] : ['config_profile']), ...(pp && pp !== sp.basis.power_params_ref ? ['power_params'] : [])] : undefined
+  // V-02: the controls fold under the condition summary (closed by default, the choice is remembered)
+  const [condOpen, setCondOpen] = usePref<boolean>('tb.cond.open', false)
+  const changed = changedConditions({ statistic, defaultStatistic: DEFAULT_STATISTIC, eis, scale, cpuModel, throughput: tpParam, margin,
+    offBasisProfile: ctx.params.cfg && !sp.followsBasis ? String(cfg ?? ctx.params.cfg) : null, measured: !!measured, powerParams: pp })
   const experimentBlocked = cpuModel === 'profile' || !!measured ? '측정 replay는 변경 조건으로 외삽할 수 없습니다. 가정 CPU·정의 SW 조건을 선택하세요.'
     : !sp.followsBasis ? '기준 외 profile은 What-if의 모델 설정에서 명시적으로 지정하세요.' : null
   const startExperiment = () => {
@@ -97,8 +103,17 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="page tb-page">
+      <CondDrawer open={condOpen} onToggle={() => setCondOpen((o) => !o)} changed={changed}
+        summary={r && variant ? <ConditionBar key={JSON.stringify([scenario, variant, cond, r.condition_hash])} cond={cond} verdict={r.verdict.status} registrationReady={guard.ready}
+          onSaveEvidence={async () => { const x = await timingApi.saveEvidence(scenario, variant, baseOpts, cfg, config, r.condition_hash); invalidateCache('/evidence'); invalidateCache('/calibration'); invalidateCache(`/scenarios/${encodeURIComponent(scenario)}`)
+            return x.existed ? `이미 저장된 같은 조건 (${x.evidence_id})` : `저장됨 ${x.evidence_id}` }}
+          onRegister={async (reason) => { if (!guard.ready || !guard.expected) throw new Error('등록 기준을 먼저 확인하세요.')
+            try { const x = await timingApi.register(scenario, variant, baseOpts, reason, cfg, config, ctx.project, r.condition_hash, guard.expected[0].prediction_id)
+              guard.refresh(); const p = x.promoted[0]; return p ? `등록됨 ${p.id}${x.total_mw ? ` · ${fmt(x.total_mw, 0)} mW` : ''}` : `등록 안 됨: ${x.skipped.map((k) => k.reason).join(', ')}`
+            } catch (e) { throw new Error(guard.fail(e)) } }}
+          onOpenPredictions={() => ctx.navigate('predictions', { sf: scenario })} />
+          : <span className="faint cond-empty">예측 조건</span>}>
       <div className="toolbar" style={{ flexWrap: 'wrap', gap: 14 }}>
-        <button className="btn" disabled={!r || !!experimentBlocked} title={experimentBlocked ?? '현재 SW·DVFS·power 설정을 한 조건 바꿔보기의 기준으로 전달'} onClick={startExperiment}>이 조건으로 한 조건 바꿔보기 →</button>
         <span title={STAT_TIP}><Seg label="SW 통계" value={statistic} options={[['mean', 'mean (기본)'], ['max', 'max']]} onPick={(v) => set('stat', v === DEFAULT_STATISTIC ? undefined : v)} /></span>
         <Seg label="EIS" value={eis} options={[['auto', `auto${r ? (r.eis.auto ? ' (ON)' : ' (OFF)') : ''}`], ['on', 'ON'], ['off', 'OFF']]} onPick={(v) => set('eis', v === 'auto' ? undefined : v)} />
         <Seg label="차기 SW 증가" value={String(scale)} options={[...new Set([...SCALES, scale])].sort((a, b) => a - b).map((s) => [String(s), `×${Number.isInteger(s) ? s.toFixed(1) : s}`])} onPick={(v) => set('scale', v === '1' ? undefined : v)} />
@@ -133,25 +148,24 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
           measuredOption: (measQ.data ?? []).find((o) => o.id === measured?.measurement_ref) ?? null, powerParams: pp, defaultPowerParams: defaultPp,
           pinnedDomains: Object.keys(overrides).sort(), cpuModel: appliedCpuModel(r, measured?.cpu ? 'profile' : cpuModel) }} />
         <span className="grow" />
-        {r && <span className={`badge ${verdictChip(r.verdict.status).cls}`} title={r.verdict.reasons.join('\n')}>{verdictChip(r.verdict.status).label}</span>}
-        {r && r.warnings.length > 0 && <button className="badge v-warn" style={{ border: 0, cursor: 'pointer' }} title={r.warnings.slice(0, 8).join('\n')}
-          onClick={() => { const d = document.getElementById('tb-warnings') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }}>경고 {r.warnings.length}</button>}
         {r && <span className="chip">{fmt(r.fps, 0)} fps · P {fmt(r.period_ms, 3)} ms</span>}
         {r && <span className="chip" title={r.dvfs.tables.join(', ')}>DVFS {r.dvfs.applied ? r.dvfs.table_ref ?? 'custom' : '미연결'}</span>}
         <button className="btn" title="현재 scenario의 모든 variant를 같은 모델(CPU · 처리량 · margin · 통계)로" onClick={() => ctx.navigate('timing-fleet', { cfg: ctx.params.cfg, margin: ctx.params.margin, cpu: ctx.params.cpu, tp: ctx.params.tp, stat: ctx.params.stat })}>전체 variant →</button>
       </div>
-      {r && variant && <RegistrationBasis guard={guard} />}
-      {r && variant && <ConditionBar key={JSON.stringify([scenario, variant, cond, r.condition_hash])} cond={cond} verdict={r.verdict.status} registrationReady={guard.ready}
-        onSaveEvidence={async () => { const x = await timingApi.saveEvidence(scenario, variant, baseOpts, cfg, config, r.condition_hash); invalidateCache('/evidence'); invalidateCache('/calibration'); invalidateCache(`/scenarios/${encodeURIComponent(scenario)}`)
-          return x.existed ? `이미 저장된 같은 조건 (${x.evidence_id})` : `저장됨 ${x.evidence_id}` }}
-        onRegister={async (reason) => { if (!guard.ready || !guard.expected) throw new Error('등록 기준을 먼저 확인하세요.')
-          try { const x = await timingApi.register(scenario, variant, baseOpts, reason, cfg, config, ctx.project, r.condition_hash, guard.expected[0].prediction_id)
-            guard.refresh(); const p = x.promoted[0]; return p ? `등록됨 ${p.id}${x.total_mw ? ` · ${fmt(x.total_mw, 0)} mW` : ''}` : `등록 안 됨: ${x.skipped.map((k) => k.reason).join(', ')}`
-          } catch (e) { throw new Error(guard.fail(e)) } }}
-        onOpenPredictions={() => ctx.navigate('predictions', { sf: scenario })} />}
+      </CondDrawer>
+      {/* verdict · warnings · 보조 탐색 · the next step stay on one line under the condition summary, open or closed */}
+      <div className="tb-status">
+        {r && variant && <RegistrationBasis guard={guard} />}
+        <span className="grow" />
+        {r && <span className={`badge ${verdictChip(r.verdict.status).cls}`} title={r.verdict.reasons.join('\n')}>{verdictChip(r.verdict.status).label}</span>}
+        {r && r.warnings.length > 0 && <button className="badge v-warn" style={{ border: 0, cursor: 'pointer' }} title={r.warnings.slice(0, 8).join('\n')}
+          onClick={() => { const d = document.getElementById('tb-warnings') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }}>경고 {r.warnings.length}</button>}
+        <label className="tb-extras"><input type="checkbox" checked={extrasOn} onChange={(e) => setExtrasOn(e.target.checked)} />보조 탐색 계산 (SW 증가 · DVFS 조합)</label>
+        <InfoTip label="보조 탐색 계산">기준 결과를 먼저 표시합니다. 보조 탐색을 켜면 조건 변경 시 순서대로 다시 계산합니다.</InfoTip>
+        <button className="btn tb-mini" disabled={!r || !!experimentBlocked} title={experimentBlocked ?? '현재 SW·DVFS·power 설정을 한 조건 바꿔보기의 기준으로 전달'} onClick={startExperiment}>이 조건으로 한 조건 바꿔보기 →</button>
+      </div>
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
       {q.loading && !r && !sp.error && <div className="empty">계산 중…</div>}
-      <div className="workflow-note"><label><input type="checkbox" checked={extrasOn} onChange={(e) => setExtrasOn(e.target.checked)} /> 보조 탐색 계산 (SW 증가 · DVFS 조합)</label><span>기준 결과를 먼저 표시합니다. 보조 탐색을 켜면 조건 변경 시 순서대로 다시 계산합니다.</span></div>
       {r && <Body r={r} cfg={q.data?.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: r.eis.on, scale }} margin={r.sw_margin?.rt ?? margin}
         frames={frames} setFrames={(n) => set('frames', n === 20 ? undefined : String(n))} warmup={warmup} setWarmup={(n) => set('warmup', n ? String(n) : undefined)}
         overrides={overrides} setOverrides={(o) => set('dvo', formatOverrides(o))}

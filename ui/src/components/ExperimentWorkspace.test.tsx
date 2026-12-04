@@ -27,7 +27,11 @@ it('shows the three pages as links with the current one marked, the active quest
     ['범위 탐색 · 조합 탐색', 'page', '#/explore?project=p&scenario=s&variant=cam-v'],
     ['CPU 배치 · CPU what-if', null, '#/cpu?project=p&scenario=s&variant=cam-v'],
   ])
-  expect(host.textContent).toContain('범위 탐색 — SW · 압축 · DVFS')
+  // one line: the active tab's question opens from ⓘ and is each tab's tooltip
+  expect(host.textContent).not.toContain('SW · 압축 · DVFS 조합 중')
+  expect(tabs[1].getAttribute('title')).toContain('SW · 압축 · DVFS 조합 중 spec을 만족하는 최저 power')
+  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="범위 탐색 — 이 탭이 답하는 질문"]')!.click())
+  expect(host.querySelector('[role="dialog"]')?.textContent).toContain('SW · 압축 · DVFS 조합 중 spec을 만족하는 최저 power')
   expect(host.textContent).not.toContain('레버 축')
   expect(host.textContent).toContain('현재 선택: cam-v')
   await act(async () => root.render(<ExperimentWorkspaceBar page="whatif" project="p" scenario="s" variant="cam-v" />))

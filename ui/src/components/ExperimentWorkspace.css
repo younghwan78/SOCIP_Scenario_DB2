@@ -1,6 +1,4 @@
-/* U-02: experiment workspace header (one tab bar over What-if / 조합 탐색 / CPU what-if) */
-.xws { display: grid; gap: 6px; padding: 10px 20px 8px; border-bottom: 1px solid var(--line-soft); background: var(--surface-soft); }
-.xws-tabs { justify-self: start; }
+/* U-02: experiment workspace header (one tab bar over What-if / 조합 탐색 / CPU what-if) — one line (V-03) */
+.xws { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 20px; border-bottom: 1px solid var(--line-soft); background: var(--surface-soft); }
 .xws-tabs a .faint { font-weight: 400; }
-.xws-info { display: grid; gap: 2px; font-size: 13px; }
-.xws-info .faint { font-size: 12px; }
+.xws-info { min-width: 0; font-size: 12px; }

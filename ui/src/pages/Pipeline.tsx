@@ -21,6 +21,7 @@ import { CadenceView, TimingContextStrip } from '../components/CadenceView'
 import { TimingCompare } from '../components/TimingCompare'
 import { BufferTooltip, IpTooltip } from '../components/NodeTooltip'
 import { PowerChip } from '../components/MeasurePopover'
+import { InfoTip } from '../components/InfoTip'
 import { DataTable, type Column } from '../components/DataTable'
 import { useWidth } from '../components/Charts'
 import { rememberRecent } from '../components/Picker'
@@ -193,6 +194,8 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
   const flowsOf = (dir: 'in' | 'out') => (slice && timeline ? timeline.flows.filter((f) => (dir === 'in' ? f.to === slice.id : f.from === slice.id))
     .map((f) => timeline.slices.find((s) => s.id === (dir === 'in' ? f.from : f.to))).filter((s): s is Slice => !!s) : [])
 
+  // the lens description opens from ⓘ next to the lens buttons; its line goes to the Sequence · Timing panes
+  const lensInfo = LENS.find((l) => l.id === lens)
   const legend = lens === 'ip' || lens === 'sim' ? null : (
     <div className="legend-mini">
       <span className="legend-item"><svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#2563EB" strokeWidth="2" /></svg>OTF</span>
@@ -285,6 +288,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
         <div className="seg" role="group" aria-label="보기 관점">
           {LENS.map((l) => <button key={l.id} className={lens === l.id ? 'on' : ''} onClick={() => setLens(l.id)} title={l.hint}>{l.label}</button>)}
         </div>
+        {lensInfo && <InfoTip label={`${lensInfo.label} 설명`}>{lensInfo.hint}</InfoTip>}
         {lens !== 'ip' && lens !== 'sim' && <label className="muted" style={{ fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={showSw} onChange={(e) => setShowSw(e.target.checked)} />SW task</label>}
         {notes.map((n) => <span key={n.id} className={`chip mode-${n.tone}`} title={n.detail}>{n.label}</span>)}
         <span className="grow" />
@@ -298,7 +302,6 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               {model.levers.votf > 0 && <LeverTag k="votf" text={`vOTF ${model.levers.votf}`} />}{!model.levers.llc && !model.levers.sbwc && !model.levers.votf && <span className="faint">LLC · SBWC · vOTF 없음</span>}</span></span>}</>}
         <button className="btn" onClick={() => ctx.navigate('compare', { items: formatItems(addItem(parseItems(loadCompareSet()), { scenario, variant })), variants: undefined })}>Compare에 추가</button>
       </div>
-      <div className="lens-hint"><b>{LENS.find((l) => l.id === lens)?.label}</b> {LENS.find((l) => l.id === lens)?.hint}</div>
       {graph && lens === 'dma' && mode !== 'timing' && <div className="facet-row">
         <span className="faint" style={{ fontSize: 12, marginRight: 4 }}>그룹 접기</span>
         {graph.groups.map((g) => (

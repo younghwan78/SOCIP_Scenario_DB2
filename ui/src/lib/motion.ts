@@ -167,7 +167,7 @@ export function useMotion(target: RefObject<Element | null>): Motion {
   return { ...resolveTier(pref, reduced, auto, pause), pref, setPref }
 }
 
-function useMediaQuery(query: string): boolean {
+export function useMediaQuery(query: string): boolean {
   const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches)
   useEffect(() => {
     if (typeof matchMedia !== 'function') return
