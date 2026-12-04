@@ -15,13 +15,24 @@ import './CommandPalette.css'
 
 export interface PaletteProps {
   open: boolean; onClose: () => void
-  pages: { page: Page; label: string; keywords?: string; detail?: string }[]
+  /** screens; `query` opens a tab inside one (e.g. Library · 용어: "tab=terms"), added to link(page) */
+  pages: { page: Page; label: string; keywords?: string; detail?: string; query?: string }[]
   link: (page: Page) => string
   variantHash: (scenario: string, variant: string) => string
   catalog: CatalogItem[]; scenario: string; variant: string
   /** what the current view is called (tab title without the product name) */
   currentLabel: string
   onPicker: () => void; onCompareAdd?: () => void; onToggleSidebar: () => void; onHelp: () => void
+}
+
+/** link(page) keeps the current project / scenario / variant; `extra` sets (or with '' removes) params on top. */
+export function pageHref(link: (page: Page) => string, page: Page, extra?: string | Record<string, string | undefined>): string {
+  const [path, query = ''] = link(page).split('?')
+  const params = new URLSearchParams(query)
+  const add = typeof extra === 'string' ? Object.fromEntries(new URLSearchParams(extra)) : extra ?? {}
+  for (const [k, v] of Object.entries(add)) { if (v) params.set(k, v); else params.delete(k) }
+  const qs = params.toString()
+  return qs ? `${path}?${qs}` : path
 }
 
 export function CommandPalette(p: PaletteProps) {
@@ -54,15 +65,16 @@ function PaletteBody({ onClose, pages, link, variantHash, catalog, scenario, var
       ...pinned.map((v) => ({ id: `pin:${v.hash}`, group: '고정' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
       ...saved.map((v) => ({ id: `saved:${v.label}`, group: '저장된 보기' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
       ...recent.filter((v) => v.hash !== here).map((v) => ({ id: `recent:${v.hash}`, group: '최근' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
-      ...pages.map((x) => ({ id: `page:${x.page}`, group: '화면' as const, label: x.label, detail: x.detail, keywords: `${x.page} ${x.keywords ?? ''}`, hash: link(x.page), run: go(link(x.page)) })),
+      ...pages.map((x) => ({ id: `page:${x.page}${x.query ? `?${x.query}` : ''}`, group: '화면' as const, label: x.label, detail: x.detail, keywords: `${x.page} ${x.keywords ?? ''}`, hash: pageHref(link, x.page, x.query), run: go(pageHref(link, x.page, x.query)) })),
       ...(variantsQ.data?.items ?? []).map((v) => ({ id: `variant:${v.id}`, group: 'Variant' as const, label: v.id, detail: scenario, keywords: (v.tags ?? []).join(' '),
         hash: variantHash(scenario, v.id), run: go(variantHash(scenario, v.id)), when: 'query' as const })),
       ...catalog.map((c) => ({ id: `scenario:${c.scenario_id}`, group: 'Scenario' as const, label: c.scenario_name || c.scenario_id, detail: `${c.scenario_id} · variant ${c.variant_count}`,
-        keywords: `${c.scenario_id} ${c.category.join(' ')} ${c.domain.join(' ')}`, hash: `#/explorer?scenario=${encodeURIComponent(c.scenario_id)}`, run: go(`#/explorer?scenario=${encodeURIComponent(c.scenario_id)}`), when: 'query' as const })),
+        keywords: `${c.scenario_id} ${c.category.join(' ')} ${c.domain.join(' ')}`, hash: pageHref(link, 'explorer', { project: c.project_id, scenario: c.scenario_id, variant: '' }),
+        run: go(pageHref(link, 'explorer', { project: c.project_id, scenario: c.scenario_id, variant: '' })), when: 'query' as const })),
       ...(reportsQ.data ?? []).map((r) => ({ id: `report:${r.id}`, group: '보고서' as const, label: r.title, detail: `${r.generated_at?.slice(0, 10) ?? ''} · ${r.status} · ${r.id}`,
-        keywords: `${r.id} ${r.project_ref ?? ''}`, hash: `#/reports?report=${encodeURIComponent(r.id)}`, run: go(`#/reports?report=${encodeURIComponent(r.id)}`), when: 'query' as const })),
-      ...(ipsQ.data?.items ?? []).map((ip) => ({ id: `ip:${ip.id}`, group: 'IP' as const, label: ip.id, detail: ip.category, hash: `#/library?tab=ip&sel=${encodeURIComponent(ip.id)}`,
-        run: go(`#/library?tab=ip&sel=${encodeURIComponent(ip.id)}`), when: 'query' as const })),
+        keywords: `${r.id} ${r.project_ref ?? ''}`, hash: pageHref(link, 'reports', { report: r.id }), run: go(pageHref(link, 'reports', { report: r.id })), when: 'query' as const })),
+      ...(ipsQ.data?.items ?? []).map((ip) => ({ id: `ip:${ip.id}`, group: 'IP' as const, label: ip.id, detail: ip.category, hash: pageHref(link, 'library', { tab: 'ip', sel: ip.id }),
+        run: go(pageHref(link, 'library', { tab: 'ip', sel: ip.id })), when: 'query' as const })),
     ]
     return list
   }, [q, isPinned, here, currentLabel, variant, scenario, pinned, saved, recent, pages, link, variantHash, catalog, variantsQ.data, reportsQ.data, ipsQ.data]) // eslint-disable-line react-hooks/exhaustive-deps -- callbacks from App are stable in effect

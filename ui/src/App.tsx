@@ -94,7 +94,8 @@ const PALETTE_WORDS: Partial<Record<Page, string>> = { explorer: 'scenario 시�
   library: 'library ip dvfs sw sensor 용어 glossary', settings: 'settings 설정 api key 기록자', design: 'design catalog token 부품' }
 /** Screens in the command palette (Home is the brand link; the design catalog only in the dev server). */
 const PALETTE_PAGES = (Object.keys(TITLES) as Page[]).filter((p) => p !== 'home' && (p !== 'design' || import.meta.env.DEV))
-  .map((page) => ({ page, label: TITLES[page], keywords: PALETTE_WORDS[page], detail: PAGE_PURPOSE[page] }))
+  .map((page) => ({ page, label: TITLES[page], keywords: PALETTE_WORDS[page], detail: PAGE_PURPOSE[page] as string | undefined, query: undefined as string | undefined }))
+  .concat([{ page: 'library', label: 'Library › 용어', keywords: 'glossary terms 판정 단어 뜻 vocabulary', detail: '판정 · 기준 단어의 뜻, 쓰지 않는 표현, 쓰는 곳', query: 'tab=terms' }])
 
 /** Where a variant picked in the picker opens: pages with a variant crumb stay where they are, else Pipeline. */
 export const pickerTarget = (page: Page): Page => (page === 'timing' || page === 'behavior' || page === 'cpu' ? page : 'pipeline')

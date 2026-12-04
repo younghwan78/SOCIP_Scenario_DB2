@@ -64,7 +64,7 @@ it('finds variants, scenarios, reports and IPs by typed words and opens one with
   await type('isp')
   expect(options()).toEqual(['ip-isp-v1'])
   await key('Enter')
-  expect(window.location.hash).toBe('#/library?tab=ip&sel=ip-isp-v1')
+  expect(window.location.hash).toBe('#/library?tab=ip&sel=ip-isp-v1') // props link() carries no context here
   await type('카메라 검토')
   expect(options()).toEqual([])
   await type('camera 검토')
@@ -114,4 +114,20 @@ it('says which sources failed instead of looking like "no match"', async () => {
   vi.mocked(libraryApi.ips).mockRejectedValueOnce(new Error('503'))
   await render(<CommandPalette {...props()} />)
   expect(document.querySelector('.cmdk-list [role="alert"]')!.textContent).toContain('IP 목록을 불러오지 못해')
+})
+
+it('opens a tab inside a screen with the current context kept', async () => {
+  await render(<CommandPalette {...props({ link: (p) => `#/${p}?project=p&scenario=cam`, pages: [{ page: 'library', label: 'Library › 용어', keywords: 'glossary', query: 'tab=terms' }] })} />)
+  await type('glossary')
+  await key('Enter')
+  expect(window.location.hash).toBe('#/library?project=p&scenario=cam&tab=terms')
+})
+
+it('pageHref keeps the context of link() and sets / removes params on top', async () => {
+  const { pageHref } = await import('./CommandPalette')
+  const link = (p: string) => `#/${p}?project=p&scenario=cam&variant=v1`
+  expect(pageHref(link, 'library', { tab: 'ip', sel: 'ip-isp' })).toBe('#/library?project=p&scenario=cam&variant=v1&tab=ip&sel=ip-isp')
+  expect(pageHref(link, 'explorer', { project: 'q', scenario: 'gal', variant: '' })).toBe('#/explorer?project=q&scenario=gal')
+  expect(pageHref(link, 'library', 'tab=terms')).toBe('#/library?project=p&scenario=cam&variant=v1&tab=terms')
+  expect(pageHref(() => '#/home?', 'home')).toBe('#/home')
 })
