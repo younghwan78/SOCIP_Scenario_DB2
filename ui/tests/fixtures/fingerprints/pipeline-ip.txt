@@ -1,0 +1,2106 @@
+<div class="ipv-page"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+ <section class="panel"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+  <div class="pane-head"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <h2> {fs=14px;fw=bold;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    "IP 연결 구조"
+   <span class="faint" style="font-size: 12px;"> {fs=12px;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "열 = 데이터 경로 (Pre/Post-NRT = CPU SW · M2M accel) · 열 안 = 연결 순서 · IP 클릭 = 아래 상세"
+   <span class="grow"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <div aria-label="색 기준" class="seg sm" role="group"> {c=#1F2430;bg=rgb(234, 228, 218)}
+    <button class="on"> {fs=12px;ff=inherit;fw=600;lh=normal;c=#174D47;bg=rgba(0, 0, 0, 0);ls=normal}
+     "Voltage domain"
+    <button class=""> {fs=12px;ff=inherit;lh=normal;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0);ls=normal}
+     "BLK"
+  <div class="ipv-legend"> {fs=11px;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="ipt-swatch" style="background: rgba(0, 114, 178, 0.2); border-color: rgb(0, 114, 178);"> {c=rgb(74, 79, 90);bg=rgba(0, 114, 178, 0.2)}
+    "VDD_AUD"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="ipt-swatch" style="background: rgba(230, 159, 0, 0.2); border-color: rgb(230, 159, 0);"> {c=rgb(74, 79, 90);bg=rgba(230, 159, 0, 0.2)}
+    "VDD_CAM"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="ipt-swatch" style="background: rgba(0, 158, 115, 0.2); border-color: rgb(0, 158, 115);"> {c=rgb(74, 79, 90);bg=rgba(0, 158, 115, 0.2)}
+    "VDD_INT"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="ipt-swatch" style="background: rgba(204, 121, 167, 0.2); border-color: rgb(204, 121, 167);"> {c=rgb(74, 79, 90);bg=rgba(204, 121, 167, 0.2)}
+    "VDD_INTCAM"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="ipt-swatch" style="background: rgba(154, 147, 135, 0.2); border-color: rgb(154, 147, 135);"> {c=rgb(74, 79, 90);bg=rgba(154, 147, 135, 0.2)}
+    "미정 ("
+    "2"
+    ")"
+   <span class="vsep"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="22"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-width="2" stroke="#2563EB" x1="1" x2="21" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "OTF"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="22"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-width="2" stroke="#0D9488" x1="1" x2="21" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "vOTF"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="22"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-width="2" stroke="#EA580C" x1="1" x2="21" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "M2M (DMA · memory)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="22"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-dasharray="1.5 3" stroke-width="2" stroke="#7C3AED" x1="1" x2="21" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "SW trigger (CPU)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="ipt-swatch" style="border-style: dashed;"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "SW task"
+   <span class="vsep"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+   <span class="legend-item" title="buffer가 LLC에 상주 → DRAM traffic × llc_weight"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="lv-legend" style="background: rgb(21, 128, 61);"> {c=rgb(74, 79, 90);bg=rgb(21, 128, 61)}
+    "LLC"
+   <span class="legend-item" title="SBWC / AFBC 압축 buffer → BW × comp ratio"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="lv-legend" style="background: rgb(190, 24, 93);"> {c=rgb(74, 79, 90);bg=rgb(190, 24, 93)}
+    "SBWC 압축"
+   <span class="legend-item" title="virtual OTF — DRAM 왕복 없음"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="lv-legend" style="background: rgb(13, 148, 136);"> {c=rgb(74, 79, 90);bg=rgb(13, 148, 136)}
+    "vOTF"
+  <div class="ipt-wrap"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <svg aria-label="IP 연결 구조" class="ipt-svg" height="546" role="group" viewBox="0 0 1258 546" width="1258"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <defs> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipt-OTF" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipt-vOTF" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#0D9488"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipt-M2M" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipt-ctrl" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipt-llc" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipt-sbwc" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#BE185D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="0" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="8" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Sensor"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="160" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="168" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP RT"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="320" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="328" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Pre-NRT"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FBF3E2" height="204" rx="6" stroke-dasharray="3 3" stroke="#E6CFA0" width="132" x="323" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#8A5A12" font-size="10" font-weight="700" x="330" y="41"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CPU SW"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#EAF1F6" height="76" rx="6" stroke-dasharray="3 3" stroke="#C6D6E3" width="132" x="323" y="254"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2F5673" font-size="10" font-weight="700" x="330" y="267"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M accel"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="480" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="488" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP NRT"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="640" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="648" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Post-NRT"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FBF3E2" height="204" rx="6" stroke-dasharray="3 3" stroke="#E6CFA0" width="132" x="643" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#8A5A12" font-size="10" font-weight="700" x="650" y="41"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CPU SW"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#EAF1F6" height="268" rx="6" stroke-dasharray="3 3" stroke="#C6D6E3" width="132" x="643" y="254"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2F5673" font-size="10" font-weight="700" x="650" y="267"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M accel"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="800" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="808" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Codec"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="960" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="968" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Display"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#F6F3EE" height="538" opacity="0.7" rx="8" width="138" x="1120" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--muted)" font-size="11" font-weight="700" x="1128" y="20"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Audio"
+    <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#FFFFFF" height="50" rx="7" stroke-dasharray="4 3" stroke="#9FB3C2" width="122" x="648" y="466"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#6B7C88" font-size="12" font-weight="700" x="656" y="483"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "M2M SCALER"
+     <text fill="#8A97A0" font-size="9" x="656" y="497"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "이 variant 미사용"
+     <text fill="#8A97A0" font-size="9" x="656" y="509"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "scaler 경로 scenario 자리"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "이 variant 미사용 · M2M scaler scenario 자리"
+    <path d="M130 55 C 154 55, 144 55, 168 55" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "SENSOR REAR → CSIS · OTF"
+    <path d="M229 80 L229 94" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CSIS → PDP · OTF"
+    <path d="M229 144 L229 158" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PDP → BYRP · OTF"
+    <path d="M229 208 L229 222" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "BYRP → RGBP · OTF"
+    <path d="M229 272 L229 286" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "RGBP → YUVSC · OTF"
+    <path d="M229 336 L229 350" fill="none" marker-end="url(#ipt-OTF)" opacity="0.9" stroke-width="2.6" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "YUVSC → MLSC · OTF"
+    <path d="M549 80 L549 94" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MTNR → MSNR · OTF"
+    <path d="M549 144 L549 158" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MSNR → YUVP · OTF"
+    <path d="M549 208 L549 222" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "YUVP → MCSC · OTF"
+    <path d="M290 375 C 389 375, 389 55, 488 55" fill="none" marker-end="url(#ipt-llc)" opacity="0.9" stroke-width="2.6" stroke="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → MTNR · M2M (DMA · memory) · PYRAMID_L0 · LLC · 압축 · 422 MB/s"
+    <path d="M290 375 C 389 375, 389 55, 488 55" fill="none" marker-end="url(#ipt-llc)" opacity="0.9" stroke-width="2.6" stroke="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → MTNR · M2M (DMA · memory) · PYRAMID_L1 · LLC · 압축 · 316 MB/s"
+    <path d="M290 375 C 389 375, 389 55, 488 55" fill="none" marker-end="url(#ipt-M2M)" opacity="0.9" stroke-width="2.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → MTNR · M2M (DMA · memory) · PYRAMID_L2 · 79 MB/s"
+    <path d="M290 375 C 389 375, 389 55, 488 55" fill="none" marker-end="url(#ipt-M2M)" opacity="0.9" stroke-width="2.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → MTNR · M2M (DMA · memory) · PYRAMID_L3 · 20 MB/s"
+    <path d="M290 375 C 389 375, 389 55, 488 55" fill="none" marker-end="url(#ipt-M2M)" opacity="0.9" stroke-width="2.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → MTNR · M2M (DMA · memory) · PYRAMID_L4 · 5 MB/s"
+    <path d="M290 375 C 314 375, 304 73, 328 73" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.9" stroke-dasharray="1.5 3" stroke-width="2.6" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → POST CRTA · SW trigger (CPU)"
+    <path d="M290 119 C 314 119, 304 73, 328 73" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PDP → POST CRTA · SW trigger (CPU)"
+    <path d="M290 183 C 314 183, 304 73, 328 73" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "BYRP → POST CRTA · SW trigger (CPU)"
+    <path d="M389 98 L389 112" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "POST CRTA → PRE ME RTA · SW trigger (CPU)"
+    <path d="M389 162 L389 274" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PRE ME RTA → LME · SW trigger (CPU)"
+    <path d="M450 299 C 480 299, 480 201, 450 201" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "LME → POST IRTA · SW trigger (CPU)"
+    <path d="M450 201 C 474 201, 464 55, 488 55" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "POST IRTA → MTNR · SW trigger (CPU)"
+    <path d="M290 375 C 314 375, 304 299, 328 299" fill="none" marker-end="url(#ipt-M2M)" opacity="0.9" stroke-width="2.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → LME · M2M (DMA · memory) · LME_INPUT · 23 MB/s"
+    <path d="M290 375 C 469 375, 469 299, 648 299" fill="none" marker-end="url(#ipt-M2M)" opacity="0.9" stroke-width="2.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → VPS OD · M2M (DMA · memory) · OD_INPUT · 13 MB/s"
+    <path d="M610 247 C 634 247, 624 363, 648 363" fill="none" marker-end="url(#ipt-M2M)" opacity="0.22" stroke-width="1.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MCSC → GDC M · M2M (DMA · memory) · MCSC_PREVIEW · 93 MB/s"
+    <path d="M610 247 C 634 247, 624 427, 648 427" fill="none" marker-end="url(#ipt-M2M)" opacity="0.22" stroke-width="1.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MCSC → GDC O · M2M (DMA · memory) · MCSC_VIDEO · 373 MB/s"
+    <path d="M610 247 C 634 247, 624 73, 648 73" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MCSC → EIS · SW trigger (CPU)"
+    <path d="M709 98 L709 338" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "EIS → GDC M · SW trigger (CPU)"
+    <path d="M709 98 L709 402" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "EIS → GDC O · SW trigger (CPU)"
+    <path d="M770 363 C 869 363, 869 55, 968 55" fill="none" marker-end="url(#ipt-M2M)" opacity="0.22" stroke-width="1.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC M → DPU · M2M (DMA · memory) · GDC_PREVIEW · 93 MB/s"
+    <path d="M770 427 C 794 427, 784 55, 808 55" fill="none" marker-end="url(#ipt-M2M)" opacity="0.22" stroke-width="1.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC O → MFC ENC · M2M (DMA · memory) · GDC_VIDEO · 373 MB/s"
+    <path d="M1029 80 L1029 94" fill="none" marker-end="url(#ipt-OTF)" opacity="0.22" stroke-width="1.3" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "DPU → PANEL · OTF"
+    <path d="M290 247 C 389 247, 389 183, 488 183" fill="none" marker-end="url(#ipt-M2M)" opacity="0.22" stroke-width="1.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "RGBP → YUVP · M2M (DMA · memory) · RGBP_DRC"
+    <path d="M290 375 C 389 375, 389 183, 488 183" fill="none" marker-end="url(#ipt-M2M)" opacity="0.9" stroke-width="2.6" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC → YUVP · M2M (DMA · memory) · MLSC_SVHIST"
+    <path d="M869 80 C 869 188, 709 188, 709 162" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MFC ENC → MPEG WRITER · SW trigger (CPU)"
+    <path d="M709 162 L709 176" fill="none" marker-end="url(#ipt-ctrl)" opacity="0.22" stroke-dasharray="1.5 3" stroke-width="1.3" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MPEG WRITER → STORAGE WRITE · SW trigger (CPU)"
+    <g aria-label="SENSOR REAR" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#9A9387" height="50" rx="7" stroke-width="1.2" stroke="#9A9387" width="122" x="8" y="30"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="16" y="47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "SENSOR REAR"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="16" y="61"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "—"
+     <text fill="var(--muted)" font-size="9" x="16" y="73"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "SENSOR REAR
+ip-sensor-gng-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="CSIS" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="168" y="30"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="176" y="47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CSIS"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="176" y="61"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="176" y="73"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CSIS
+ip-csis-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CSIS"
+    <g aria-label="PDP" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="168" y="94"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="176" y="111"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PDP"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="176" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="176" y="137"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PDP
+ip-pdp-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CSIS"
+    <g aria-label="BYRP" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="168" y="158"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="176" y="175"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "BYRP"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="176" y="189"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="176" y="201"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "BYRP
+ip-byrp-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="RGBP" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="168" y="222"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="176" y="239"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "RGBP"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="176" y="253"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="176" y="265"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W3 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "RGBP
+ip-rgbp-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="YUVSC" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="168" y="286"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="176" y="303"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "YUVSC"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="176" y="317"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="176" y="329"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "YUVSC
+ip-yuvsc-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="MLSC" aria-pressed="true" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="2.2" stroke="#1F2430" width="122" x="168" y="350"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="176" y="367"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="176" y="381"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="176" y="393"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W16 · 4080×2296"
+     <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#15803D" height="12" rx="6" stroke="#fff" width="35" x="252" y="344"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="269.5" y="353"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "LLC 2"
+     <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#BE185D" height="12" rx="6" stroke="#fff" width="30" x="219" y="344"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="234" y="353"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "압축 2"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MLSC
+ip-mlsc-is-v15-s5e9965
+LLC buffer: PYRAMID_L0, PYRAMID_L1
+SBWC/AFBC 압축 buffer: PYRAMID_L0, PYRAMID_L1
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="POST CRTA" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.08" fill="#9A9387" height="50" rx="7" stroke-dasharray="4 3" stroke-width="1.2" stroke="#9A9387" width="122" x="328" y="48"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="336" y="65"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "POST CRTA"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="336" y="79"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CPU task"
+     <text fill="var(--muted)" font-size="9" x="336" y="91"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "0.3 ms"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "POST CRTA
+ip-cpu-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="PRE ME RTA" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.08" fill="#9A9387" height="50" rx="7" stroke-dasharray="4 3" stroke-width="1.2" stroke="#9A9387" width="122" x="328" y="112"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="336" y="129"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PRE ME RTA"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="336" y="143"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CPU task"
+     <text fill="var(--muted)" font-size="9" x="336" y="155"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "3 ms"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PRE ME RTA
+ip-cpu-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="POST IRTA" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.08" fill="#9A9387" height="50" rx="7" stroke-dasharray="4 3" stroke-width="1.2" stroke="#9A9387" width="122" x="328" y="176"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="336" y="193"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "POST IRTA"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="336" y="207"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CPU task"
+     <text fill="var(--muted)" font-size="9" x="336" y="219"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "4 ms"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "POST IRTA
+ip-cpu-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="LME" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="328" y="274"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="336" y="291"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "LME"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="336" y="305"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="336" y="317"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R2 · W0 · 1008×756"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "LME
+ip-lme-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="MTNR" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#CC79A7" height="50" rx="7" stroke-width="1.2" stroke="#CC79A7" width="122" x="488" y="30"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="496" y="47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MTNR"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="496" y="61"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · INTCAM"
+     <text fill="var(--muted)" font-size="9" x="496" y="73"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R26 · W13 · 4080×2296"
+     <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#15803D" height="12" rx="6" stroke="#fff" width="35" x="572" y="24"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="589.5" y="33"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "LLC 4"
+     <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#BE185D" height="12" rx="6" stroke="#fff" width="30" x="539" y="24"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="554" y="33"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "압축 2"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MTNR
+ip-mtnr-is-v15-s5e9965
+LLC buffer: PYRAMID_L0, PYRAMID_L1, TNR_PREV_L0, TNR_PREV_L1
+SBWC/AFBC 압축 buffer: PYRAMID_L0, PYRAMID_L1
+BLK ISP (hierarchy_group)
+VDD VDD_INTCAM · DVFS INTCAM"
+    <g aria-label="MSNR" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#CC79A7" height="50" rx="7" stroke-width="1.2" stroke="#CC79A7" width="122" x="488" y="94"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="496" y="111"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MSNR"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="496" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · INTCAM"
+     <text fill="var(--muted)" font-size="9" x="496" y="137"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MSNR
+ip-msnr-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_INTCAM · DVFS INTCAM"
+    <g aria-label="YUVP" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="488" y="158"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="496" y="175"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "YUVP"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="496" y="189"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="496" y="201"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R3 · W0 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "YUVP
+ip-yuvp-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="MCSC" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="488" y="222"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="496" y="239"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MCSC"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="496" y="253"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ISP · CAM"
+     <text fill="var(--muted)" font-size="9" x="496" y="265"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W2 · 4080×2296"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MCSC
+ip-mcsc-is-v15-s5e9965
+BLK ISP (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="EIS" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.08" fill="#9A9387" height="50" rx="7" stroke-dasharray="4 3" stroke-width="1.2" stroke="#9A9387" width="122" x="648" y="48"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="656" y="65"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "EIS"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="656" y="79"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CPU task"
+     <text fill="var(--muted)" font-size="9" x="656" y="91"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "3 ms"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "EIS
+ip-cpu-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="MPEG WRITER" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.08" fill="#9A9387" height="50" rx="7" stroke-dasharray="4 3" stroke-width="1.2" stroke="#9A9387" width="122" x="648" y="112"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="656" y="129"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MPEG WRITER"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="656" y="143"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CPU task"
+     <text fill="var(--muted)" font-size="9" x="656" y="155"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "4 ms"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MPEG WRITER
+ip-cpu-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="STORAGE WRITE" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.08" fill="#9A9387" height="50" rx="7" stroke-dasharray="4 3" stroke-width="1.2" stroke="#9A9387" width="122" x="648" y="176"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="656" y="193"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "STORAGE WRITE"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="656" y="207"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "CPU task"
+     <text fill="var(--muted)" font-size="9" x="656" y="219"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "8 ms"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "STORAGE WRITE
+ip-cpu-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="VPS OD" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="648" y="274"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="656" y="291"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "VPS OD"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="656" y="305"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "VPS · CAM"
+     <text fill="var(--muted)" font-size="9" x="656" y="317"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R1 · W0 · 512×288"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "VPS OD
+ip-vps-is-v15-s5e9965
+BLK VPS (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="GDC M" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="648" y="338"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="656" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC M"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="656" y="369"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC · CAM"
+     <text fill="var(--muted)" font-size="9" x="656" y="381"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R1 · W1 · 1920×1080"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC M
+ip-gdc-is-v15-s5e9965
+BLK GDC (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="GDC O" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#E69F00" height="50" rx="7" stroke-width="1.2" stroke="#E69F00" width="122" x="648" y="402"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="656" y="419"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC O"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="656" y="433"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC · CAM"
+     <text fill="var(--muted)" font-size="9" x="656" y="445"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R1 · W1 · 3840×2160"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "GDC O
+ip-gdc-is-v15-s5e9965
+BLK GDC (hierarchy_group)
+VDD VDD_CAM · DVFS CAM"
+    <g aria-label="MFC ENC" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#009E73" height="50" rx="7" stroke-width="1.2" stroke="#009E73" width="122" x="808" y="30"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="816" y="47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MFC ENC"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="816" y="61"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Codec · INT"
+     <text fill="var(--muted)" font-size="9" x="816" y="73"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R1 · W1 · 3840×2160"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "MFC ENC
+ip-mfc-s5e9965
+BLK Codec (hierarchy_group)
+VDD VDD_INT · DVFS INT"
+    <g aria-label="DPU" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#009E73" height="50" rx="7" stroke-width="1.2" stroke="#009E73" width="122" x="968" y="30"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="976" y="47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "DPU"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="976" y="61"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Display · INT"
+     <text fill="var(--muted)" font-size="9" x="976" y="73"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R1 · W0 · 1920×1080"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "DPU
+ip-dpu-s5e9965
+BLK Display (hierarchy_group)
+VDD VDD_INT · DVFS INT"
+    <g aria-label="PANEL" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#9A9387" height="50" rx="7" stroke-width="1.2" stroke="#9A9387" width="122" x="968" y="94"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="976" y="111"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PANEL"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="976" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "—"
+     <text fill="var(--muted)" font-size="9" x="976" y="137"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "PANEL
+ip-display-panel-s5e9965
+BLK —
+VDD — · DVFS —"
+    <g aria-label="ABOX" aria-pressed="false" class="ipt-node" role="button" tabindex="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill-opacity="0.2" fill="#0072B2" height="50" rx="7" stroke-width="1.2" stroke="#0072B2" width="122" x="1128" y="30"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#1F2430" font-size="12" font-weight="700" x="1136" y="47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ABOX"
+     <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="1136" y="61"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "Audio · AUD"
+     <text fill="var(--muted)" font-size="9" x="1136" y="73"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "R0 · W0"
+     <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "ABOX
+ip-abox-s5e9965
+BLK Audio (hierarchy_group)
+VDD VDD_AUD · DVFS AUD"
+ <section class="panel"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+  <div class="pane-head" style="flex-wrap: wrap;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <h2> {fs=14px;fw=bold;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    "MLSC"
+   <span class="mono faint" style="font-size: 11px;"> {fs=11px;ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "mlsc-is-v15-s5e9965"
+   <span class="chip"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "BLK"
+    "ISP"
+    "*"
+   <span class="chip"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "VDD_CAM"
+   <span class="chip"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "DVFS"
+    "CAM"
+   <span class="chip"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "ISP RT"
+   <span class="faint" style="font-size: 12px;"> {fs=12px;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "←"
+    "YUVSC"
+    "· →"
+    "MTNR, POST CRTA, LME, VPS OD, YUVP"
+   <span class="grow"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <b class="mono" style="font-size: 11px;"> {fs=11px;ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;fw=bold;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    "RDMA"
+    "0"
+    "/3"
+    "· WDMA"
+    "16"
+    "/20"
+    "사용"
+  <div class="ipv-legend"> {fs=11px;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+   <b class="faint" style="font-size: 11px;"> {fs=11px;fw=bold;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "전달 경로 (선)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="24"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-width="1.4" stroke="#2563EB" x1="1" x2="23" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "OTF (on-the-fly)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="24"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-width="2.4" stroke="#EA580C" x1="1" x2="23" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "DMA (memory)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="24"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-dasharray="1.5 3" stroke-width="1.4" stroke="#7C3AED" x1="1" x2="23" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "SW (CPU trigger)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <svg height="8" width="24"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <line stroke-dasharray="4 3" stroke-width="1.2" stroke="#A1A1AA" x1="1" x2="23" y1="4" y2="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    "off (disabled)"
+   <span class="vsep"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+   <b class="faint" style="font-size: 11px;"> {fs=11px;fw=bold;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "데이터 종류 (칸 색 · tag)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span style="font-size: 10px; font-weight: 700; color: rgb(31, 36, 48); background: rgb(255, 255, 255); border: 1px solid rgb(212, 212, 216); border-radius: 3px; padding: 0px 4px;"> {fs=10px;fw=700;c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+     "IMG"
+    "image"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span style="font-size: 10px; font-weight: 700; color: rgb(146, 64, 14); background: rgb(254, 243, 199); border: 1px solid rgb(212, 212, 216); border-radius: 3px; padding: 0px 4px;"> {fs=10px;fw=700;c=rgb(146, 64, 14);bg=rgb(254, 243, 199)}
+     "STAT"
+    "stat (3A · histogram …)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span style="font-size: 10px; font-weight: 700; color: rgb(55, 48, 163); background: rgb(224, 231, 255); border: 1px solid rgb(212, 212, 216); border-radius: 3px; padding: 0px 4px;"> {fs=10px;fw=700;c=rgb(55, 48, 163);bg=rgb(224, 231, 255)}
+     "HIST"
+    "history (prev frame)"
+   <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span style="font-size: 10px; font-weight: 700; color: rgb(109, 40, 217); background: rgb(245, 243, 255); border: 1px solid rgb(212, 212, 216); border-radius: 3px; padding: 0px 4px;"> {fs=10px;fw=700;c=rgb(109, 40, 217);bg=rgb(245, 243, 255)}
+     "TRIG"
+    "SW trigger · IRQ"
+   <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "예: stat WDMA = 주황 실선(DMA) + STAT · ↓/↑ = 입력 대비 출력 scale · 회색 점선 칸 = catalog에 있으나 이 variant 미사용"
+  <div class="ipv-svg"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <svg aria-label="MLSC 내부 구조" height="652" role="img" style="display: block;" width="900"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <defs> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <marker id="ipa" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <path d="M0 0L10 5L0 10z" fill="#8A8274"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <text fill="var(--muted)" font-size="11" font-weight="700" x="0" y="16"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     "입력 · OTF in / RDMA / history read"
+    <text fill="var(--muted)" font-size="11" font-weight="700" x="320" y="16"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     "Core"
+    <text fill="var(--muted)" font-size="11" font-weight="700" x="640" y="16"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     "출력 · OTF out / WDMA / stat"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.1" stroke="#2563EB" width="250" x="0" y="38"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="8" y="53"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CINFIFO"
+      <text font-size="9" font-weight="700" text-anchor="end" x="242" y="53"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "OTF in"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="8" y="67"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUVSC"
+      <text fill="var(--muted)" font-size="9" x="8" y="78"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "←"
+       "YUVSC"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CINFIFO
+OTF (on-the-fly) · image
+YUVSC"
+     <path d="M250 60 C 285 60, 285 294, 320 294" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="1.4" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <rect fill="var(--ip-fill)" height="512" rx="10" stroke-width="1.4" stroke="var(--ip-line)" width="250" x="320" y="38"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <text fill="var(--ip-text)" font-size="13" font-weight="700" x="332" y="58"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     "MLSC"
+    <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" text-anchor="end" x="560" y="58"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     "mlsc-is-v15-s5e9965"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#FFFFFF" height="22" rx="5" stroke="#E8B48A" width="222" x="334" y="70"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#7C2D12" font-family="var(--mono)" font-size="10.5" font-weight="600" text-anchor="middle" x="445" y="85"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "IN 4080×2296"
+     <line marker-end="url(#ipa)" stroke="#E8B48A" x1="445" x2="445" y1="92" y2="100"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#FFFFFF" height="22" rx="5" stroke="#E8B48A" width="222" x="334" y="100"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="#7C2D12" font-family="var(--mono)" font-size="10.5" font-weight="600" text-anchor="middle" x="445" y="115"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "OUT 4080×2296 / 2040×1148 +5"
+    <text fill="#5B3A1E" font-size="10" x="334" y="142"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <tspan font-weight="700"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "처리 크기"
+     <tspan font-family="var(--mono)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "4080×2296"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 60, 640 60" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#15803D" width="250" x="640" y="38"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="53"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG0_Y"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="53"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1:1"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="67"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PYRAMID_L0 · 4080×2296 Y 12b"
+      <text fill="var(--muted)" font-size="9" x="648" y="78"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "MTNR"
+       "· 14.05 MB/f"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#BE185D" height="12" rx="6" width="45" x="841" y="67"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="863.5" y="76"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "SBWC LL"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#15803D" height="12" rx="6" width="51" x="787" y="67"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="812.5" y="76"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "LLC ×0.6"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG0_Y
+DMA (memory) · image
+PYRAMID_L0
+PYRAMID_L0 · 4080×2296 Y 12b
+압축 COMP_YUV_LOSSLESS
+LLC · 4 MB · dedicated · owner MTNR · DRAM ×0.6 (−40%)
+MTNR"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 112, 640 112" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#15803D" width="250" x="640" y="90"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="105"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG1_{Y,U,V}"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="105"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓2.00"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="119"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PYRAMID_L1 · 2040×1148 YUV444 12b"
+      <text fill="var(--muted)" font-size="9" x="648" y="130"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "MTNR"
+       "· 10.54 MB/f"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#BE185D" height="12" rx="6" width="45" x="841" y="119"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="863.5" y="128"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "SBWC LL"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#15803D" height="12" rx="6" width="51" x="787" y="119"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="812.5" y="128"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "LLC ×0.6"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG1_{Y,U,V}
+DMA (memory) · image
+PYRAMID_L1
+PYRAMID_L1 · 2040×1148 YUV444 12b
+압축 COMP_YUV_LOSSLESS
+LLC · 4 MB · dedicated · owner MTNR · DRAM ×0.6 (−40%)
+MTNR"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 164, 640 164" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#EA580C" width="250" x="640" y="142"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="157"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG2_{Y,U,V}"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="157"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓4.00"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="171"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PYRAMID_L2 · 1020×574 YUV444 12b"
+      <text fill="var(--muted)" font-size="9" x="648" y="182"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "MTNR"
+       "· 2.63 MB/f"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG2_{Y,U,V}
+DMA (memory) · image
+PYRAMID_L2
+PYRAMID_L2 · 1020×574 YUV444 12b
+MTNR"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 216, 640 216" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#EA580C" width="250" x="640" y="194"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="209"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG3_{Y,U,V}"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="209"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓8.00"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="223"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PYRAMID_L3 · 510×287 YUV444 12b"
+      <text fill="var(--muted)" font-size="9" x="648" y="234"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "MTNR"
+       "· 0.66 MB/f"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG3_{Y,U,V}
+DMA (memory) · image
+PYRAMID_L3
+PYRAMID_L3 · 510×287 YUV444 12b
+MTNR"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 268, 640 268" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#EA580C" width="250" x="640" y="246"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="261"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG4_{Y,U,…"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="261"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓16.00"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="275"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PYRAMID_L4 · 255×144 YUV444 12b"
+      <text fill="var(--muted)" font-size="9" x="648" y="286"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "MTNR"
+       "· 0.17 MB/f"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_GLPG4_{Y,U,V}
+DMA (memory) · image
+PYRAMID_L4
+PYRAMID_L4 · 255×144 YUV444 12b
+MTNR"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 320, 640 320" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#EA580C" width="250" x="640" y="298"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="313"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_LMEDS"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="313"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓4.05"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="327"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "LME_INPUT · 1008×756 Y 8b"
+      <text fill="var(--muted)" font-size="9" x="648" y="338"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "LME"
+       "· 0.76 MB/f"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_LMEDS
+DMA (memory) · image
+LME_INPUT
+LME_INPUT · 1008×756 Y 8b
+LME"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 372, 640 372" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="44" rx="6" stroke-width="1.8" stroke="#EA580C" width="250" x="640" y="350"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="365"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_FDPIG"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="365"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#1F2430"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "IMG"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓7.97"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="379"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OD_INPUT · 512×288 RGB 8b"
+      <text fill="var(--muted)" font-size="9" x="648" y="390"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "VPS OD"
+       "· 0.44 MB/f"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_FDPIG
+DMA (memory) · image
+OD_INPUT
+OD_INPUT · 512×288 RGB 8b
+VPS OD"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 424, 640 424" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-width="2.4" stroke="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FEF3C7" height="44" rx="6" stroke-width="1.8" stroke="#EA580C" width="250" x="640" y="402"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="417"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_SVHIST"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="417"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#EA580C"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "WDMA"
+       <tspan fill="#92400E"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "STAT"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="431"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_SVHIST"
+      <text fill="var(--muted)" font-size="9" x="648" y="442"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "YUVP"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_SVHIST
+DMA (memory) · stat (3A · histogram …)
+MLSC_SVHIST
+MLSC_SVHIST
+YUVP"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 476, 640 476" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-dasharray="1.5 3" stroke-width="1.4" stroke="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F5F3FF" height="44" rx="6" stroke-dasharray="1.5 3" stroke-width="1.1" stroke="#7C3AED" width="250" x="640" y="454"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="469"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "trigger →"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="469"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "SW"
+       <tspan fill="#6D28D9"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "TRIG"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="483"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "POST CRTA"
+      <text fill="var(--muted)" font-size="9" x="648" y="494"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "POST CRTA"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "trigger →
+SW (CPU trigger) · SW trigger · IRQ
+POST CRTA"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <path d="M570 294 C 605 294, 605 528, 640 528" fill="none" marker-end="url(#ipa)" opacity="0.75" stroke-dasharray="4 3" stroke-width="1.2" stroke="#A1A1AA"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g opacity="0.55"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F4F4F5" height="44" rx="6" stroke-dasharray="4 3" stroke-width="1.1" stroke="#A1A1AA" width="250" x="640" y="506"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2430" font-family="var(--mono)" font-size="11" font-weight="700" x="648" y="521"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_CAV"
+      <text font-size="9" font-weight="700" text-anchor="end" x="882" y="521"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <tspan fill="#A1A1AA"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "off"
+       <tspan fill="#71717A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "·"
+        "OFF"
+       <tspan fill="#3B3F4A"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "↓12.75"
+      <text fill="#3B3F4A" font-family="var(--mono)" font-size="9.5" x="648" y="535"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CAV_OUTPUT · 320×180 RGB 8b"
+      <text fill="var(--muted)" font-size="9" x="648" y="546"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→"
+       "disabled"
+       "· 0.17 MB/f"
+       "· disabled"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_CAV
+off (disabled) · disabled
+CAV_OUTPUT
+CAV_OUTPUT · 320×180 RGB 8b
+disabled
+User-approved 320x180 RGB fixture size; 8 bits per channel and activation require runtime confirmation."
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--faint)" font-size="10.5" font-weight="700" x="0" y="571"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "미사용"
+      "RDMA/FIFO in"
+      "·"
+      "3"
+      "(catalog)"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="0" y="576"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="7" y="586.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_R_CL"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="244" y="586.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "미사용"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_R_CL
+unused"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="0" y="593"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="7" y="603.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_R_UV"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="244" y="603.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "미사용"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_R_UV
+unused"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="0" y="610"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="7" y="620.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_R_Y"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="244" y="620.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "미사용"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_R_Y
+unused"
+    <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--faint)" font-size="10.5" font-weight="700" x="640" y="571"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "미사용"
+      "WDMA/FIFO out"
+      "·"
+      "4"
+      "(catalog)"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="640" y="576"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="647" y="586.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "COUTFIFO"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="884" y="586.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "FIFO"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "COUTFIFO
+unused"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="640" y="593"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="647" y="603.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_YUV444_U"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="884" y="603.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "미사용"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_YUV444_U
+unused"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="640" y="610"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="647" y="620.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_YUV444_V"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="884" y="620.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "미사용"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_YUV444_V
+unused"
+     <g opacity="0.75"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FAFAFA" height="14" rx="4" stroke-dasharray="3 3" stroke="#C4C4C8" width="250" x="640" y="627"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#71717A" font-family="var(--mono)" font-size="9.5" x="647" y="637.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_YUV444_Y"
+      <text fill="#A1A1AA" font-size="8.5" text-anchor="end" x="884" y="637.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "미사용"
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC_W_YUV444_Y
+unused"
+  <div class="ipv-table"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <table class="grid dt " style="width: 1378px; min-width: 100%;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <colgroup> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 64px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 52px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 116px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 210px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 150px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 130px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 100px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 86px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 50px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 100px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 70px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <col style="width: 250px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <thead> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <tr> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "상태"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="상태 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="64" aria-valuetext="64px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Dir"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Dir 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="52" aria-valuetext="52px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "경로 · 데이터"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="경로 · 데이터 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="116" aria-valuetext="116px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Port"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Port 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="210" aria-valuetext="210px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Buffer"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Buffer 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="150" aria-valuetext="150px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Peer"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Peer 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="130" aria-valuetext="130px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "W×H"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="W×H 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="100" aria-valuetext="100px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Format"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Format 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="86" aria-valuetext="86px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Bit"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Bit 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="50" aria-valuetext="50px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "Comp · LLC"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="Comp · LLC 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="100" aria-valuetext="100px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="sortable   " style="text-align: right;" title="클릭: 오름 → 내림 → 해제"> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <button class="dt-sort th-in" type="button"> {ff=inherit;lh=normal;c=inherit;bg=rgba(0, 0, 0, 0);ls=normal}
+        <span class="th-label"> {c=inherit;bg=rgba(0, 0, 0, 0)}
+         "MB/f"
+        <span aria-hidden="true" class="sort-ind"> {fs=9px;c=inherit;bg=rgba(0, 0, 0, 0);op=0.35}
+         "↕"
+       <span aria-label="MB/f 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="70" aria-valuetext="70px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+      <th class="   "> {fs=12px;fw=600;c=#6B6558;bg=rgba(0, 0, 0, 0)}
+       <span class="th-in"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+        <span class="th-label"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+         "Note"
+       <span aria-label="Note 폭 조절" aria-orientation="vertical" aria-valuemax="900" aria-valuemin="48" aria-valuenow="250" aria-valuetext="250px" class="col-resizer" role="separator" tabindex="0" title="좌우 방향키: 폭 조절 · Home/더블클릭: 기본값"> {c=#6B6558;bg=rgba(0, 0, 0, 0)}
+    <tbody> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "IN"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(37, 99, 235);"> {c=rgb(37, 99, 235);bg=rgba(0, 0, 0, 0)}
+         "OTF in"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="CINFIFO"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "CINFIFO"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUVSC"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG0_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG0_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L0"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "4080×2296"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_YUV_LOSSLESS\nLLC · 4 MB · dedicated · owner MTNR · DRAM ×0.6 (−40%)"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="lv-row"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span class="lv lv-sbwc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(190, 24, 93)}
+         "SBWC LL"
+        <span class="lv lv-llc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(21, 128, 61)}
+         "LLC ×0.6"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "14.05"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG1_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG1_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L1"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2040×1148"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_YUV_LOSSLESS\nLLC · 4 MB · dedicated · owner MTNR · DRAM ×0.6 (−40%)"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="lv-row"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span class="lv lv-sbwc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(190, 24, 93)}
+         "SBWC LL"
+        <span class="lv lv-llc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(21, 128, 61)}
+         "LLC ×0.6"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "10.54"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG1_U"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG1_U"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L1"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2040×1148"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_YUV_LOSSLESS\nLLC · 4 MB · dedicated · owner MTNR · DRAM ×0.6 (−40%)"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="lv-row"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span class="lv lv-sbwc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(190, 24, 93)}
+         "SBWC LL"
+        <span class="lv lv-llc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(21, 128, 61)}
+         "LLC ×0.6"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "10.54"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG1_V"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG1_V"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L1"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2040×1148"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_YUV_LOSSLESS\nLLC · 4 MB · dedicated · owner MTNR · DRAM ×0.6 (−40%)"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="lv-row"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span class="lv lv-sbwc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(190, 24, 93)}
+         "SBWC LL"
+        <span class="lv lv-llc"> {fs=10.5px;c=rgb(255, 255, 255);bg=rgb(21, 128, 61)}
+         "LLC ×0.6"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "10.54"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG2_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG2_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L2"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1020×574"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2.63"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG2_U"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG2_U"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L2"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1020×574"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2.63"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG2_V"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG2_V"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L2"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1020×574"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2.63"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG3_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG3_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L3"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "510×287"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.66"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG3_U"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG3_U"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L3"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "510×287"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.66"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG3_V"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG3_V"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L3"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "510×287"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.66"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG4_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG4_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L4"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "255×144"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.17"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG4_U"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG4_U"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L4"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "255×144"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.17"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_GLPG4_V"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_GLPG4_V"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PYRAMID_L4"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "255×144"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUV444"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "12"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.17"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(124, 58, 237);"> {c=rgb(124, 58, 237);bg=rgba(0, 0, 0, 0)}
+         "SW"
+        "·"
+        <span style="color: rgb(109, 40, 217); background: rgb(245, 243, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(109, 40, 217);bg=rgb(245, 243, 255)}
+         "TRIG"
+      <td class=" " title="trigger →"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "trigger →"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "POST CRTA"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_LMEDS"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_LMEDS"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "LME_INPUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "LME"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1008×756"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "8"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.76"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_FDPIG"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_FDPIG"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "OD_INPUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "VPS OD"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "512×288"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "RGB"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "8"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.44"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-data"> {fs=11px;fw=600;c=#064E3B;bg=rgba(0, 0, 0, 0)}
+        "사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(146, 64, 14); background: rgb(254, 243, 199); padding: 0px 3px; border-radius: 3px;"> {c=rgb(146, 64, 14);bg=rgb(254, 243, 199)}
+         "STAT"
+      <td class=" " title="MLSC_W_SVHIST"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_SVHIST"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_SVHIST"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUVP"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-stat"> {fs=11px;fw=600;c=rgb(146, 64, 14);bg=rgb(255, 247, 230)}
+        "off"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(161, 161, 170);"> {c=rgb(161, 161, 170);bg=rgba(0, 0, 0, 0)}
+         "off"
+        "·"
+        <span style="color: rgb(113, 113, 122); background: rgb(244, 244, 245); padding: 0px 3px; border-radius: 3px;"> {c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+         "OFF"
+      <td class=" " title="MLSC_W_CAV"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_CAV"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "CAV_OUTPUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "disabled"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "320×180"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "RGB"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "8"
+      <td class=" " title="COMP_OFF"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "COMP_OFF"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0.17"
+      <td class=" " title="User-approved 320x180 RGB fixture size; 8 bits per channel and activation require runtime confirmation."> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "User-approved 320x180 RGB fixture size; 8 bits per channel and activation require runtime confirmation."
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "IN"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "RDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_R_CL"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_R_CL"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "IN"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "RDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_R_UV"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_R_UV"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "IN"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "RDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_R_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_R_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(37, 99, 235);"> {c=rgb(37, 99, 235);bg=rgba(0, 0, 0, 0)}
+         "OTF out"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="COUTFIFO"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "COUTFIFO"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_YUV444_U"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_YUV444_U"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_YUV444_V"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_YUV444_V"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+     <tr class="  "> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="badge buf-optional"> {fs=11px;fw=600;c=rgb(113, 113, 122);bg=rgb(244, 244, 245)}
+        "미사용"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OUT"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span style="font-weight: 600;"> {fw=600;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <span style="color: rgb(234, 88, 12);"> {c=rgb(234, 88, 12);bg=rgba(0, 0, 0, 0)}
+         "WDMA"
+        "·"
+        <span style="color: rgb(31, 36, 48); background: rgb(255, 255, 255); padding: 0px 3px; border-radius: 3px;"> {c=rgb(31, 36, 48);bg=rgb(255, 255, 255)}
+         "IMG"
+      <td class=" " title="MLSC_W_YUV444_Y"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC_W_YUV444_Y"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "—"
+      <td class=" " title=""> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" " style="text-align: right;"> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="mono"> {ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "—"
+      <td class=" "> {fs=13px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <span class="faint"> {c=#8A8274;bg=rgba(0, 0, 0, 0)}

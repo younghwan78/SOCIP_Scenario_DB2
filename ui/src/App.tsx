@@ -192,7 +192,7 @@ export default function App() {
         </div>
       </nav>
       {sideOpen && <Resizer axis="x" label="사이드바 폭" {...side.bind} onReset={side.reset} className="side-resizer" />}
-      <div className="main">
+      <main className="main" id="main">
         {route.page !== 'home' && <header className="topbar">
           <h1>{TITLES[route.page]}</h1>
           <span className="vsep" />
@@ -257,7 +257,7 @@ export default function App() {
         {route.page === 'settings' && <SettingsPage ctx={ctx} />}
         </ErrorBoundary>
         </Suspense>
-      </div>
+      </main>
       <Picker open={picker !== null} onClose={() => setPicker(null)} catalog={catalog} projects={projects} scenarioId={scenario}
         onPick={(s, v) => (picker === 'compare' || route.page === 'compare' ? toCompare(s, v)
           : navigate(pickerTarget(route.page), { scenario: s, variant: v }))}

@@ -1,0 +1,1387 @@
+<div class="workspace"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+ <section class="panel pane" style="flex: 0 0 50%;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+  <div class="pane-head"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <h2> {fs=14px;fw=bold;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    "Sequence"
+   <span class="faint" style="font-size: 11px; white-space: nowrap;"> {fs=11px;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+    "timing:"
+    "calculated"
+   <div class="legend-mini"> {fs=11px;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <svg height="6" width="20"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <line stroke-width="2" stroke="#2563EB" x1="0" x2="20" y1="3" y2="3"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     "OTF"
+    <span class="legend-item" title="virtual OTF — DRAM 왕복 없음"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <svg height="6" width="20"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <line stroke-width="3" stroke="#0D9488" x1="0" x2="20" y1="3" y2="3"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     "vOTF"
+    <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <svg height="6" width="20"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <line stroke-dasharray="5 3" stroke-width="2" stroke="#F97316" x1="0" x2="20" y1="3" y2="3"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     "M2M"
+    <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <svg height="6" width="20"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <line stroke-dasharray="2 3" stroke-width="1.6" stroke="#A16207" x1="0" x2="20" y1="3" y2="3"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     "SW trigger"
+    <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <span class="sw-ip"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     "IP"
+    <span class="legend-item" title="IP 우상단 원 = 사용 중 RDMA(파랑)/WDMA(주황) 채널 수 · 흰 원 = 0 · catalog 전체 수와 port 목록은 hover"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <svg height="12" width="30"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <circle cx="6" cy="6" fill="#2563EB" r="5.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <circle cx="22" cy="6" fill="#F97316" r="5.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     "RDMA / WDMA 사용"
+    <span class="legend-item" title="buffer가 LLC에 상주 → DRAM traffic × llc_weight"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <span class="lv-legend" style="background: rgb(21, 128, 61);"> {c=rgb(74, 79, 90);bg=rgb(21, 128, 61)}
+     "LLC"
+    <span class="legend-item" title="SBWC / AFBC 압축 buffer → BW × comp ratio"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <span class="lv-legend" style="background: rgb(190, 24, 93);"> {c=rgb(74, 79, 90);bg=rgb(190, 24, 93)}
+     "SBWC 압축"
+    <span class="legend-item" title="virtual OTF — DRAM 왕복 없음"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <span class="lv-legend" style="background: rgb(13, 148, 136);"> {c=rgb(74, 79, 90);bg=rgb(13, 148, 136)}
+     "vOTF"
+  <div class="pane-body"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <div class="graph-canvas" title="wheel 스크롤 · Ctrl+wheel 확대 · drag 이동 · 빈 곳 더블클릭 = 전체"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <svg aria-label="Pipeline graph" height="400" role="img" style="display: block;" viewBox="-21.333333333333332 -21.333333333333332 800 533.3333333333334" width="600"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <defs> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <marker id="m-otf" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M0 0L10 5L0 10z" fill="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <marker id="m-m2m" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M0 0L10 5L0 10z" fill="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <marker id="m-ctl" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M0 0L10 5L0 10z" fill="#A16207"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <marker id="m-votf" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M0 0L10 5L0 10z" fill="#0D9488"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <marker id="m-llc" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M0 0L10 5L0 10z" fill="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <marker id="m-sbwc" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M0 0L10 5L0 10z" fill="#BE185D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(255,255,255,.7)" height="60" width="1156" x="0" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="104" y2="104"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="78"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Sensor"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(243,239,232,.55)" height="300" width="1156" x="0" y="104"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="404" y2="404"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="258"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "ISP RT"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(255,255,255,.7)" height="60" width="1156" x="0" y="404"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="464" y2="464"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="438"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CPU · SW"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(243,239,232,.55)" height="204" width="1156" x="0" y="464"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="668" y2="668"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="570"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "ISP NRT"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(255,255,255,.7)" height="108" width="1156" x="0" y="668"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="776" y2="776"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="726"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M accel"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(243,239,232,.55)" height="60" width="1156" x="0" y="776"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="836" y2="836"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="810"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Codec"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(255,255,255,.7)" height="108" width="1156" x="0" y="836"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="944" y2="944"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="894"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Display"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="rgba(243,239,232,.55)" height="60" width="1156" x="0" y="944"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="#E8E1D6" x1="0" x2="1156" y1="1004" y2="1004"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--muted)" font-size="11" font-weight="700" x="10" y="978"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Audio"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F8D9BF" height="962" opacity="0.22" rx="6" width="96" x="107" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F8D9BF" height="34" opacity="0.9" rx="6" width="96" x="107" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2B2F38" font-size="10" font-weight="700" x="115" y="19"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "RT (OTF)"
+      <text fill="#4A4F5A" font-family="var(--mono)" font-size="9.5" x="115" y="32"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "+0.00–10.2ms"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F3E3B3" height="962" opacity="0.22" rx="6" width="304" x="211" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F3E3B3" height="34" opacity="0.9" rx="6" width="304" x="211" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2B2F38" font-size="11" font-weight="700" x="219" y="19"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "RT → NRT hand-off"
+      <text fill="#4A4F5A" font-family="var(--mono)" font-size="9.5" x="219" y="32"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "+10.2–18.5ms"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F4C7A6" height="962" opacity="0.22" rx="6" width="96" x="523" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#F4C7A6" height="34" opacity="0.9" rx="6" width="96" x="523" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2B2F38" font-size="10" font-weight="700" x="531" y="19"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "NRT (M2M)"
+      <text fill="#4A4F5A" font-family="var(--mono)" font-size="9.5" x="531" y="32"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "+18.5–26.7ms"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#E2D6EE" height="962" opacity="0.22" rx="6" width="200" x="627" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#E2D6EE" height="34" opacity="0.9" rx="6" width="200" x="627" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2B2F38" font-size="11" font-weight="700" x="635" y="19"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "NRT 이후"
+      <text fill="#4A4F5A" font-family="var(--mono)" font-size="9.5" x="635" y="32"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "+26.7–36.9ms"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#CFE5DF" height="962" opacity="0.22" rx="6" width="96" x="835" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#CFE5DF" height="34" opacity="0.9" rx="6" width="96" x="835" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2B2F38" font-size="10" font-weight="700" x="843" y="19"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Output"
+      <text fill="#4A4F5A" font-family="var(--mono)" font-size="9.5" x="843" y="32"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "+31.5–44.2ms"
+     <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#E5E1DA" height="962" opacity="0.22" rx="6" width="200" x="939" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#E5E1DA" height="34" opacity="0.9" rx="6" width="200" x="939" y="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#2B2F38" font-size="11" font-weight="700" x="947" y="19"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "Output 이후 · SW"
+      <text fill="#4A4F5A" font-family="var(--mono)" font-size="9.5" x="947" y="32"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "+44.2–45.2ms"
+     <path d="M155.0 92.0 L155.0 116.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M155.0 152.0 L155.0 164.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M155.0 200.0 L155.0 212.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M155.0 248.0 L155.0 260.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M155.0 296.0 L155.0 308.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M155.0 344.0 L155.0 356.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M571.0 512.0 L571.0 524.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M571.0 560.0 L571.0 572.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M571.0 608.0 L571.0 620.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M196.0 369.0 L207.0 369.0 L207.0 489.0 L530.0 489.0" fill="none" marker-end="url(#m-llc)" opacity="1" stroke-dasharray="6 4" stroke-width="2.7" stroke="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M · LLC
+PYRAMID_L0, PYRAMID_L1, PYRAMID_L2, PYRAMID_L3, PYRAMID_L4"
+     <path d="M196.0 379.0 L209.8 379.0 L209.8 439.0 L218.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M196.0 187.0 L207.0 187.0 L207.0 439.0 L218.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M196.0 235.0 L207.0 235.0 L207.0 439.0 L218.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M300.0 439.0 L311.0 439.0 L311.0 439.0 L322.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M373.0 452.0 L373.0 704.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M404.0 727.0 L415.0 727.0 L415.0 439.0 L426.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M508.0 439.0 L519.0 439.0 L519.0 499.0 L530.0 499.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M196.0 369.0 L212.5 369.0 L212.5 717.0 L322.0 717.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+LME_INPUT"
+     <path d="M196.0 369.0 L210.0 369.0 L210.0 717.0 L218.0 717.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+OD_INPUT"
+     <path d="M612.0 633.0 L623.0 633.0 L623.0 693.0 L738.0 693.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+MCSC_PREVIEW"
+     <path d="M612.0 633.0 L625.8 633.0 L625.8 741.0 L738.0 741.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+MCSC_VIDEO"
+     <path d="M612.0 643.0 L626.0 643.0 L626.0 439.0 L634.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M716.0 439.0 L727.0 439.0 L727.0 703.0 L738.0 703.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M716.0 439.0 L729.8 439.0 L729.8 751.0 L738.0 751.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M820.0 693.0 L831.0 693.0 L831.0 861.0 L842.0 861.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+GDC_PREVIEW"
+     <path d="M820.0 741.0 L831.0 741.0 L831.0 801.0 L842.0 801.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+GDC_VIDEO"
+     <path d="M883.0 884.0 L883.0 896.0" fill="none" marker-end="url(#m-otf)" opacity="1" stroke-width="1.8" stroke="var(--otf)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "OTF
+OTF"
+     <path d="M196.0 273.0 L207.0 273.0 L207.0 585.0 L530.0 585.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+RGBP_DRC"
+     <path d="M196.0 369.0 L207.0 369.0 L207.0 585.0 L530.0 585.0" fill="none" marker-end="url(#m-m2m)" opacity="0.4" stroke-dasharray="6 4" stroke-width="1.8" stroke="var(--m2m)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "M2M
+MLSC_SVHIST"
+     <path d="M924.0 811.0 L935.0 811.0 L935.0 439.0 L946.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <path d="M1028.0 439.0 L1039.0 439.0 L1039.0 439.0 L1050.0 439.0" fill="none" marker-end="url(#m-ctl)" opacity="1" stroke-dasharray="2 3" stroke-width="1.3" stroke="var(--control)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <title> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "control
+control"
+     <text fill="var(--m2m)" font-size="9" font-weight="700" stroke-width="3" stroke="#fff" x="210" y="426"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "×5"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ext-fill)" height="36" rx="16" stroke-width="1.6" stroke="var(--ext-line)" width="82" x="114" y="56"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="none" height="28" rx="12" stroke-dasharray="2 2" stroke-width="0.8" stroke="var(--ext-line)" width="74" x="118" y="60"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1E293B" font-size="11.5" font-weight="600" text-anchor="middle" x="155" y="78"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "SENSOR REAR"
+      <text fill="var(--ext-line)" font-size="8.5" font-weight="700" text-anchor="end" x="192" y="53"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "EXT"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="116"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="155" y="129"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "CSIS"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="155" y="140"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="117" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="190" y="120"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="164"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="155" y="177"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PDP"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="155" y="188"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="165" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="190" y="168"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="212"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="155" y="225"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "BYRP"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="155" y="236"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="213" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="190" y="216"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="175" cy="213" fill="#fff" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#2563EB" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="175" y="216"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="260"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="155" y="273"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "RGBP"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="155" y="284"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="261" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="190" y="264"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "3"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="175" cy="261" fill="#fff" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#2563EB" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="175" y="264"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="308"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="155" y="321"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUVSC"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="155" y="332"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="309" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="190" y="312"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="175" cy="309" fill="#fff" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#2563EB" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="175" y="312"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="356"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="155" y="369"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MLSC"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="155" y="380"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="155" y="389.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→ 2040×1148 +5"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="357" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="7.5" font-weight="700" text-anchor="middle" x="190" y="360"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "16"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="175" cy="357" fill="#fff" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#2563EB" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="175" y="360"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#15803D" height="12" rx="6" stroke-width="1" stroke="#fff" width="35" x="118" y="346"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="135.5" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "LLC 2"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#BE185D" height="12" rx="6" stroke-width="1" stroke="#fff" width="30" x="156" y="346"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="171" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "압축 2"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="218" y="704"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="259" y="717"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "VPS OD"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="259" y="728"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "512×288"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="294" cy="705" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="294" y="708"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="279" cy="705" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="279" y="708"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="36" rx="13" stroke-width="1.2" stroke="var(--control)" width="82" x="218" y="416"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2937" font-size="10.5" font-weight="600" text-anchor="middle" x="259" y="429"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "POST CRTA"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="259" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "0.30ms"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="259" y="449.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "sw assumed"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="36" rx="13" stroke-width="1.2" stroke="var(--control)" width="82" x="322" y="416"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2937" font-size="10.5" font-weight="600" text-anchor="middle" x="363" y="429"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PRE ME RTA"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="363" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "3.00ms"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="363" y="449.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "sw assumed"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="322" y="704"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="363" y="717"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "LME"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="363" y="728"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "1008×756"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="398" cy="705" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="398" y="708"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="383" cy="705" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="383" y="708"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="36" rx="13" stroke-width="1.2" stroke="var(--control)" width="82" x="426" y="416"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2937" font-size="10.5" font-weight="600" text-anchor="middle" x="467" y="429"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "POST IRTA"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="467" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4.00ms"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="467" y="449.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "sw assumed"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="530" y="476"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="571" y="489"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MTNR"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="571" y="500"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="606" cy="477" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="7.5" font-weight="700" text-anchor="middle" x="606" y="480"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "13"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="591" cy="477" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="7.5" font-weight="700" text-anchor="middle" x="591" y="480"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "26"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#15803D" height="12" rx="6" stroke-width="1" stroke="#fff" width="35" x="534" y="466"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="551.5" y="475"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "LLC 4"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#BE185D" height="12" rx="6" stroke-width="1" stroke="#fff" width="30" x="572" y="466"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="587" y="475"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "압축 2"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="530" y="524"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="571" y="537"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MSNR"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="571" y="548"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="606" cy="525" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="606" y="528"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="530" y="572"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="571" y="585"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "YUVP"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="571" y="596"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="606" cy="573" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="606" y="576"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="591" cy="573" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="591" y="576"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "3"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="530" y="620"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="571" y="633"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MCSC"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="571" y="644"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "4080×2296"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="571" y="653.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "→ 1920×1080 +1"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="606" cy="621" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="606" y="624"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "2"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="36" rx="13" stroke-width="1.2" stroke="var(--control)" width="82" x="634" y="416"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2937" font-size="10.5" font-weight="600" text-anchor="middle" x="675" y="429"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "EIS"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="675" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "3.00ms"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="675" y="449.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "sw assumed"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="738" y="680"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="779" y="693"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "GDC M"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="779" y="704"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "1920×1080"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="814" cy="681" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="814" y="684"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="799" cy="681" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="799" y="684"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="738" y="728"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="779" y="741"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "GDC O"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="779" y="752"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "3840×2160"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="814" cy="729" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="814" y="732"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="799" cy="729" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="799" y="732"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="842" y="788"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="883" y="801"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MFC ENC"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="883" y="812"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "3840×2160"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="918" cy="789" fill="#F97316" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="918" y="792"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="903" cy="789" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="903" y="792"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="842" y="848"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11" font-weight="600" text-anchor="middle" x="883" y="861"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "DPU"
+      <text fill="var(--ip-text)" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="883" y="872"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "1920×1080"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="918" cy="849" fill="#2563EB" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="918" y="852"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "1"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ext-fill)" height="36" rx="16" stroke-width="1.6" stroke="var(--ext-line)" width="82" x="842" y="896"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="none" height="28" rx="12" stroke-dasharray="2 2" stroke-width="0.8" stroke="var(--ext-line)" width="74" x="846" y="900"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1E293B" font-size="11.5" font-weight="600" text-anchor="middle" x="883" y="918"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "PANEL"
+      <text fill="var(--ext-line)" font-size="8.5" font-weight="700" text-anchor="end" x="920" y="893"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "EXT"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="var(--ip-fill)" height="36" rx="6" stroke-width="1.2" stroke="var(--ip-line)" width="82" x="114" y="956"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="var(--ip-text)" font-size="11.5" font-weight="600" text-anchor="middle" x="155" y="978"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "ABOX"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="190" cy="957" fill="#fff" r="6.5" stroke-width="1.2" stroke="#F97316"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#F97316" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="190" y="960"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+      <g pointer-events="none"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <circle cx="175" cy="957" fill="#fff" r="6.5" stroke-width="1.2" stroke="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#2563EB" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle" x="175" y="960"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "0"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="36" rx="13" stroke-width="1.2" stroke="var(--control)" width="82" x="946" y="416"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2937" font-size="10.5" font-weight="600" text-anchor="middle" x="987" y="429"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "MPEG WRITER"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="987" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "0.32ms"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="987" y="449.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "sw assumed"
+     <g class="node" opacity="1"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <rect fill="#FFFFFF" height="36" rx="13" stroke-width="1.2" stroke="var(--control)" width="82" x="1050" y="416"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <text fill="#1F2937" font-size="10.5" font-weight="600" text-anchor="middle" x="1091" y="429"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "STORAGE WRITE"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="9" opacity="0.85" text-anchor="middle" x="1091" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "0.64ms"
+      <text fill="#1F2937" font-family="var(--mono)" font-size="8.5" opacity="0.65" text-anchor="middle" x="1091" y="449.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       "sw assumed"
+    <div class="canvas-ctl"> {c=#1F2430;bg=rgba(255, 255, 255, 0.92)}
+     <button aria-label="축소" class="btn" title="축소 (Ctrl+wheel)"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "－"
+     <button class="btn mono" title="100%로"> {fs=12px;ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "75"
+      "%"
+     <button aria-label="확대" class="btn" title="확대 (Ctrl+wheel)"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "＋"
+     <button class="btn" title="폭 맞춤"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "폭"
+     <button class="btn" title="전체 보기 (빈 곳 더블클릭)"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "전체"
+ <div aria-label="Pipeline | Timing 폭" aria-orientation="vertical" class="resizer resizer-x " role="separator" tabindex="0" title="Pipeline | Timing 폭 · drag로 조절 · 더블클릭 = 기본값"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+ <section class="panel pane" style="flex: 1 1 0px;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+  <div class="pane-head"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <h2> {fs=14px;fw=bold;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    "Timing"
+   <div aria-label="Timing 보기" class="seg sm" role="group"> {c=#1F2430;bg=rgb(234, 228, 218)}
+    <button class="on"> {fs=12px;ff=inherit;fw=600;lh=normal;c=#174D47;bg=rgba(0, 0, 0, 0);ls=normal}
+     "Trace"
+    <button class=""> {fs=12px;ff=inherit;lh=normal;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0);ls=normal}
+     "주기 · 지연"
+    <button class="" title="예측(simulation) trace와 실측 trace를 IP·출력 stream별로 비교"> {fs=12px;ff=inherit;lh=normal;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0);ls=normal}
+     "예측 ↔ 실측"
+   <span class="badge src-calculated"> {fs=11px;fw=600;c=rgb(38, 64, 107);bg=rgb(231, 236, 245)}
+    "calculated"
+   <select aria-label="timing evidence" style="min-width: 0; flex: 0 1 300px;"> {fs=12px;ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;lh=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0);ls=normal}
+    <option value="sim-audio-cam-rec-r1-uhd30-vdis-mean-20261031"> {fw=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0)}
+     "calculated · 9f · sim-audio-cam-rec-r1-uhd30-vdis-mean-20261031"
+    <option value="meas-synth-baseline-cam-rec-r1-uhd30-vdis-evt1-20261004"> {fw=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0)}
+     "synthetic · 12f · meas-synth-baseline-cam-rec-r1-uhd30-vdis-evt1-20261004"
+    <option value="sim-baseline-cam-rec-r1-uhd30-vdis-mean-20261004"> {fw=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0)}
+     "calculated · 8f · sim-baseline-cam-rec-r1-uhd30-vdis-mean-20261004"
+    <option value="sim-priority-cam-rec-r1-uhd30-vdis-mean-20260913"> {fw=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0)}
+     "calculated · 8f · sim-priority-cam-rec-r1-uhd30-vdis-mean-20260913"
+   <span class="grow"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <span class="chip" style="font-size: 11px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;" title="Simulate 기본 조건 · 2026-10-31\n기본 조건 simulation (variant SW timing · 계산 clock 최소 level · 처리량 / margin rule 미적용) — 예측 조건과 다를 수 있음"> {fs=11px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "Simulate 기본 조건 · 2026-10-31"
+   <button class="btn tb-mini" style="white-space: nowrap;" title="예측 조건(SW 통계 · CPU · 처리량 · margin · DVFS override …)은 Timing Budget에서 정하고 실행 · Sim evidence 저장 · 예측 등록"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+    "조건 설정 →"
+  <div class="cad-note timing-ctx"> {fs=12px;c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <span class="chip"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "target"
+    "30"
+    "fps ·"
+    "33.33"
+    "ms"
+   <span class="chip"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "frame"
+    "8"
+   <span class="chip" title="동시에 처리 중인 frame 수 최대값"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "in-flight 최대"
+    "2"
+    "frame"
+   <span class="chip" title="RT(N+1)과 NRT/Output(N)이 겹친 최대 시간"> {fs=12px;c=#3B3F4A;bg=rgb(243, 239, 232)}
+    "RT(N+1) ∥ N 후단"
+    "10.2"
+    "ms"
+   <span class="chip mode-info" title="MCSC 완료 후 EIS SW가 warp grid 계산 → GDC(preview/video) 시작 (NRT 이후 SW 직렬 구간)"> {fs=12px;c=rgb(38, 64, 107);bg=rgb(231, 236, 245)}
+    "EIS → GDC"
+   <span class="grow"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <span class="timing-opts"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <span class="legend-mini" style="gap: 10px;"> {fs=11px;c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+     <span class="legend-item" title="같은 frame = 같은 색 계열"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <span style="display: inline-block; background: rgb(26, 114, 213); width: 12px; height: 10px; border-radius: 2px; margin-right: -2px;"> {c=rgb(74, 79, 90);bg=rgb(26, 114, 213)}
+      <span style="display: inline-block; background: rgb(213, 107, 26); width: 12px; height: 10px; border-radius: 2px; margin-right: -2px;"> {c=rgb(74, 79, 90);bg=rgb(213, 107, 26)}
+      <span style="display: inline-block; background: rgb(26, 213, 95); width: 12px; height: 10px; border-radius: 2px; margin-right: -2px;"> {c=rgb(74, 79, 90);bg=rgb(26, 213, 95)}
+      <span style="margin-left: 4px;"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       "frame f0·f1·f2"
+     <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <svg height="11" width="18"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="hsl(212 78% 47%)" height="10" rx="2" stroke="hsl(212 45% 34% / 0.55)" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      "RT"
+     <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <svg height="11" width="18"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="hsl(212 62% 66%)" height="10" rx="2" stroke="hsl(212 45% 34% / 0.55)" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      "NRT"
+     <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <svg height="11" width="18"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="hsl(212 55% 80%)" height="10" rx="2" stroke="hsl(212 45% 34% / 0.55)" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="url(#tl-pat-m2m)" height="10" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      "M2M"
+     <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <svg height="11" width="18"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="hsl(212 30% 56%)" height="10" rx="2" stroke="hsl(212 45% 34% / 0.55)" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      "Codec · Display"
+     <span class="legend-item"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <svg height="11" width="18"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="hsl(212 40% 93%)" height="10" rx="2" stroke-dasharray="3 2" stroke="hsl(212 55% 42%)" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <rect fill="url(#tl-pat-sw)" height="10" width="17" x="0.5" y="0.5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      "SW (CPU)"
+     <svg height="0" style="position: absolute;" width="0"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+      <defs> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <pattern height="5" id="tl-pat-m2m" patternTransform="rotate(45)" patternUnits="userSpaceOnUse" width="5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+        <line stroke-width="1.4" stroke="rgba(31,36,48,0.22)" x1="0" x2="0" y1="0" y2="5"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+       <pattern height="4" id="tl-pat-sw" patternUnits="userSpaceOnUse" width="4"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+        <circle cx="2" cy="2" fill="rgba(31,36,48,0.28)" r="0.7"> {c=rgb(74, 79, 90);bg=rgba(0, 0, 0, 0)}
+    <select aria-label="색 기준" title="frame × 분류: 같은 frame = 같은 색 계열, RT·NRT·M2M·SW = 명도·무늬로 구분 (RT(N+1)과 NRT(N) 중첩이 보임)"> {fs=12px;ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;lh=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0);ls=normal}
+     <option value="frame"> {fw=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0)}
+      "색: frame × 분류"
+     <option value="group"> {fw=normal;c=rgb(0, 0, 0);bg=rgba(0, 0, 0, 0)}
+      "색: stage"
+    <label class="muted" style="font-size: 12px; display: flex; gap: 5px; white-space: nowrap; opacity: 1;" title="slice 간 의존 화살표"> {fs=12px;c=#6B6558;bg=rgba(0, 0, 0, 0);op=1}
+     <input checked="" type="checkbox"> {lh=normal;c=initial;bg=initial;ls=normal}
+     "Flow"
+  <div class="pane-body"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+   <div aria-label="Timeline (W/S zoom, A/D pan, ↑↓ scroll, F fit, Esc clear)" class="tl" tabindex="0"> {c=#1F2430;bg=rgb(255, 255, 255)}
+    <svg height="34" style="display: block; flex-shrink: 0; cursor: ew-resize;" width="800"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="var(--surface-soft)" height="34" width="150" x="0" y="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <rect fill="#fff" height="34" width="650" x="150" y="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <line stroke="var(--line)" x1="0" x2="800" y1="33.5" y2="33.5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <text fill="var(--faint)" font-family="var(--mono)" font-size="10.5" x="10" y="22"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      "0.0–100.0 ms"
+     <svg height="34" overflow="hidden" width="650" x="150" y="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g transform="translate(-150 0)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <line stroke="#B9B0A2" x1="150" x2="150" y1="18" y2="34"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="var(--muted)" font-family="var(--mono)" font-size="9.5" x="153" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "0"
+         "ms"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <line stroke="#B9B0A2" x1="278" x2="278" y1="18" y2="34"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="var(--muted)" font-family="var(--mono)" font-size="9.5" x="281" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "20"
+         "ms"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <line stroke="#B9B0A2" x1="406" x2="406" y1="18" y2="34"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="var(--muted)" font-family="var(--mono)" font-size="9.5" x="409" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "40"
+         "ms"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <line stroke="#B9B0A2" x1="534" x2="534" y1="18" y2="34"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="var(--muted)" font-family="var(--mono)" font-size="9.5" x="537" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "60"
+         "ms"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <line stroke="#B9B0A2" x1="662" x2="662" y1="18" y2="34"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="var(--muted)" font-family="var(--mono)" font-size="9.5" x="665" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "80"
+         "ms"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <line stroke="#B9B0A2" x1="790" x2="790" y1="18" y2="34"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="var(--muted)" font-family="var(--mono)" font-size="9.5" x="793" y="28"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "100"
+         "ms"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M150 2 h24 l-5 5 l5 5 h-24z" fill="hsl(212 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="153" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "0"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M363.33333333333337 2 h24 l-5 5 l5 5 h-24z" fill="hsl(26 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="366.33333333333337" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "1"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M576.6666666666667 2 h24 l-5 5 l5 5 h-24z" fill="hsl(142 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="579.6666666666667" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "2"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M790 2 h24 l-5 5 l5 5 h-24z" fill="hsl(278 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="793" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "3"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M1003.3333333333335 2 h24 l-5 5 l5 5 h-24z" fill="hsl(352 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="1006.3333333333335" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "4"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M1216.666666666667 2 h24 l-5 5 l5 5 h-24z" fill="hsl(186 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="1219.666666666667" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "5"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M1430 2 h24 l-5 5 l5 5 h-24z" fill="hsl(212 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="1433" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "6"
+       <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M1643.3333333333335 2 h24 l-5 5 l5 5 h-24z" fill="hsl(26 78% 47%)" stroke-width="0.6" stroke="#6B6558"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#fff" font-size="9" font-weight="700" x="1646.3333333333335" y="11"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "f"
+         "7"
+    <div class="tl-body"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <svg aria-label="Timeline" height="710" role="img" style="display: block;" width="800"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <defs> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-hi" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#174D47"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-lo" markerHeight="5" markerWidth="5" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-kick" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#2563EB"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-complete" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#15803D"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-ipc" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#7C3AED"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-irq" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#B45309"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <marker id="f-data" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <path d="M0 0L10 5L0 10z" fill="#6B7280"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <defs> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <pattern height="5" id="tl-pat-m2m" patternTransform="rotate(45)" patternUnits="userSpaceOnUse" width="5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         <line stroke-width="1.4" stroke="rgba(31,36,48,0.22)" x1="0" x2="0" y1="0" y2="5"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <pattern height="4" id="tl-pat-sw" patternUnits="userSpaceOnUse" width="4"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         <circle cx="2" cy="2" fill="rgba(31,36,48,0.28)" r="0.7"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <clippath id="tl-plot"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect height="710" width="650" x="150" y="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g clip-path="url(#tl-plot)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line stroke="#F4F0EA" x1="150" x2="150" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line stroke="#F4F0EA" x1="278" x2="278" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line stroke="#F4F0EA" x1="406" x2="406" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line stroke="#F4F0EA" x1="534" x2="534" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line stroke="#F4F0EA" x1="662" x2="662" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line stroke="#F4F0EA" x1="790" x2="790" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="150" x2="150" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="363.33333333333337" x2="363.33333333333337" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="576.6666666666667" x2="576.6666666666667" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="790" x2="790" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="1003.3333333333335" x2="1003.3333333333335" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="1216.666666666667" x2="1216.666666666667" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="1430" x2="1430" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <line opacity="0.45" stroke-dasharray="3 3" stroke="var(--primary)" x1="1643.3333333333335" x2="1643.3333333333335" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="0"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="15"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "SENSOR"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="22"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="37"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "SENSOR_REAR"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="44" y2="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="44"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="59"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "RT"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="66"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="81"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "CSIS"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="88" y2="88"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="88"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="103"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PDP"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="110" y2="110"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="110"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "BYRP"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="132" y2="132"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="132"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="147"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "RGBP"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="154" y2="154"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="154"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="169"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "YUVSC"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="176" y2="176"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="176"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="191"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MLSC"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="198" y2="198"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="198"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="213"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "NRT"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="220"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="235"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MTNR"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="242" y2="242"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="242"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="257"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MSNR"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="264" y2="264"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="264"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="279"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "YUVP"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="286" y2="286"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="286"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="301"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MCSC"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="308" y2="308"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="308"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="323"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "M2M"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="330"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="345"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "VPS_OD"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="352" y2="352"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="352"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="367"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "GDC_M"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="374" y2="374"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="374"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="389"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "GDC_O"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="396" y2="396"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="396"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="411"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "CODEC"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="418"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="433"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MFC_ENC"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="440" y2="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="440"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="455"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "DISPLAY"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="462"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="477"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "DPU"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="484" y2="484"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="484"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="499"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PANEL"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="506" y2="506"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="506"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="521"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "AUDIO"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="528"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="543"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "ABOX"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="550" y2="550"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="#F3EFE8" height="22" width="800" x="0" y="550"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="var(--text-2)" font-size="11.5" font-weight="700" x="8" y="565"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "▾"
+        "SW"
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="572"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="587"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "POST_CRTA"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="594" y2="594"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="594"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="609"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "PRE_ME_RTA"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="616" y2="616"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="616"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="631"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "POST_IRTA"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="638" y2="638"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="638"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="653"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "EIS"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="660" y2="660"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="660"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="675"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "MPEG_WRITER"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="682" y2="682"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <rect fill="var(--surface-soft)" height="22" width="150" x="0" y="682"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <text fill="#4A4F5A" font-size="11" x="20" y="697"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        "STORAGE_WRITE"
+       <line stroke="#F1ECE4" x1="0" x2="800" y1="704" y2="704"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <line stroke="var(--line)" x1="150" x2="150" y1="0" y2="710"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+      <g clip-path="url(#tl-plot)"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 18% 86%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="25"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#2B2F38" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="37"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "SENSOR_REAR"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="69"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="81"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "CSIS"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="91"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="103"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "PDP"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="113"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "BYRP"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="135"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="147"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "RGBP"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="157"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="169"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVSC"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="65.15315942028985" x="150" y="179"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="154" y="191"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MLSC"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="3.303014399999995" x="215.15315942028985" y="333"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="3.303014399999995" x="215.15315942028985" y="333"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(212 55% 42%)" width="1.9199999999999875" x="221.55315942028986" y="575"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="1.9199999999999875" x="221.55315942028986" y="575"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(212 55% 42%)" width="19.200000000000017" x="223.47315942028985" y="597"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="19.200000000000017" x="223.47315942028985" y="597"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(212 55% 42%)" width="25.599999999999994" x="242.67315942028986" y="619"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="25.599999999999994" x="242.67315942028986" y="619"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="52.45900800000004" x="268.27315942028986" y="223"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="272.27315942028986" y="235"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MTNR"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="52.45900800000004" x="268.27315942028986" y="245"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="272.27315942028986" y="257"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MSNR"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="52.45900800000004" x="268.27315942028986" y="267"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="272.27315942028986" y="279"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVP"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="52.45900800000004" x="268.27315942028986" y="289"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="272.27315942028986" y="301"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MCSC"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(212 55% 42%)" width="19.199999999999932" x="320.7321674202899" y="641"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="19.199999999999932" x="320.7321674202899" y="641"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="11.612160000000017" x="339.93216742028983" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="11.612160000000017" x="339.93216742028983" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="46.44864000000007" x="339.93216742028983" y="377"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="46.44864000000007" x="339.93216742028983" y="377"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="343.93216742028983" y="389"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "GDC_O"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="11.612160000000017" x="351.54432742028985" y="465"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="11.612160000000017" x="351.54432742028985" y="487"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(212 45% 34% / 0.55)" width="46.448639999999955" x="386.3808074202899" y="421"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="390.3808074202899" y="433"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MFC_ENC"
+         "f0"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(212 55% 42%)" width="2.048000000000002" x="432.82944742028985" y="663"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="2.048000000000002" x="432.82944742028985" y="663"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(212 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(212 55% 42%)" width="4.096000000000004" x="434.87744742028985" y="685"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="4.096000000000004" x="434.87744742028985" y="685"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 18% 86%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="25"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#2B2F38" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="37"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "SENSOR_REAR"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="69"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="81"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "CSIS"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="91"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="103"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "PDP"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="113"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "BYRP"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="135"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="147"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "RGBP"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="157"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="169"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVSC"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="65.15315942028985" x="363.33333333333337" y="179"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="367.33333333333337" y="191"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MLSC"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="3.303014399999938" x="428.4864927536232" y="333"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="3.303014399999938" x="428.4864927536232" y="333"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(26 55% 42%)" width="1.919999999999959" x="434.88649275362326" y="575"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="1.919999999999959" x="434.88649275362326" y="575"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(26 55% 42%)" width="19.19999999999999" x="436.8064927536232" y="597"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="19.19999999999999" x="436.8064927536232" y="597"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(26 55% 42%)" width="25.599999999999966" x="456.0064927536232" y="619"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="25.599999999999966" x="456.0064927536232" y="619"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="52.45900799999998" x="481.6064927536232" y="223"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="485.6064927536232" y="235"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MTNR"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="52.45900799999998" x="481.6064927536232" y="245"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="485.6064927536232" y="257"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MSNR"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="52.45900799999998" x="481.6064927536232" y="267"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="485.6064927536232" y="279"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVP"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="52.45900799999998" x="481.6064927536232" y="289"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="485.6064927536232" y="301"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MCSC"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(26 55% 42%)" width="19.200000000000045" x="534.0655007536232" y="641"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="19.200000000000045" x="534.0655007536232" y="641"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="11.612160000000017" x="553.2655007536232" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="11.612160000000017" x="553.2655007536232" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="46.448639999999955" x="553.2655007536232" y="377"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="46.448639999999955" x="553.2655007536232" y="377"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="557.2655007536232" y="389"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "GDC_O"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="11.612160000000017" x="564.8776607536232" y="465"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="11.612160000000017" x="564.8776607536232" y="487"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(26 45% 34% / 0.55)" width="46.448639999999955" x="599.7141407536232" y="421"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="603.7141407536232" y="433"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MFC_ENC"
+         "f1"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(26 55% 42%)" width="2.048000000000002" x="646.1627807536231" y="663"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="2.048000000000002" x="646.1627807536231" y="663"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(26 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(26 55% 42%)" width="4.096000000000004" x="648.2107807536231" y="685"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="4.096000000000004" x="648.2107807536231" y="685"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 18% 86%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="25"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#2B2F38" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="37"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "SENSOR_REAR"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="69"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="81"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "CSIS"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="91"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="103"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "PDP"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="113"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "BYRP"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="135"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="147"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "RGBP"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="157"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="169"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVSC"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="65.15315942028974" x="576.6666666666667" y="179"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="580.6666666666667" y="191"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MLSC"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="3.303014400000052" x="641.8198260869565" y="333"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="3.303014400000052" x="641.8198260869565" y="333"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(142 55% 42%)" width="1.9199999999998454" x="648.2198260869566" y="575"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="1.9199999999998454" x="648.2198260869566" y="575"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(142 55% 42%)" width="19.200000000000045" x="650.1398260869564" y="597"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="19.200000000000045" x="650.1398260869564" y="597"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(142 55% 42%)" width="25.600000000000023" x="669.3398260869565" y="619"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="25.600000000000023" x="669.3398260869565" y="619"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="52.459007999999926" x="694.9398260869565" y="223"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="698.9398260869565" y="235"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MTNR"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="52.459007999999926" x="694.9398260869565" y="245"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="698.9398260869565" y="257"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MSNR"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="52.459007999999926" x="694.9398260869565" y="267"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="698.9398260869565" y="279"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVP"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 62% 66%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="52.459007999999926" x="694.9398260869565" y="289"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="698.9398260869565" y="301"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MCSC"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 40% 93%)" height="16" rx="2" stroke-dasharray="3 2" stroke-width="1" stroke="hsl(142 55% 42%)" width="19.200000000000045" x="747.3988340869564" y="641"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-sw)" height="16" pointer-events="none" rx="2" width="19.200000000000045" x="747.3988340869564" y="641"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="11.612160000000017" x="766.5988340869565" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="11.612160000000017" x="766.5988340869565" y="355"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 55% 80%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="46.44864000000007" x="766.5988340869565" y="377"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="url(#tl-pat-m2m)" height="16" pointer-events="none" rx="2" width="46.44864000000007" x="766.5988340869565" y="377"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#1F2430" font-family="var(--mono)" font-size="10" pointer-events="none" x="770.5988340869565" y="389"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "GDC_O"
+         "f2"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="11.612160000000017" x="778.2109940869565" y="465"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(142 30% 56%)" height="16" rx="2" stroke-width="1" stroke="hsl(142 45% 34% / 0.55)" width="11.612160000000017" x="778.2109940869565" y="487"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 18% 86%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="25"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#2B2F38" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="37"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "SENSOR_REAR"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="69"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="81"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "CSIS"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="91"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="103"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "PDP"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="113"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="125"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "BYRP"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="135"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="147"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "RGBP"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="157"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="169"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "YUVSC"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="hsl(278 78% 47%)" height="16" rx="2" stroke-width="1" stroke="hsl(278 45% 34% / 0.55)" width="65.15315942028974" x="790" y="179"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <text fill="#FFFFFF" font-family="var(--mono)" font-size="10" pointer-events="none" x="794" y="191"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+         "MLSC"
+         "f3"
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#C8D9A8" height="16" rx="2" stroke-width="1" stroke="rgba(0,0,0,0.08)" width="5.1200000000000045" x="150" y="531"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#C8D9A8" height="16" rx="2" stroke-width="1" stroke="rgba(0,0,0,0.08)" width="5.1200000000000045" x="278" y="531"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#C8D9A8" height="16" rx="2" stroke-width="1" stroke="rgba(0,0,0,0.08)" width="5.1200000000000045" x="406" y="531"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#C8D9A8" height="16" rx="2" stroke-width="1" stroke="rgba(0,0,0,0.08)" width="5.1200000000000045" x="534" y="531"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#C8D9A8" height="16" rx="2" stroke-width="1" stroke="rgba(0,0,0,0.08)" width="5.1200000000000045" x="662" y="531"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <g opacity="1" style="cursor: pointer;"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+        <rect fill="#C8D9A8" height="16" rx="2" stroke-width="1" stroke="rgba(0,0,0,0.08)" width="5.1200000000000045" x="790" y="531"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M153 33 C 167 33, 136 77, 150 77" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M153 77 C 167 77, 136 99, 150 99" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M153 99 C 167 99, 136 121, 150 121" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M153 121 C 167 121, 136 143, 150 143" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M153 143 C 167 143, 136 165, 150 165" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M153 165 C 167 165, 136 187, 150 187" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 187 C 229.15315942028985 187, 201.15315942028985 341, 215.15315942028985 341" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 187 C 229.15315942028985 187, 207.55315942028986 583, 221.55315942028986 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 99 C 229.15315942028985 99, 207.55315942028986 583, 221.55315942028986 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 121 C 229.15315942028985 121, 207.55315942028986 583, 221.55315942028986 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M223.47315942028985 583 C 237.47315942028985 583, 209.47315942028985 605, 223.47315942028985 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 187 C 229.15315942028985 187, 209.47315942028985 605, 223.47315942028985 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M242.67315942028986 605 C 256.67315942028983 605, 228.67315942028986 627, 242.67315942028986 627" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 187 C 241.71315942028986 187, 241.71315942028986 231, 268.27315942028986 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M268.27315942028986 627 C 282.27315942028986 627, 254.27315942028986 231, 268.27315942028986 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M271.27315942028986 231 C 285.27315942028986 231, 254.27315942028986 253, 268.27315942028986 253" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M271.27315942028986 253 C 285.27315942028986 253, 254.27315942028986 275, 268.27315942028986 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 143 C 241.71315942028986 143, 241.71315942028986 275, 268.27315942028986 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M215.15315942028985 187 C 241.71315942028986 187, 241.71315942028986 275, 268.27315942028986 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M271.27315942028986 275 C 285.27315942028986 275, 254.27315942028986 297, 268.27315942028986 297" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M320.7321674202899 297 C 334.7321674202899 297, 306.7321674202899 649, 320.7321674202899 649" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M320.7321674202899 297 C 334.7321674202899 297, 325.93216742028983 363, 339.93216742028983 363" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M339.93216742028983 649 C 353.93216742028983 649, 325.93216742028983 363, 339.93216742028983 363" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M320.7321674202899 297 C 334.7321674202899 297, 325.93216742028983 385, 339.93216742028983 385" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M339.93216742028983 649 C 353.93216742028983 649, 325.93216742028983 385, 339.93216742028983 385" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M351.54432742028985 363 C 365.54432742028985 363, 337.54432742028985 473, 351.54432742028985 473" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M354.54432742028985 473 C 368.54432742028985 473, 337.54432742028985 495, 351.54432742028985 495" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M386.3808074202899 385 C 400.3808074202899 385, 372.3808074202899 429, 386.3808074202899 429" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M432.82944742028985 429 C 446.82944742028985 429, 418.82944742028985 671, 432.82944742028985 671" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M434.87744742028985 671 C 448.87744742028985 671, 420.87744742028985 693, 434.87744742028985 693" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M366.33333333333337 33 C 380.33333333333337 33, 349.33333333333337 77, 363.33333333333337 77" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M366.33333333333337 77 C 380.33333333333337 77, 349.33333333333337 99, 363.33333333333337 99" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M366.33333333333337 99 C 380.33333333333337 99, 349.33333333333337 121, 363.33333333333337 121" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M366.33333333333337 121 C 380.33333333333337 121, 349.33333333333337 143, 363.33333333333337 143" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M366.33333333333337 143 C 380.33333333333337 143, 349.33333333333337 165, 363.33333333333337 165" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M366.33333333333337 165 C 380.33333333333337 165, 349.33333333333337 187, 363.33333333333337 187" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 187 C 442.4864927536232 187, 414.4864927536232 341, 428.4864927536232 341" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 187 C 442.4864927536232 187, 420.88649275362326 583, 434.88649275362326 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 99 C 442.4864927536232 99, 420.88649275362326 583, 434.88649275362326 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 121 C 442.4864927536232 121, 420.88649275362326 583, 434.88649275362326 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M436.8064927536232 583 C 450.8064927536232 583, 422.8064927536232 605, 436.8064927536232 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 187 C 442.4864927536232 187, 422.8064927536232 605, 436.8064927536232 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M456.0064927536232 605 C 470.0064927536232 605, 442.0064927536232 627, 456.0064927536232 627" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 187 C 455.04649275362317 187, 455.04649275362317 231, 481.6064927536232 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M481.6064927536232 627 C 495.6064927536232 627, 467.6064927536232 231, 481.6064927536232 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M484.6064927536232 231 C 498.6064927536232 231, 467.6064927536232 253, 481.6064927536232 253" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M484.6064927536232 253 C 498.6064927536232 253, 467.6064927536232 275, 481.6064927536232 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 143 C 455.04649275362317 143, 455.04649275362317 275, 481.6064927536232 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M428.4864927536232 187 C 455.04649275362317 187, 455.04649275362317 275, 481.6064927536232 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M484.6064927536232 275 C 498.6064927536232 275, 467.6064927536232 297, 481.6064927536232 297" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M534.0655007536232 297 C 548.0655007536232 297, 520.0655007536232 649, 534.0655007536232 649" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M534.0655007536232 297 C 548.0655007536232 297, 539.2655007536232 363, 553.2655007536232 363" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M553.2655007536232 649 C 567.2655007536232 649, 539.2655007536232 363, 553.2655007536232 363" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M534.0655007536232 297 C 548.0655007536232 297, 539.2655007536232 385, 553.2655007536232 385" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M553.2655007536232 649 C 567.2655007536232 649, 539.2655007536232 385, 553.2655007536232 385" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M564.8776607536232 363 C 578.8776607536232 363, 550.8776607536232 473, 564.8776607536232 473" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M567.8776607536232 473 C 581.8776607536232 473, 550.8776607536232 495, 564.8776607536232 495" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M599.7141407536232 385 C 613.7141407536232 385, 585.7141407536232 429, 599.7141407536232 429" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M646.1627807536231 429 C 660.1627807536231 429, 632.1627807536231 671, 646.1627807536231 671" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M648.2107807536231 671 C 662.2107807536231 671, 634.2107807536231 693, 648.2107807536231 693" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M579.6666666666667 33 C 593.6666666666667 33, 562.6666666666667 77, 576.6666666666667 77" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M579.6666666666667 77 C 593.6666666666667 77, 562.6666666666667 99, 576.6666666666667 99" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M579.6666666666667 99 C 593.6666666666667 99, 562.6666666666667 121, 576.6666666666667 121" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M579.6666666666667 121 C 593.6666666666667 121, 562.6666666666667 143, 576.6666666666667 143" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M579.6666666666667 143 C 593.6666666666667 143, 562.6666666666667 165, 576.6666666666667 165" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M579.6666666666667 165 C 593.6666666666667 165, 562.6666666666667 187, 576.6666666666667 187" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 187 C 655.8198260869565 187, 627.8198260869565 341, 641.8198260869565 341" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 187 C 655.8198260869565 187, 634.2198260869566 583, 648.2198260869566 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 99 C 655.8198260869565 99, 634.2198260869566 583, 648.2198260869566 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 121 C 655.8198260869565 121, 634.2198260869566 583, 648.2198260869566 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M650.1398260869564 583 C 664.1398260869564 583, 636.1398260869564 605, 650.1398260869564 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 187 C 655.8198260869565 187, 636.1398260869564 605, 650.1398260869564 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M669.3398260869565 605 C 683.3398260869565 605, 655.3398260869565 627, 669.3398260869565 627" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 187 C 668.3798260869564 187, 668.3798260869564 231, 694.9398260869565 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M694.9398260869565 627 C 708.9398260869565 627, 680.9398260869565 231, 694.9398260869565 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M697.9398260869565 231 C 711.9398260869565 231, 680.9398260869565 253, 694.9398260869565 253" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M697.9398260869565 253 C 711.9398260869565 253, 680.9398260869565 275, 694.9398260869565 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 143 C 668.3798260869564 143, 668.3798260869564 275, 694.9398260869565 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M641.8198260869565 187 C 668.3798260869564 187, 668.3798260869564 275, 694.9398260869565 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M697.9398260869565 275 C 711.9398260869565 275, 680.9398260869565 297, 694.9398260869565 297" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M747.3988340869564 297 C 761.3988340869564 297, 733.3988340869564 649, 747.3988340869564 649" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M747.3988340869564 297 C 761.3988340869564 297, 752.5988340869565 363, 766.5988340869565 363" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M766.5988340869565 649 C 780.5988340869565 649, 752.5988340869565 363, 766.5988340869565 363" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M747.3988340869564 297 C 761.3988340869564 297, 752.5988340869565 385, 766.5988340869565 385" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M766.5988340869565 649 C 780.5988340869565 649, 752.5988340869565 385, 766.5988340869565 385" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M778.2109940869565 363 C 792.2109940869565 363, 764.2109940869565 473, 778.2109940869565 473" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M781.2109940869565 473 C 795.2109940869565 473, 764.2109940869565 495, 778.2109940869565 495" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M813.0474740869565 385 C 827.0474740869565 385, 799.0474740869565 429, 813.0474740869565 429" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M793 33 C 807 33, 776 77, 790 77" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M793 77 C 807 77, 776 99, 790 99" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M793 99 C 807 99, 776 121, 790 121" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M793 121 C 807 121, 776 143, 790 143" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M793 143 C 807 143, 776 165, 790 165" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M793 165 C 807 165, 776 187, 790 187" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 187 C 869.1531594202897 187, 841.1531594202897 341, 855.1531594202897 341" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 187 C 869.1531594202897 187, 847.5531594202898 583, 861.5531594202898 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 99 C 869.1531594202897 99, 847.5531594202898 583, 861.5531594202898 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 121 C 869.1531594202897 121, 847.5531594202898 583, 861.5531594202898 583" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 187 C 869.1531594202897 187, 849.4731594202899 605, 863.4731594202899 605" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 187 C 881.7131594202897 187, 881.7131594202897 231, 908.2731594202897 231" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 143 C 881.7131594202897 143, 881.7131594202897 275, 908.2731594202897 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+       <path d="M855.1531594202897 187 C 881.7131594202897 187, 881.7131594202897 275, 908.2731594202897 275" fill="none" marker-end="url(#f-lo)" opacity="0.85" pointer-events="none" stroke-width="1" stroke="#9A9184"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+    <div class="tl-ctl"> {c=#1F2430;bg=rgba(0, 0, 0, 0)}
+     <button aria-label="확대" class="btn" title="W / Ctrl+wheel"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "＋"
+     <button aria-label="축소" class="btn" title="S / Ctrl+wheel"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "－"
+     <button class="btn" title="A"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "◀"
+     <button class="btn" title="D"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "▶"
+     <button class="btn"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "전체"
+     <button class="btn"> {fs=12px;ff=inherit;lh=normal;c=#3B3F4A;bg=rgba(0, 0, 0, 0);ls=normal}
+      "100 ms"
+     <span class="mono faint" style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"> {fs=11px;ff='IBM Plex Mono', 'D2Coding', Consolas, monospace;c=#8A8274;bg=rgba(0, 0, 0, 0)}
+      "drag·Shift+wheel·A/D 이동 · Ctrl+wheel/W·S 확대 · wheel·↑↓·PgUp/Dn 세로 · F 선택 맞춤 · Esc 해제"
