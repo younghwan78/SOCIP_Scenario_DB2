@@ -30,6 +30,8 @@ const CalibrationPage = lazy(() => import('./pages/Calibration').then((m) => ({ 
 const CpuWhatIfPage = lazy(() => import('./pages/CpuWhatIf').then((m) => ({ default: m.CpuWhatIfPage })))
 const LibraryPage = lazy(() => import('./pages/Library').then((m) => ({ default: m.LibraryPage })))
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })))
+// dev only: import.meta.env.DEV is false in a build, so the catalog chunk is not emitted
+const DesignPage = import.meta.env.DEV ? lazy(() => import('./pages/Design').then((m) => ({ default: m.DesignPage }))) : null
 const ScenarioWhatIfPage = lazy(() => import('./pages/ScenarioWhatIf').then((m) => ({ default: m.ScenarioWhatIfPage })))
 
 type NavItem = { page: Page; label: string; icon: string; also?: Page[] }
@@ -72,7 +74,7 @@ export function pageTitle(page: Page, variant: string): string {
 
 const TITLES: Record<Page, string> = {
   home: 'Home', explorer: 'Scenario', matrix: 'Scenario', pipeline: 'Pipeline', behavior: 'Behavior · full-stack', compare: 'Compare', timing: 'Timing Budget', 'timing-fleet': 'Timing Budget', // the Variant · 전체 variant switch is on the same line
-  explore: '실험 · 범위 탐색 (조합 탐색)', predictions: '예측 현황', reports: 'Architecture 검토 보고서', calibration: '예측 ↔ 실측', cpu: '실험 · CPU 배치 · 주파수 (CPU what-if)', whatif: '실험 · 한 조건 바꿔보기 (What-if)', library: 'Library', settings: '설정',
+  explore: '실험 · 범위 탐색 (조합 탐색)', predictions: '예측 현황', reports: 'Architecture 검토 보고서', calibration: '예측 ↔ 실측', cpu: '실험 · CPU 배치 · 주파수 (CPU what-if)', whatif: '실험 · 한 조건 바꿔보기 (What-if)', library: 'Library', settings: '설정', design: '디자인 카탈로그 (개발용)',
 }
 
 const projectFull = (p: ProjectInfo | undefined) => (p ? `${projectText(p)} (${p.scenarios} · ${p.variants})` : undefined)
@@ -248,7 +250,7 @@ export default function App() {
           {!catalogQ.error && route.page !== 'settings' && <ModelStatusChip ctx={ctx} />}
         </header>}
         {!catalogQ.error && isExperimentPage(route.page) && <ExperimentWorkspaceBar page={route.page} project={project} scenario={scenario} variant={variant} experiment={route.params.experiment} />}
-        {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && route.page !== 'whatif' && <ExperimentContextBar scope={{ project_ref: project, scenario_id: scenario, variant_id: variant }} page={route.page} />}
+        {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && route.page !== 'whatif' && route.page !== 'design' && <ExperimentContextBar scope={{ project_ref: project, scenario_id: scenario, variant_id: variant }} page={route.page} />}
         {catalogQ.error && route.page !== 'home' && route.page !== 'settings' && <div className="page"><div className="err">API에 연결할 수 없습니다: {catalogQ.error}<br />FastAPI(:18000)를 실행하고 <span className="mono">npm run dev</span>의 /api 프록시를 확인하세요.</div></div>}
         <Suspense fallback={route.page === 'home' /* dark like Home itself: no light flash before the title screen */
           ? <div className="home" role="status" aria-label="화면을 불러오는 중" />
@@ -268,6 +270,7 @@ export default function App() {
         {!catalogQ.error && route.page === 'calibration' && <CalibrationPage key={scenario} ctx={ctx} />}
         {!catalogQ.error && route.page === 'cpu' && <CpuWhatIfPage key={`${project}:${scenario}:${variant}`} ctx={ctx} />}
         {!catalogQ.error && route.page === 'whatif' && <ScenarioWhatIfPage ctx={ctx} />}
+        {DesignPage && route.page === 'design' && <DesignPage />}
         {!catalogQ.error && route.page === 'library' && <LibraryPage ctx={ctx} />}
         {route.page === 'settings' && <SettingsPage ctx={ctx} />}
         </ErrorBoundary>

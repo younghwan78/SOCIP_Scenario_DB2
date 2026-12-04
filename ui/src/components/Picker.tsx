@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { trapTab } from './ui/Dialog'
 import { api, type CatalogItem, type ResolvedVariant, type VariantRow } from '../lib/api'
 import { CAMERA_LABEL, KPI_SET, MODE_LABEL, cameraOf, kpiLabel, recordingMode, stabOf, summaryText, type Camera, type Mode } from '../lib/conditions'
 import { Icon } from './Icons'
@@ -115,6 +116,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') { onClose(); return }
+    if (trapTab(e, e.currentTarget as HTMLElement)) return // aria-modal: Tab stays in the dialog (D-3 Dialog rule)
     // result navigation belongs to the search box / result list; filters, pins and links keep their native keys
     const t = e.target as HTMLElement
     if (t !== inputRef.current && t.closest('button, select, a, textarea, input:not([type=text])')) return

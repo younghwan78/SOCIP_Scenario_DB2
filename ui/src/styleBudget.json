@@ -54,6 +54,7 @@
     "pages/Calibration.tsx": 22,
     "pages/Compare.tsx": 28,
     "pages/CpuWhatIf.tsx": 60,
+    "pages/Design.tsx": 3,
     "pages/Explore.tsx": 63,
     "pages/Explorer.tsx": 31,
     "pages/Home.tsx": 2,
@@ -64,11 +65,11 @@
     "pages/Reports.tsx": 16,
     "pages/ScenarioWhatIf.tsx": 19,
     "pages/Settings.tsx": 5,
-    "pages/TimingBudget.tsx": 19,
+    "pages/TimingBudget.tsx": 16,
     "pages/TimingFleet.tsx": 9
   },
   "colour_literals": 519,
   "to_fixed": 332,
-  "inline_font_size": 266,
-  "title_attr": 540
+  "inline_font_size": 264,
+  "title_attr": 391
 }

@@ -2,10 +2,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { withReadSignal } from './readRequestScope'
 
-export type Page = 'home' | 'explorer' | 'matrix' | 'pipeline' | 'behavior' | 'compare' | 'timing' | 'timing-fleet' | 'explore' | 'predictions' | 'reports' | 'calibration' | 'cpu' | 'whatif' | 'library' | 'settings'
+export type Page = 'home' | 'explorer' | 'matrix' | 'pipeline' | 'behavior' | 'compare' | 'timing' | 'timing-fleet' | 'explore' | 'predictions' | 'reports' | 'calibration' | 'cpu' | 'whatif' | 'library' | 'settings' | 'design'
 export interface Route { page: Page; params: Record<string, string> }
 
-const PAGES: Page[] = ['home', 'explorer', 'matrix', 'pipeline', 'behavior', 'compare', 'timing', 'timing-fleet', 'explore', 'predictions', 'reports', 'calibration', 'cpu', 'whatif', 'library', 'settings']
+const PAGES: Page[] = ['home', 'explorer', 'matrix', 'pipeline', 'behavior', 'compare', 'timing', 'timing-fleet', 'explore', 'predictions', 'reports', 'calibration', 'cpu', 'whatif', 'library', 'settings',
+  // D-3: the primitive / token catalog exists only in the dev server (npm run dev); a build lands '#/design' on Home
+  ...(import.meta.env.DEV ? ['design' as const] : [])]
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '')

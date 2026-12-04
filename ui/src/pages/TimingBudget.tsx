@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Kpi, KpiRow } from '../components/ui/Kpi'
 import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { UiRule } from '../lib/uiRules'
 import type { Ctx } from '../App'
@@ -218,15 +219,10 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
     { label: 'Power · BW', value: fmt(r.power.total_mw, 0), unit: `mW · ${maText(r.power.total_mw, battery)}@Vbat`, note: `CPU ${fmt(r.power.cpu_mw, 0)} · HW ${fmt(r.power.hw_mw, 0)} · BW ${fmt(r.power.bw_mw, 0)} · ${fmt(r.bw.total_mbs / 1000, 2)} GB/s`, bad: false, prov, rule: 'batteryMa' },
   ]
   return <>
-    <section className="tb-kpis" aria-label="요약">
-      {kpis.map((k) => (
-        <div key={k.label} className="panel tb-kpi">
-          <div className="faint" style={{ fontSize: 12 }}>{k.label}{k.prov && <> <ProvBadge prov={k.prov} compact /></>}{k.rule && <> <UiCalcBadge rule={k.rule} /></>}</div>
-          <div><span className="mono" style={{ fontSize: k.small ? 16 : 20, fontWeight: 600, color: k.bad ? 'var(--del-text)' : 'var(--text)' }}>{k.value}</span> <span className="faint" style={{ fontSize: 12 }}>{k.unit}</span></div>
-          <div className="faint t-caption">{k.note}</div>
-        </div>
-      ))}
-    </section>
+    <KpiRow label="요약">
+      {kpis.map((k) => <Kpi key={k.label} label={k.label} value={k.value} unit={k.unit} note={k.note} bad={k.bad} small={k.small}
+        badges={<>{k.prov && <> <ProvBadge prov={k.prov} compact /></>}{k.rule && <> <UiCalcBadge rule={k.rule} /></>}</>} />)}
+    </KpiRow>
     {r.verdict.reasons.length > 0 && <div className="err" style={{ fontSize: 13 }}>{r.verdict.reasons.slice(0, 4).map((x) => <div key={x}>{x}</div>)}</div>}
     {(r.verdict.notes?.length ?? 0) > 0 && <div className="panel tb-notes" role="note" style={{ fontSize: 13, padding: '6px 12px', borderLeft: '3px solid var(--warn-text, #B7791F)' }}>
       <b>참고 (clock ↑ · pipeline latency)</b> {r.verdict.notes!.map((x) => <div key={x} className="mono" style={{ fontSize: 12 }}>{x}</div>)}</div>}
