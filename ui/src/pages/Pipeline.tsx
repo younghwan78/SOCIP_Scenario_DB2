@@ -260,7 +260,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
       render: (i) => { const b = ipBw.get(i.pid); if (!b) return <span className="faint">—</span>
         const m = b.meas?.[k], d = b.delta_pct?.[k]
         return <span className="mono">{b.pred[k] ? b.pred[k].toFixed(0) : '0'}{m != null && <span className="faint"> · {m.toFixed(0)}</span>}
-          {d != null && <span className={`badge ${errClass(d)}`} style={{ marginLeft: 4, fontSize: 10.5 }}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span>}</span> } })) : []),
+          {d != null && <span className={`badge ${errClass(d)}`} style={{ marginLeft: 4 }}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span>}</span> } })) : []),
     ...(hasMeasBw ? [{ key: 'bw_total', label: 'R+W Δ', width: 70, align: 'right' as const, headTitle: '실측이 total만 있으면 R+W 합으로 비교', sort: (i: IpModel) => ipBw.get(i.pid)?.delta_pct?.total ?? null,
       render: (i: IpModel) => { const d = ipBw.get(i.pid)?.delta_pct?.total; return d == null ? <span className="faint">—</span> : <span className={`badge ${errClass(d)}`}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span> } }] : []),
     { key: 'start', label: '+start ms', width: 80, align: 'right', sort: (i) => timing?.get(i.pid)?.offset ?? null, render: (i) => <span className="mono">{timing?.get(i.pid)?.offset.toFixed(2) ?? '—'}</span> },
@@ -441,10 +441,10 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
         <div className="table-scroll" style={{ height: '100%' }}>
           {model && <DataTable id="pipeline.ips" columns={ipCols} rows={ipsBySeq} rowKey={(i) => i.pid} onRowClick={onIpRow}
             rowClass={(i) => (i.pid === selectedPid ? 'sel' : '')} />}
-          <div className="faint" style={{ fontSize: 11, padding: '6px 12px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="faint" style={{ fontSize: 'var(--fs-caption)', padding: '6px 12px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span># = Sequence 순서 (기본 정렬) · +start = frame의 sensor readout 시작 기준 평균 · * = trace 없음, 정의된 SW time(assumed)</span>
             {ipBwQ.data?.simulation && <span>· BW 예측 = {ipBwQ.data.simulation.id} ({dayOf(ipBwQ.data.simulation.at)})</span>}
-            {ipBwQ.data && ipBwQ.data.measurements.length > 0 ? <label>· 실측 IP BW <select className="input" style={{ padding: '1px 4px', fontSize: 11 }} value={bwMeas || ipBwQ.data.measurement?.id || ''} onChange={(e) => setBwMeas(e.target.value)}>
+            {ipBwQ.data && ipBwQ.data.measurements.length > 0 ? <label>· 실측 IP BW <select className="input" style={{ padding: '1px 4px', fontSize: 'var(--fs-caption)' }} value={bwMeas || ipBwQ.data.measurement?.id || ''} onChange={(e) => setBwMeas(e.target.value)}>
               {ipBwQ.data.measurements.map((m) => <option key={m.id} value={m.id}>{dayOf(m.at)} · {m.synthetic ? '합성' : '실측'} · {m.id}</option>)}</select> (IP 단위 측정 · DMA별 아님 · Δ = (예측−실측)/실측)</label>
               : ipBwQ.data && <span>· IP별 실측 BW 없음 (metric_observations bandwidth.read/write · scope ip를 import하면 비교 열이 생김)</span>}
             {(ipBwQ.data?.unmatched.length ?? 0) > 0 && <span title={ipBwQ.data!.unmatched.map((u) => `${u.ref}: R ${u.read ?? '—'} · W ${u.write ?? '—'} · total ${u.total ?? '—'} MB/s (node id / HW 이름과 불일치)`).join('\n')}>· 매칭 안 된 실측 IP {ipBwQ.data!.unmatched.length}</span>}

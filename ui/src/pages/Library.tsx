@@ -184,7 +184,7 @@ function SwSetsCard({ scenario, variant }: { scenario: string; variant: string }
     {q.data && q.data.tasks.length > 0 && <div className="table-x"><table className="tb-mini-table" style={{ width: '100%' }}>
       <thead><tr><th>task</th>{sets.map((s) => <th key={s.id} title={[s.sw_ref ?? '정의값', s.value_source?.join(', '), s.evidence ? `evidence ${s.evidence}` : null, s.latest ? `최근 ${s.latest}` : null].filter(Boolean).join(' · ')}>
         <span className={s.synthetic ? 'faint' : ''}>{s.label}</span></th>)}</tr>
-        <tr className="faint" style={{ fontSize: 11 }}><th /> {sets.map((s) => <th key={s.id}>mean / max ms{s.source === 'measured' ? ' · Δ' : ''}</th>)}</tr></thead>
+        <tr className="faint t-caption"><th /> {sets.map((s) => <th key={s.id}>mean / max ms{s.source === 'measured' ? ' · Δ' : ''}</th>)}</tr></thead>
       <tbody>{q.data.tasks.map((t) => <tr key={t.task}><td className="mono">{t.task}</td>
         {sets.map((s) => { const c = t.values[s.id]
           return <td key={s.id} className="mono">{c ? <>{f(c.mean_ms)} / {f(c.max_ms)}{c.delta_pct != null && <span style={{ marginLeft: 6, color: Math.abs(c.delta_pct) >= 20 ? 'var(--del-text)' : 'var(--muted)' }}>{c.delta_pct > 0 ? '+' : ''}{c.delta_pct}%</span>}</> : <span className="faint">—</span>}</td> })}

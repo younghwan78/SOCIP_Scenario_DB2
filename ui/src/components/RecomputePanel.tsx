@@ -53,11 +53,11 @@ export function RecomputePanel({ rows, staleIds, params, initialParams, onDone, 
         : <button className="btn" onClick={() => { stopRef.current = true }}>중지</button>}
       <span className="grow" /><button className="btn tb-mini" onClick={onClose} disabled={running}>닫기</button>
     </div>
-    <div className="faint" style={{ fontSize: 11.5, marginTop: 4 }}>사람이 고른 조합(user:…)은 자동 재현할 수 없어 건너뜁니다 · 조합 탐색 등록은 탐색을 다시 실행하므로 시간이 걸립니다 · params의 power model(v1/v2)이 run과 다르면 오류로 표시</div>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>사람이 고른 조합(user:…)은 자동 재현할 수 없어 건너뜁니다 · 조합 탐색 등록은 탐색을 다시 실행하므로 시간이 걸립니다 · params의 power model(v1/v2)이 run과 다르면 오류로 표시</div>
     {items.length > 0 && <>
       <div style={{ fontSize: 12, margin: '6px 0' }}>{running ? `진행 ${items.length}/${targets.length}` : `완료 ${items.length}건`} · 재등록 {done.length} · 건너뜀 {items.length - done.length}
         {done.length > 0 && <> · 합계 Δ <b className="mono">{fmt(done.reduce((s, x) => s + (x.delta_mw ?? 0), 0), 0)}</b> mW</>}</div>
-      <div className="table-x"><table className="tb-mini-table" style={{ fontSize: 11.5 }}>
+      <div className="table-x"><table className="tb-mini-table">
         <thead><tr><th>Variant</th><th>결과</th><th style={{ textAlign: 'right' }}>이전 mW</th><th style={{ textAlign: 'right' }}>새 mW</th><th style={{ textAlign: 'right' }}>Δ</th><th>비고</th></tr></thead>
         <tbody>{items.map((x) => <tr key={x.prediction_id}>
           <td className="mono">{x.variant_id}</td><td>{x.status === 'recomputed' ? <span className="badge v-ok">재등록</span> : <span className="badge v-warn">건너뜀</span>}</td>

@@ -47,7 +47,7 @@ export function PowerStack({ rows, selected, onPick }: { rows: PowerRow[]; selec
             <g key={r.id} transform={`translate(0,${i * rh + 2})`} style={{ cursor: onPick ? 'pointer' : undefined }} onClick={() => onPick?.(r.id)}>
               <rect x={0} y={0} width={labelW + plotW + valW} height={rh - 2} fill={selected === r.id ? '#F3EFE8' : 'transparent'} />
               <text x={labelW - 8} y={hasSub ? 13 : 15} fontSize={11} textAnchor="end" fill="#3B3F4A" className="mono">{i === 0 ? '★ ' : ''}{r.label.length > maxChars ? `${r.label.slice(0, maxChars - 1)}…` : r.label}<title>{r.label}</title></text>
-              {r.sub && <text x={labelW - 8} y={26} fontSize={10} textAnchor="end" fill="#8A8274">{r.sub.length > subChars ? `${r.sub.slice(0, subChars - 1)}…` : r.sub}<title>{r.sub}</title></text>}
+              {r.sub && <text x={labelW - 8} y={26} fontSize={11} textAnchor="end" fill="#8A8274">{r.sub.length > subChars ? `${r.sub.slice(0, subChars - 1)}…` : r.sub}<title>{r.sub}</title></text>}
               {keys.map((key) => {
                 const p = byKey.get(key)
                 if (!p || p.mw <= 0) return null
@@ -61,7 +61,7 @@ export function PowerStack({ rows, selected, onPick }: { rows: PowerRow[]; selec
                 return el
               })}
               <text x={labelW + plotW + 8} y={hasSub ? 20 : 16} fontSize={11} fill="#3B3F4A" className="mono">{fmt(totals[i], 1)} mW
-                {i > 0 && <tspan fill={delta > 0.05 ? '#B42318' : delta < -0.05 ? '#2F6F68' : '#8A8274'}>{`  ${delta >= 0 ? '+' : ''}${fmt(delta, 1)}${base > 0 ? ` (${delta >= 0 ? '+' : ''}${fmt((100 * delta) / base, 1)}%)` : ''}`}</tspan>}
+                {i > 0 && <tspan fill={delta > 0.05 ? 'var(--bad-text)' : delta < -0.05 ? 'var(--good-text)' : '#8A8274'}>{`  ${delta >= 0 ? '+' : ''}${fmt(delta, 1)}${base > 0 ? ` (${delta >= 0 ? '+' : ''}${fmt((100 * delta) / base, 1)}%)` : ''}`}</tspan>}
               </text>
             </g>)
         })}

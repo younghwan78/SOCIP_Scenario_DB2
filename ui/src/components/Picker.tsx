@@ -202,7 +202,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
 function Row({ r, active, pinned, onPin, onPick }: { r: VariantRow; active: boolean; pinned: boolean; onPin: (v: string) => void; onPick: (r: VariantRow, compare?: boolean) => void }) {
   return (
     <div className={`pick-row ${active ? 'active' : ''}`} role="button" tabIndex={-1} onClick={(e) => onPick(r, e.shiftKey)}>
-      <button className="btn" style={{ padding: '2px 6px', color: pinned ? 'var(--primary)' : 'var(--disabled)' }} aria-label={pinned ? 'pin 해제' : 'pin'}
+      <button className="btn" style={{ padding: '2px 6px', minHeight: 0, color: pinned ? 'var(--primary)' : 'var(--disabled)' }} aria-label={pinned ? 'pin 해제' : 'pin'}
         onClick={(e) => { e.stopPropagation(); onPin(r.variant_id) }}><Icon name="star" size={13} /></button>
       <span className="vid">{r.variant_id}</span>
       <span className="cond">{summaryText(r.design_conditions) || '조건 요약 없음'}{r.derived_from_variant ? ` · ← ${r.derived_from_variant}` : ''}</span>

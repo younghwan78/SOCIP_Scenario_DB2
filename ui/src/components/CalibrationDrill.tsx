@@ -62,8 +62,8 @@ export function RailDrill({ d }: { d: Drilldown }) {
         <tbody>{gs.map((g) => <Fragment key={g.key}>
           <tr {...pressRow(() => setOpen(open === g.key ? null : g.key))} style={{ cursor: 'pointer' }} aria-expanded={open === g.key}>
             <td><span className="legend-item"><span style={{ width: 10, height: 10, background: CAT_COLOR[g.category] }} /><b>{g.label}</b></span>
-              <span className="faint" style={{ fontSize: 11 }}> {open === g.key ? '▾' : '▸'} rail {g.rails.length}{g.pred_items.length ? ` · 예측 항목 ${g.pred_items.length}` : ''}</span>
-              {g.note && <div className="faint" style={{ fontSize: 11 }}>{g.note}</div>}</td>
+              <span className="faint t-caption"> {open === g.key ? '▾' : '▸'} rail {g.rails.length}{g.pred_items.length ? ` · 예측 항목 ${g.pred_items.length}` : ''}</span>
+              {g.note && <div className="faint t-caption">{g.note}</div>}</td>
             <td className="mono">{fmt1(g.meas_mw)}</td>
             <td className="mono">{g.pred_mw === null ? <span className="faint">—</span> : fmt1(g.pred_mw)}</td>
             <td className="mono">{signed(g.delta_mw)}</td>
@@ -82,7 +82,7 @@ export function RailDrill({ d }: { d: Drilldown }) {
                   : <div className="faint">{g.category === 'bw' ? 'BW(DMA) 항 1개 — MIF · DRAM rail 합과 비교' : g.category === 'other' ? '모델 범위 밖' : '분해 없음'}</div>}</div>
               {g.category === 'cpu' && d.rails.cpu_clusters.length > 0 && <div><b>실측 cluster 비중</b>
                 <ul>{d.rails.cpu_clusters.map((c) => <li key={c.rail}><span className="mono">{c.cluster}</span> {fmt1(c.mw)} mW · {c.share_pct.toFixed(0)}%</li>)}</ul>
-                <div className="faint" style={{ fontSize: 11 }}>예측은 CPU를 task 단위로만 계산 — cluster 배치 비교는 CPU what-if에서</div></div>}
+                <div className="faint t-caption">예측은 CPU를 task 단위로만 계산 — cluster 배치 비교는 CPU what-if에서</div></div>}
             </div>
           </td></tr>}
         </Fragment>)}</tbody>

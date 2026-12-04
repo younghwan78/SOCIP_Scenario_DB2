@@ -100,7 +100,7 @@ export function BasisDetailBody({ d, overrides }: { d: BasisDetail; overrides?: 
     <Sec title="Engine">
       <KV k="기준 / 현재"><span className="mono">{b.engine_rev} / {d.inputs.engine_now}</span>{b.engine_rev !== d.inputs.engine_now ? <span className="err-text"> — 코드가 바뀜</span> : null}</KV>
     </Sec>
-    <div className="faint" style={{ fontSize: 11, marginTop: 6 }}>SW timing과 variant 데이터는 기준에 포함되지 않습니다 (SW는 버전 · 실측/정의값별로 따로 비교).</div>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>SW timing과 variant 데이터는 기준에 포함되지 않습니다 (SW는 버전 · 실측/정의값별로 따로 비교).</div>
   </>
 }
 

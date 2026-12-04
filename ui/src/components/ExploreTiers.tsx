@@ -40,14 +40,14 @@ export function TiersView({ v, battery }: { v: VariantResult; battery: Battery }
           <table className="tb-mini-table" style={{ width: '100%' }}><tbody>
             <tr><td>최적 +{fmt(keep.near_pct, 0)}% 이내</td><td className="mono">{keep.near_cases}개 조합 · {fmt(keep.near_mw[0], 1)}–{fmt(keep.near_mw[1], 1)} mW · {fmt(keep.near_bw_mbs[0] / 1000, 2)}–{fmt(keep.near_bw_mbs[1] / 1000, 2)} GB/s</td></tr>
             <tr><td title="평가된 조합에서 관측된 level의 최소~최대 — 이 범위의 임의 교차 조합이 평가된 것은 아님">DVFS level (관측)</td><td className="mono">{Object.entries(keep.dvfs_range).map(([d, [a, b]]) => `${d} L${a}${a !== b ? `–L${b}` : ''}`).join(' · ') || '—'}</td></tr>
-            <tr><td>Compression (lossless)</td><td className="mono" style={{ fontSize: 11.5 }}>{keep.compression_always.length ? `항상 ${keep.compression_always.join(', ')}` : '필수 없음'}{keep.compression_optional.length ? ` · 선택 ${keep.compression_optional.join(', ')}` : ''}</td></tr>
+            <tr><td>Compression (lossless)</td><td className="mono t-caption">{keep.compression_always.length ? `항상 ${keep.compression_always.join(', ')}` : '필수 없음'}{keep.compression_optional.length ? ` · 선택 ${keep.compression_optional.join(', ')}` : ''}</td></tr>
             <tr><td>SW 기준</td><td className="mono">{keep.best.statistic} ×{keep.best.runtime_scale} · 판정 {keep.best.verdict}</td></tr>
           </tbody></table>
           {(keep.near_list?.length ?? 0) > 0 && <details><summary className="faint" style={{ fontSize: 12 }}>평가된 유효 조합 {keep.near_list!.length}{keep.near_cases > keep.near_list!.length ? ` / ${keep.near_cases}` : ''}개 (이 목록만 검증됨)</summary>
             <table className="tb-mini-table" style={{ width: '100%' }}><thead><tr><th style={{ textAlign: 'right' }}>mW</th><th style={{ textAlign: 'right' }}>MB/s</th><th>DVFS</th><th>Compression</th></tr></thead>
               <tbody>{keep.near_list!.map((c) => <tr key={c.key}><td className="mono" style={{ textAlign: 'right' }}>{fmt(c.total_mw, 1)}</td><td className="mono" style={{ textAlign: 'right' }}>{fmt(c.bw_mbs, 0)}</td>
-                <td className="mono" style={{ fontSize: 11 }}>{Object.entries(c.dvfs).map(([d, l]) => `${d}:L${l}`).join(' ')}</td><td className="mono" style={{ fontSize: 11 }}>{c.compression.join(', ') || '—'}</td></tr>)}</tbody></table></details>}
-          <div className="faint" style={{ fontSize: 11.5 }}>최저 +{fmt(keep.near_pct, 0)}% 이내로 평가된 {keep.near_cases}개 조합의 요약입니다. 위 목록에 없는 level · compression 교차 조합은 미평가 — 다시 예측하세요.</div>
+                <td className="mono t-caption">{Object.entries(c.dvfs).map(([d, l]) => `${d}:L${l}`).join(' ')}</td><td className="mono t-caption">{c.compression.join(', ') || '—'}</td></tr>)}</tbody></table></details>}
+          <div className="faint t-caption">최저 +{fmt(keep.near_pct, 0)}% 이내로 평가된 {keep.near_cases}개 조합의 요약입니다. 위 목록에 없는 level · compression 교차 조합은 미평가 — 다시 예측하세요.</div>
         </>}
       </section>
       <section className="tier tier-trade">
@@ -58,15 +58,15 @@ export function TiersView({ v, battery }: { v: VariantResult; battery: Battery }
             <tbody>{lv.map((l) => { cum += l.mean; return (
               <tr key={l.key}>
                 <td>{l.label}{l.always && l.contexts > 1 && <span className="badge v-info" style={{ marginLeft: 4 }} title="모든 조합에서 이득 — 조합 순위 대신 단독 효과로 비교">항상 이득</span>}{l.varies && <span className="badge v-warn" style={{ marginLeft: 4 }} title="다른 option에 따라 이득/손해가 바뀜">조합 의존</span>}</td>
-                <td className="faint" style={{ fontSize: 11.5 }}>{l.cost}</td>
-                <td className="mono" style={{ textAlign: 'right', color: l.mean < 0 ? 'var(--primary-strong)' : 'var(--del-text)' }}><b>{signed(l.mean)}</b> <span className="faint" style={{ fontSize: 10.5 }}>{maText(l.mean, battery, true)}</span></td>
+                <td className="faint t-caption">{l.cost}</td>
+                <td className="mono" style={{ textAlign: 'right', color: l.mean < 0 ? 'var(--good-text)' : 'var(--bad-text)' }}><b>{signed(l.mean)}</b> <span className="faint t-caption">{maText(l.mean, battery, true)}</span></td>
                 <td className="mono faint" style={{ textAlign: 'right' }}>{l.contexts > 1 ? `${signed(l.min)} ~ ${signed(l.max)}` : '—'}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{signed(cum)}</td>
               </tr>) })}</tbody>
           </table>
-          {trade && keep && <div className="faint" style={{ fontSize: 11.5 }}>A 대비: lossy 최적 {fmt(trade.best.total_mw, 1)} mW{bestSet?.delta_mw != null ? ` · option 최적 조합(${bestSet.labels.join(' + ')}) ${signed(bestSet.delta_mw)} mW (추천 조합 대비)` : ''}. 각 항목은 IQ 평가 후 채택 — 예측 현황에서 평가 상태 관리.</div>}
+          {trade && keep && <div className="faint t-caption">A 대비: lossy 최적 {fmt(trade.best.total_mw, 1)} mW{bestSet?.delta_mw != null ? ` · option 최적 조합(${bestSet.labels.join(' + ')}) ${signed(bestSet.delta_mw)} mW (추천 조합 대비)` : ''}. 각 항목은 IQ 평가 후 채택 — 예측 현황에서 평가 상태 관리.</div>}
         </>}
-        <div className="faint" style={{ fontSize: 11 }}>성능 희생(fps · 해상도 · EIS off)은 다른 variant이므로 Compare / 예측 현황에서 variant끼리 비교합니다.</div>
+        <div className="faint t-caption">성능 희생(fps · 해상도 · EIS off)은 다른 variant이므로 Compare / 예측 현황에서 variant끼리 비교합니다.</div>
       </section>
     </div>
   )

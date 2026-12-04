@@ -88,7 +88,7 @@ export function DsuPanel({ params: p, server, measured, check, evalPolicy, candi
           <thead><tr><th>cluster</th><th colSpan={Math.max(...Object.values(vote).map((v) => v.length))}>cluster OPP (MHz) → DSU 최소 MHz</th></tr></thead>
           <tbody>{Object.entries(vote).map(([cl, pts]) => (
             <tr key={cl}><td className="mono">{cl}</td>
-              {pts.map(([f, d], i) => <td key={f}><div className="faint mono" style={{ fontSize: 10.5 }}>{f}</div>
+              {pts.map(([f, d], i) => <td key={f}><div className="faint mono t-caption">{f}</div>
                 <select aria-label={`${cl} ${f} MHz DSU`} value={d} onChange={(e) => setCell(cl, i, Number(e.target.value))}>
                   {p.opps.map((o) => <option key={o.mhz} value={o.mhz}>{o.mhz}</option>)}</select></td>)}
             </tr>))}</tbody>
@@ -115,9 +115,9 @@ export function DsuPanel({ params: p, server, measured, check, evalPolicy, candi
             <td className="mono" style={{ textAlign: 'right' }}>{r.s.bestMw === null ? '—' : fmt(r.s.bestMw, 1)}</td>
             <td className={`mono ${(r.s.deltaMw ?? 0) < 0 ? 'pm-down' : ''}`} style={{ textAlign: 'right' }}>{r.s.deltaMw === null ? '—' : fmt(r.s.deltaMw, 1)}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{r.s.refDsuMhz ?? '—'} → {r.s.bestDsuMhz ?? '—'}</td>
-            <td className="mono faint" style={{ fontSize: 11 }}>{k}{r.key !== 'srv' && k !== baseBest && <span className="badge v-warn" style={{ marginLeft: 6 }}>최적 배치 바뀜</span>}</td></tr> })}</tbody>
+            <td className="mono faint t-caption">{k}{r.key !== 'srv' && k !== baseBest && <span className="badge v-warn" style={{ marginLeft: 6 }}>최적 배치 바뀜</span>}</td></tr> })}</tbody>
       </table>
-      {exp && <div className="faint" style={{ fontSize: 11.5, marginTop: 4 }}>실험 규칙은 서버가 반환한 후보({candidates}개) 안에서 다시 계산·정렬합니다. 전체 조합 순위는 “이 규칙으로 다시 계산”.</div>}
+      {exp && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>실험 규칙은 서버가 반환한 후보({candidates}개) 안에서 다시 계산·정렬합니다. 전체 조합 순위는 “이 규칙으로 다시 계산”.</div>}
     </div>
   )
 }

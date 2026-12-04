@@ -220,7 +220,7 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
         <div key={k.label} className="panel tb-kpi">
           <div className="faint" style={{ fontSize: 12 }}>{k.label}{k.prov && <> <ProvBadge prov={k.prov} compact /></>}</div>
           <div><span className="mono" style={{ fontSize: k.small ? 16 : 20, fontWeight: 600, color: k.bad ? 'var(--del-text)' : 'var(--text)' }}>{k.value}</span> <span className="faint" style={{ fontSize: 12 }}>{k.unit}</span></div>
-          <div className="faint" style={{ fontSize: 11 }}>{k.note}</div>
+          <div className="faint t-caption">{k.note}</div>
         </div>
       ))}
     </section>

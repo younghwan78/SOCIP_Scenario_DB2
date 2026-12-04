@@ -75,13 +75,13 @@ export function MeasureBody({ d, battery, compact }: { d: MeasDetail; battery: B
       })}
     </Sec>
     {rails.length > 0 && <Sec title={`Rail 상위 ${rails.length}개 (전체 ${d.measured.rails.length})`}>
-      <table className="tb-mini-table bd-table"><tbody>{rails.map((r) => <tr key={r.rail}><td className="mono" style={{ fontSize: 11 }}>{r.rail}</td><td className="faint">{CAT_LABEL[r.category]}</td><td className="mono">{fmt(r.power_mw, 1)} mW</td></tr>)}</tbody></table>
+      <table className="tb-mini-table bd-table"><tbody>{rails.map((r) => <tr key={r.rail}><td className="mono t-caption">{r.rail}</td><td className="faint">{CAT_LABEL[r.category]}</td><td className="mono">{fmt(r.power_mw, 1)} mW</td></tr>)}</tbody></table>
     </Sec>}
     {tasks.length > 0 && <Sec title="SW task 실측 (mean 상위)">
       <table className="tb-mini-table bd-table"><thead><tr><th>task</th><th>mean ms</th><th>p95 ms</th><th>cluster</th></tr></thead>
         <tbody>{tasks.map((t) => <tr key={t.task}><td className="mono">{t.task}</td><td className="mono">{fmt(t.mean_ms, 2)}</td><td className="mono">{fmt(t.p95_ms, 2)}</td><td className="faint">{t.cluster ?? '—'}</td></tr>)}</tbody></table>
     </Sec>}
-    <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>{batteryNote(battery)}</div>
+    <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>{batteryNote(battery)}</div>
   </>
 }
 

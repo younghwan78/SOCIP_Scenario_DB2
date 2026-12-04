@@ -27,8 +27,8 @@
 @media (prefers-reduced-motion: reduce) { .stale-view.is-stale > * { transition: none; } }
 
 /* an error that says what differs and how to fix it (V-17); the server text stays under "자세히" */
-.err-box { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--bad-line, #F0C5BE); border-radius: 8px;
-  background: var(--bad-soft, #FBEAE7); color: var(--bad-text, #B42318); font-size: 13px; line-height: 1.5; }
+.err-box { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--bad-line); border-radius: 8px;
+  background: var(--bad-soft); color: var(--bad-text); font-size: 13px; line-height: 1.5; }
 .err-box > p { margin: 0; color: var(--text-2); }
 .err-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .err-box details > summary { cursor: pointer; color: var(--muted); font-size: 12px; width: max-content; }

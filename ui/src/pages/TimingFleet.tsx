@@ -106,7 +106,7 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
 function MiniBar({ frac, text, bad }: { frac: number; text: string; bad: boolean }) {
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-      <svg width={60} height={10}><rect x={0} y={0} width={60} height={10} fill="#F7F4EF" /><rect x={0} y={0} width={Math.min(1, frac) * 60} height={10} fill={bad ? '#7F1D1D' : SW_COLOR} /></svg>
+      <svg width={60} height={10}><rect x={0} y={0} width={60} height={10} fill="#F7F4EF" /><rect x={0} y={0} width={Math.min(1, frac) * 60} height={10} fill={bad ? 'var(--bad-text)' : SW_COLOR} /></svg>
       <span className="mono">{text}</span>
     </span>
   )

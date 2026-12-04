@@ -97,7 +97,7 @@ export function PowerFitCard({ project, cfgParam, onOpenTiming, onOpenPrediction
           <td>{f.recommended ? <span className="badge v-ok">권장</span> : f.k ? <span className="badge v-warn" title="단일 배율로 설명되지 않음 — 모델 구조 확인">비권장</span> : <span className="faint">데이터 없음</span>}</td>
         </tr> })}</tbody></table></div>
       <details style={{ marginTop: 6 }}><summary className="faint" style={{ fontSize: 12 }}>측정별 total 예측 vs 실측 (적용 전 → 후, 기타 rail 포함 total)</summary>
-        <div className="table-x"><table className="tb-mini-table" style={{ fontSize: 11.5 }}>
+        <div className="table-x"><table className="tb-mini-table">
           <thead><tr><th>Variant</th><th style={{ textAlign: 'right' }}>실측</th><th style={{ textAlign: 'right' }}>예측 전</th><th style={{ textAlign: 'right' }}>Δ 전</th><th style={{ textAlign: 'right' }}>예측 후</th><th style={{ textAlign: 'right' }}>Δ 후</th></tr></thead>
           <tbody>{fit.rows.map((r) => <tr key={r.measurement_ref} title={r.measurement_ref}>
             <td className="mono">{r.variant_id}{r.synthetic ? ' · 합성' : ''}</td>

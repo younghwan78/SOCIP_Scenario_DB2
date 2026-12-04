@@ -147,7 +147,7 @@ export function PageLayout({ id, top, main, bottomTabs, bottomDefault = 260, bot
                 onClick={() => { setTab(t.id); setBottomOpen(true) }}>{t.label}</button>
             ))}
             <span className="grow" />
-            <span className="faint" style={{ fontSize: 11 }}>Ctrl+J</span>
+            <span className="faint t-mini">Ctrl+J</span>
             <button className="pl-toggle" onClick={() => setBottomOpen((o) => !o)} aria-label={bottomOpen ? '하단 패널 접기' : '하단 패널 펼치기'} title={bottomOpen ? '접기' : '펼치기'}>{bottomOpen ? '▾' : '▴'}</button>
           </div>
           {bottomOpen && <div className="pl-bottom-body">{current?.content}</div>}

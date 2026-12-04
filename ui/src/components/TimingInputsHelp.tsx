@@ -32,9 +32,9 @@ function Current({ x }: { x: TimingInputs }) {
     <KV k="설정 profile">
       {p ? <><span className="mono">{p.id}</span> v{p.version ?? '?'} · {p.status ?? 'draft'}{x.basisCode ? ` · 기준 ${x.basisCode}` : ''}
         {isSyntheticProfile(p) && <> <span className="badge v-warn">SYNTHETIC</span></>}</> : '코드 기본값 (profile 없음)'}
-      {p?.description && <div className="faint" style={{ fontSize: 11.5 }}>{p.description}</div>}
+      {p?.description && <div className="faint t-caption">{p.description}</div>}
       <ul className="tih-list">{profileSummary(p).map((s) => <li key={s}>{s}</li>)}</ul>
-      {profMargin !== null && Math.abs(profMargin - x.margin) > 1e-9 && <div className="faint" style={{ fontSize: 11.5 }}>
+      {profMargin !== null && Math.abs(profMargin - x.margin) > 1e-9 && <div className="faint t-caption">
         profile의 SW margin {pct(profMargin)}는 이 화면에서 쓰지 않습니다 — 툴바 SW margin {pct(x.margin)} 사용</div>}
     </KV>
     <KV k="실측">{x.measured ? <><span className="mono">{x.measured.measurement_ref}</span>{x.measuredOption?.synthetic && <> <span className="badge v-warn">합성</span></>}

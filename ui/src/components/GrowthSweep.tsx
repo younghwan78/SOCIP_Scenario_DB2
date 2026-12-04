@@ -22,7 +22,7 @@ export function SweepTiles({ s, synthetic }: { s: Sweep; synthetic: boolean }) {
     first = false
     return (
     <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}{badge && <span className="badge v-warn" style={{ marginLeft: 6 }} title="합성 profile — 모델 동작 확인용, 실제 절감 근거 아님">합성 profile</span>}</div>
-      <div className={`mono ${cls}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint" style={{ fontSize: 11 }}>{note}</div></div>)
+      <div className={`mono ${cls}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>)
   }
   const step = lim.opp_step
   return (
@@ -75,7 +75,7 @@ export function GrowthCurve({ s, yMax, withBw = true, height = 300 }: { s: Sweep
       <svg width={w} height={H} role="img" aria-label="SW 증가 배율에 따른 CPU + DSU 전력">
         {lim.timing_at !== null && lim.timing_at < g1 && <g>
           <rect x={X(Math.max(g0, lim.timing_at))} y={t} width={X(g1) - X(Math.max(g0, lim.timing_at))} height={H - t - b} fill="#F8E1DE" opacity={0.75} />
-          <text x={X(g1) - 6} y={H - b - 8} fontSize={11} textAnchor="end" fill="#7F1D1D" fontWeight={600}>timing 여유 소진 {gx(lim.timing_at)} 이후 (latency +frame)</text></g>}
+          <text x={X(g1) - 6} y={H - b - 8} fontSize={11} textAnchor="end" fill="var(--bad-text)" fontWeight={600}>timing 여유 소진 {gx(lim.timing_at)} 이후 (latency +frame)</text></g>}
         {ticks.map((v) => <g key={v}><line x1={l} x2={w - r} y1={Y(v)} y2={Y(v)} stroke="#EFEAE2" />
           <text x={l - 8} y={Y(v) + 4} fontSize={11} textAnchor="end" className="mono" fill="#6B6558">{v}</text></g>)}
         <text x={4} y={t - 26} fontSize={11} fill="#6B6558">CPU + DSU mW</text>

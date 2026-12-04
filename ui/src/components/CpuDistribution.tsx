@@ -45,12 +45,12 @@ export function RatioCurves({ r }: { r: CpuRebalance }) {
           return <rect key={`b${i}`} x={x0} y={H - b + 4} width={Math.max(0, x1 - x0)} height={8} fill={BAND[sigs.indexOf(sigOf(p.mhz)) % BAND.length]} stroke="#fff" strokeWidth={0.5} />
         })}
         {[0, 25, 50, 75, 100].map((u) => <g key={u}><line x1={X(u)} x2={X(u)} y1={t} y2={H - b} stroke="#EFEAE2" />
-          <text x={X(u)} y={H - b + 26} fontSize={10.5} textAnchor="middle" className="mono" fill="#6B6558">{u}%</text></g>)}
-        {[lo, (lo + hi) / 2, hi].map((v) => <text key={v} x={l - 6} y={Y(v) + 4} fontSize={10.5} textAnchor="end" className="mono" fill="#6B6558">{fmt(v, 0)}</text>)}
+          <text x={X(u)} y={H - b + 26} fontSize={11} textAnchor="middle" className="mono" fill="#6B6558">{u}%</text></g>)}
+        {[lo, (lo + hi) / 2, hi].map((v) => <text key={v} x={l - 6} y={Y(v) + 4} fontSize={11} textAnchor="end" className="mono" fill="#6B6558">{fmt(v, 0)}</text>)}
         <line x1={X(c.start_util_pct)} x2={X(c.start_util_pct)} y1={t} y2={H - b} stroke="#1F2430" strokeDasharray="3 3" />
         <path d={d} fill="none" stroke={LINE[k % LINE.length]} strokeWidth={2} />
         {pts.map((p, i) => <circle key={i} cx={X(p.util_pct)} cy={Y(p.total_mw)} r={i === c.best_index ? 5.5 : 3.5}
-          fill={p.feasible ? (i === c.best_index ? '#2F855A' : LINE[k % LINE.length]) : '#fff'} stroke={p.feasible ? '#fff' : '#B42318'} strokeWidth={p.feasible ? 1.5 : 1.6}
+          fill={p.feasible ? (i === c.best_index ? 'var(--good-text)' : LINE[k % LINE.length]) : '#fff'} stroke={p.feasible ? '#fff' : 'var(--bad-text)'} strokeWidth={p.feasible ? 1.5 : 1.6}
           {...tip({ title: i === 0 ? '현재 배치' : `+ ${p.moved_unit} → ${c.target}`, head: { label: 'CPU + DSU', value: `${fmt(p.total_mw, 1)} mW` },
             rows: [{ k: `${c.target} 비중`, v: `${fmt(p.util_pct, 1)}% util` }, { k: '현재 대비', v: `${sg(p.total_mw - pts[0].total_mw)} mW` },
               { k: 'budget', v: p.feasible ? '만족' : '미충족 (task 지연)', tone: p.feasible ? undefined : 'bad' as const },
@@ -63,7 +63,7 @@ export function RatioCurves({ r }: { r: CpuRebalance }) {
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>{curves.map(one)}</div>
       <div className="legend-row">
         <span className="legend-item faint">점선 = 현재 비중 · ● 녹색 = budget 만족 최저 · ○ 빨강 = budget 미충족 · 아래 띠 = OPP 상태 (색 = cluster MHz 조합)</span>
-        {sigs.slice(0, 6).map((sgn, i) => <span key={sgn} className="legend-item"><span style={{ width: 12, height: 8, background: BAND[i % BAND.length], border: '1px solid #DDD' }} /><span className="mono" style={{ fontSize: 11 }}>{sgn}</span></span>)}
+        {sigs.slice(0, 6).map((sgn, i) => <span key={sgn} className="legend-item"><span style={{ width: 12, height: 8, background: BAND[i % BAND.length], border: '1px solid #DDD' }} /><span className="mono t-caption">{sgn}</span></span>)}
       </div>
     </div>
   )
@@ -91,9 +91,9 @@ export function OppGauge({ r, sweep }: { r: CpuRebalance; sweep: GrowthSweep | n
           <td><svg width={W} height={34} aria-hidden="true">
             <line x1={X(0)} x2={X(n - 1)} y1={14} y2={14} stroke="#CFC8BC" strokeWidth={2} />
             {opps.map((o, i) => <g key={o}><circle cx={X(i)} cy={14} r={3} fill={iRef !== null && i <= iRef ? '#4A5160' : '#E6E1D8'} />
-              <text x={X(i)} y={31} fontSize={9.5} textAnchor="middle" className="mono" fill="#6B6558">{fmt(o, 0)}</text></g>)}
-            {iRef !== null && iRef >= 0 && <text x={X(iRef)} y={9} fontSize={10} textAnchor="middle" fill="#1F2430">▲</text>}
-            {iBest !== null && iBest >= 0 && iBest !== iRef && <text x={X(iBest)} y={9} fontSize={10} textAnchor="middle" fill="#2F855A">◆</text>}
+              <text x={X(i)} y={31} fontSize={11} textAnchor="middle" className="mono" fill="#6B6558">{fmt(o, 0)}</text></g>)}
+            {iRef !== null && iRef >= 0 && <text x={X(iRef)} y={9} fontSize={11} textAnchor="middle" fill="#1F2430">▲</text>}
+            {iBest !== null && iBest >= 0 && iBest !== iRef && <text x={X(iBest)} y={9} fontSize={11} textAnchor="middle" fill="var(--good-text)">◆</text>}
           </svg></td>
           <td className="mono">{fmt(r.reference.mhz[c.name], 0)}{r.best && r.best.mhz[c.name] !== r.reference.mhz[c.name] ? <b className={r.best.mhz[c.name] < r.reference.mhz[c.name] ? 'pm-down' : 'pm-up'}> → {fmt(r.best.mhz[c.name], 0)}</b> : ''}</td>
           <td className="mono">{br?.boosted_by?.length ? <span className="badge v-warn">budget ↑ {br.boosted_by.slice(0, 2).join(', ')}</span>

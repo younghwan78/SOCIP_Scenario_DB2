@@ -134,7 +134,7 @@ function RunForm({ ctx, onDone }: { ctx: Ctx; onDone: (r: RunDetail) => void }) 
           <div className="ax-label">Scenario Type (탐색 대상)</div>
           <div className="ax-scen">
             {Object.entries(byCat).map(([cat, items]) => (
-              <div key={cat}><span className="faint" style={{ fontSize: 11 }}>{cat}</span>
+              <div key={cat}><span className="faint t-caption">{cat}</span>
                 {items.map((c) => <label key={c.scenario_id} className="ax-check"><input type="checkbox" checked={scenarios.includes(c.scenario_id)} onChange={() => setScenarios((s) => toggle(s, c.scenario_id))} />{c.scenario_name} <span className="faint">({c.variant_count})</span></label>)}
               </div>))}
           </div>
@@ -261,11 +261,11 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
       headTitle: `과제 review policy의 전과제 값 대비 (≤ +${refs.policy.power_reference.tolerance_pct}% 유사) · 기준 = ${iqKeepRun ? '화질 유지 최적 (기본 등록)' : '추천'}`,
       sort: (r: VariantResult) => judgePower(baseOf(r), refs.references[r.variant_id], refs.tolerance_pct)?.delta_pct ?? null,
       render: (r: VariantResult) => { const j = judgePower(baseOf(r), refs.references[r.variant_id], refs.tolerance_pct)
-        return j ? <span className="mono">{j.delta_mw >= 0 ? '+' : ''}{fmt(j.delta_mw, 0)} <span className={`badge ${JUDGE_CLASS[j.status]}`} style={{ fontSize: 10.5 }}>{JUDGE_LABEL[j.status]}</span></span> : <span className="faint">—</span> } }] : []),
+        return j ? <span className="mono">{j.delta_mw >= 0 ? '+' : ''}{fmt(j.delta_mw, 0)} <span className={`badge ${JUDGE_CLASS[j.status]}`}>{JUDGE_LABEL[j.status]}</span></span> : <span className="faint">—</span> } }] : []),
     { key: 'save', label: 'baseline 대비', width: 108, align: 'right', firstDir: 1, sort: (r) => (r.recommended ? r.recommended.total_mw - r.baseline.total_mw : 0), render: (r) => r.recommended ? <span className="mono" style={{ color: 'var(--primary-strong)' }}>{fmt(r.recommended.total_mw - r.baseline.total_mw, 1)}</span> : '—' },
     { key: 'opt', label: '절감 option', width: 120, align: 'right', firstDir: 1, sort: (r) => bestOption(r.power_options)?.delta_mw ?? 0,
       title: (r) => { const b = bestOption(r.power_options); return b ? `${b.labels.join(' + ')}\n${OPTION_NOTE}` : (r.power_options?.notes ?? []).join('\n') },
-      render: (r) => { const b = bestOption(r.power_options); return b ? <span className="mono" style={{ color: 'var(--primary-strong)' }}><b>{signed(b.delta_mw)}</b> <span className="faint" style={{ fontSize: 11 }}>{signed(b.delta_pct)}%</span></span> : <span className="faint">—</span> } },
+      render: (r) => { const b = bestOption(r.power_options); return b ? <span className="mono" style={{ color: 'var(--good-text)' }}><b>{signed(b.delta_mw)}</b> <span className="faint t-caption">{signed(b.delta_pct)}%</span></span> : <span className="faint">—</span> } },
     { key: 'range', label: '설계공간 mW', width: 104, title: () => '탐색 조합의 power 분포 (설계공간 범위) — 실측 신뢰구간 아님', align: 'right', firstDir: -1, sort: (r) => r.distribution.total_mw.max - r.distribution.total_mw.min, render: (r) => <span className="mono">{fmt(r.distribution.total_mw.min, 0)}–{fmt(r.distribution.total_mw.max, 0)}</span> },
     { key: 'comp', label: 'Comp', width: 62, align: 'right', firstDir: -1, sort: (r) => r.recommended?.compression.length ?? -1, title: (r) => r.recommended?.compression.join(', '), render: (r) => r.recommended ? `${r.recommended.compression.length}${r.recommended.lossy ? ' L' : ''}` : '—' },
     { key: 'dvfs', label: 'DVFS', width: 170, sort: (r) => levels(r.recommended?.dvfs), render: (r) => <span className="mono faint">{levels(r.recommended?.dvfs) || '—'}</span> },
@@ -278,7 +278,7 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
   ]
   return <>
     <section className="tb-kpis" aria-label="run 요약">
-      {kpis.map(([l, v, n]) => <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint" style={{ fontSize: 11 }}>{n}</div></div>)}
+      {kpis.map(([l, v, n]) => <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint t-caption">{n}</div></div>)}
     </section>
     <div className="toolbar" style={{ gap: 10, flexWrap: 'wrap' }} aria-label="run 범위">
       <span className={`chip ${foreign ? 'mode-warn' : ''}`} title="이 run의 과제(project)">Project {run.project_ref ?? '—'}</span>
@@ -435,7 +435,7 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
               <td className="mono">{fmt(c.bw_mbs, 0)}</td>
               <td className="mono" style={{ color: d && d.total > 0 ? 'var(--del-text)' : undefined }}>{d ? `${d.total >= 0 ? '+' : ''}${fmt(d.total, 1)}` : '—'}</td>
               <td className="mono faint">{c.statistic} ×{c.runtime_scale}</td>
-              <td className="mono" style={{ fontSize: 11 }}>{c.compression.length ? c.compression.map((b) => `${b.replace('PYRAMID_', '')}:${(c.compression_modes?.[b] ?? '').toUpperCase().endsWith('LOSSLESS') ? 'LL' : 'LY'}`).join(' ') : '—'}</td>
+              <td className="mono t-caption">{c.compression.length ? c.compression.map((b) => `${b.replace('PYRAMID_', '')}:${(c.compression_modes?.[b] ?? '').toUpperCase().endsWith('LOSSLESS') ? 'LL' : 'LY'}`).join(' ') : '—'}</td>
               <td className="mono faint">{levels(c.dvfs)}{c.dvfs_raise ? ` (+${c.dvfs_raise})` : ''}</td>
             </tr>
             {tail && total > 5 && <tr><td colSpan={9}><button className="btn tb-mini" onClick={() => setOpen({ ...open, [group!]: !open[group!] })}>
@@ -460,7 +460,7 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
         {v.power_options.notes.length > 0 && <ul className="faint" style={{ margin: 0, paddingLeft: 18, fontSize: 12 }}>{v.power_options.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
         {v.power_options.errors.length > 0 && <div className="err" style={{ fontSize: 12 }}>{v.power_options.errors.map((e) => `${e.key}: ${e.error}`).join(' · ')}</div>}
         {v.power_options.status === 'ok' && <OptionResults results={v.power_options.results} best={v.power_options.best} />}
-        <div className="faint" style={{ fontSize: 11 }}>예측으로 등록하면 이 결과가 예측 현황에 함께 저장되고, 거기서 IQ 평가 상태를 관리합니다.</div>
+        <div className="faint t-caption">예측으로 등록하면 이 결과가 예측 현황에 함께 저장되고, 거기서 IQ 평가 상태를 관리합니다.</div>
       </div>
     </Card>}
     <Card id="ax-spread" title="Power range 원인 (축별)" note="SW · compression · DVFS"><AxisSpread spread={v.axis_spread} /></Card>

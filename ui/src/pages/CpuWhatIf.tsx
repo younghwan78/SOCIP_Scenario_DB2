@@ -283,7 +283,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
     { key: 'k', label: 'knob', width: 380, render: (c) => <span className="mono faint">{caseLabel(c)}</span> },
   ]
   const tile = (label: string, value: string, note: string, tone = '') =>
-    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint" style={{ fontSize: 11 }}>{note}</div></div>
+    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>
   const sched = result?.scheduler
   // scheduling class per task from the sweep range (task_policy as the server resolved it)
   const sweepSched: Record<string, TaskSched | undefined> = Object.fromEntries((result?.range.tasks ?? [])
@@ -336,7 +336,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
       {showInputs && <div className="tb-grid">
         <Card id="cpu-in" title="① 기준" note="적용할 SoC · 비교 기준 (scenario · 측정 profile은 위 입력 요약 줄)" help={CPU_HELP.input}>
           <div className="cpu-step" style={{ display: 'grid', gap: 8 }}>
-            {prof?.origin && prof.origin !== 'physical_capture' && <div className="lib-note warn" style={{ fontSize: 11.5, margin: 0 }}>{prof.origin === 'synthetic' ? '합성 profile — 실기기 측정이 아니므로 결과는 모델 동작 확인용이며 실제 절감 근거가 아닙니다.' : '출처 미상 profile — 측정 방법·장비가 기록되지 않았습니다.'}</div>}
+            {prof?.origin && prof.origin !== 'physical_capture' && <div className="lib-note warn" style={{ fontSize: 'var(--fs-caption)', margin: 0 }}>{prof.origin === 'synthetic' ? '합성 profile — 실기기 측정이 아니므로 결과는 모델 동작 확인용이며 실제 절감 근거가 아닙니다.' : '출처 미상 profile — 측정 방법·장비가 기록되지 않았습니다.'}</div>}
             <label className="cpu-f"><span className="faint">적용할 SoC CPU 구성</span>
               <select value={target} onChange={(e) => { targetPicked.current = true; setTarget(e.target.value) }}>{rankTopologies(inputs.data?.topologies ?? [], prof).map((t) => <option key={t.id} value={t.id}>{t.soc_ref} · v{t.version} · {sortClusters(t.clusters).join(' / ')}{prof?.tasks?.length && clusterCover(t, prof) < 1 ? ' (측정 cluster 불일치)' : ''}</option>)}</select></label>
             {mode === 'rebalance' && <label className="cpu-f" title="같은 측정 profile을 다른 과제의 CPU 구성에도 재분배해 나란히 비교 (MID 구조 변경 영향)"><span className="faint">과제 비교 (선택)</span>
@@ -428,7 +428,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
               return (
                 <tr key={task}>
                   <td className="mono" title={task === '(other)' ? '어느 task에도 매핑되지 않은 cycle (커널 · 다른 프로세스 · 이름 없는 thread). 기본 정책을 유지하며 sweep에서 제외' : undefined}>{task} <span className="faint">({rt?.measured.join('/') ?? prof?.tasks?.find((t) => t.task === task)?.cluster})</span>
-                    {task === '(other)' && <div className="faint" style={{ fontSize: 10.5, fontFamily: 'var(--font)' }}>미매핑 cycle · 기본 정책 유지</div>}</td>
+                    {task === '(other)' && <div className="faint" style={{ fontSize: 'var(--fs-caption)', fontFamily: 'var(--font)' }}>미매핑 cycle · 기본 정책 유지</div>}</td>
                   {clusterNames.map((c) => {
                     const cell = rt?.cells[c]
                     return <td key={c} className={rt?.measured.includes(c) ? 'measured' : ''}>
@@ -442,7 +442,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
                     title={rt?.budget_source === 'stretch' ? 'Timing Budget stage 여유 (측정 배치 시간 × stage stretch) — 값을 넣으면 더 작은 쪽' : undefined}
                     onChange={(ev) => setEdit(task, { budget: ev.target.value })} /></td>
                   <td><input style={{ width: 40 }} value={e.growth} placeholder={String(growth)} onChange={(ev) => setEdit(task, { growth: ev.target.value })} /></td>
-                  <td className="faint" style={{ textAlign: 'left', fontSize: 11 }}>{Object.entries(rt?.policy ?? {}).map(([k, v]) => `${k}=${String(v)}`).join(' ')}{fixed ? ' 고정 (sweep 제외)' : rt ? ` 후보 ${rt.options.length}` : ''}</td>
+                  <td className="faint" style={{ textAlign: 'left', fontSize: 'var(--fs-caption)' }}>{Object.entries(rt?.policy ?? {}).map(([k, v]) => `${k}=${String(v)}`).join(' ')}{fixed ? ' 고정 (sweep 제외)' : rt ? ` 후보 ${rt.options.length}` : ''}</td>
                 </tr>)
             })}</tbody></table></div> : (inputs.data?.profiles.length ?? 0) > 0 && <NoTasks profiles={rankProfiles(inputs.data?.profiles ?? [], ctx).filter((p) => p.tasks?.length)} onPick={setProfile} />}
           <div className="toolbar" style={{ marginTop: 8 }}>
@@ -577,7 +577,7 @@ function CaseDetail({ c, reference, refName, title, clusters, colorOf, budgets, 
                   <div key={String(cpu.cpu)} className="cpu-bar-row" title={`${cpu.busy_ms} ms busy / frame`}>
                     <span className="mono faint">cpu{cpu.cpu}</span>
                     <span className="cpu-bar"><span style={{ width: `${Math.min(100, (100 * cpu.util) / Math.max(1, cl.capacity))}%`, background: colorOf(n) }} /></span>
-                    <span className="mono" style={{ fontSize: 11 }} title={cpu.threads.some((t) => t.includes('#')) ? '#숫자 = 측정 trace의 thread id (TID)' : undefined}>{cpu.threads.length ? cpu.threads.map(threadLabel).join(', ') : <span className="faint">idle</span>}</span>
+                    <span className="mono t-caption" title={cpu.threads.some((t) => t.includes('#')) ? '#숫자 = 측정 trace의 thread id (TID)' : undefined}>{cpu.threads.length ? cpu.threads.map(threadLabel).join(', ') : <span className="faint">idle</span>}</span>
                   </div>))}
               </div>)
           })}

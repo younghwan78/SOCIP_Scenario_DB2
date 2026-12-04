@@ -21,9 +21,9 @@ export function RangeBoxes({ rows, unit, onPick, selected, color = PCOL.total }:
     <div ref={ref} style={{ width: '100%' }}>
       <svg width={labelW + plotW + valW} height={rows.length * rh + 22} role={onPick ? 'group' : 'img'} aria-label={`range ${unit}`}>
         {ticks.map((t) => <g key={t}><line x1={labelW + t * k} x2={labelW + t * k} y1={0} y2={rows.length * rh + 4} stroke="#EFEAE1" />
-          <text x={labelW + t * k} y={rows.length * rh + 16} fontSize={10} fill="#8A8274" textAnchor="middle">{fmt(t, 0)}</text></g>)}
+          <text x={labelW + t * k} y={rows.length * rh + 16} fontSize={11} fill="#8A8274" textAnchor="middle">{fmt(t, 0)}</text></g>)}
         {rows.map((r, i) => {
-          const y = i * rh + 2, d = r.dist, col = r.ok ? color : '#9B1C1C'
+          const y = i * rh + 2, d = r.dist, col = r.ok ? color : 'var(--bad-text)'
           return (
             <g key={r.id} transform={`translate(0,${y})`} style={{ cursor: onPick ? 'pointer' : undefined }} {...(onPick ? pressButton(() => onPick(r.id), `${r.label} 선택`, selected === r.id) : {})}>
               <rect x={0} y={0} width={labelW + plotW + valW} height={rh - 2} fill={selected === r.id ? '#F3EFE8' : 'transparent'} />
@@ -45,7 +45,7 @@ export function RangeBoxes({ rows, unit, onPick, selected, color = PCOL.total }:
         <span className="legend-item"><svg width={24} height={12}><line x1={0} x2={24} y1={6} y2={6} stroke={color} /><rect x={6} y={1} width={12} height={10} fill={color} fillOpacity={0.18} stroke={color} /></svg>조합 × SW 통계 분포 (min·p25·median·p75·max)</span>
         <span className="legend-item"><svg width={12} height={14}><path d="M6,0 l5,7 l-5,7 l-5,-7z" fill="#CC3311" /></svg>최저 power 추천</span>
         <span className="legend-item"><svg width={12} height={12}><circle cx={6} cy={6} r={4} fill="#fff" stroke="#3B3F4A" /></svg>baseline (변경 없음)</span>
-        <span className="legend-item"><span style={{ width: 10, height: 10, background: '#9B1C1C' }} />spec 미달</span>
+        <span className="legend-item"><span style={{ width: 10, height: 10, background: 'var(--bad-text)' }} />spec 미달</span>
       </div>
     </div>
   )
@@ -81,7 +81,7 @@ export function CompositionBars({ rows, onPick, selected }: { rows: { id: string
       <SplitLegend />
       <svg width={labelW + plotW + valW} height={rows.length * rh + 22} role={onPick ? 'group' : 'img'} aria-label="power composition">
         {[0, 0.25, 0.5, 0.75, 1].map((t) => <g key={t}><line x1={labelW + t * hi * k} x2={labelW + t * hi * k} y1={0} y2={rows.length * rh + 4} stroke="#EFEAE1" />
-          <text x={labelW + t * hi * k} y={rows.length * rh + 16} fontSize={10} fill="#8A8274" textAnchor="middle">{fmt(t * hi, 0)}</text></g>)}
+          <text x={labelW + t * hi * k} y={rows.length * rh + 16} fontSize={11} fill="#8A8274" textAnchor="middle">{fmt(t * hi, 0)}</text></g>)}
         {rows.map((r, i) => {
           const p = r.p
           let x = labelW
@@ -98,7 +98,7 @@ export function CompositionBars({ rows, onPick, selected }: { rows: { id: string
           )
         })}
       </svg>
-      <div className="faint" style={{ fontSize: 11 }}>% = CPU / CPU BW / IP / IP BW 비중</div>
+      <div className="faint t-caption">% = CPU / CPU BW / IP / IP BW 비중</div>
     </div>
   )
 }
@@ -123,7 +123,7 @@ export function AxisSpread({ spread }: { spread: Record<string, { min: number; m
           </g>
         ))}
       </svg>
-      <div className="faint" style={{ fontSize: 11 }}>한 축만 움직일 때 total power 폭 (나머지는 목적 통계·baseline)</div>
+      <div className="faint t-caption">한 축만 움직일 때 total power 폭 (나머지는 목적 통계·baseline)</div>
     </div>
   )
 }
@@ -161,7 +161,7 @@ export function BufferSavings({ buffers, selected }: { buffers: BufferRow[]; sel
   const current = buffers.filter((b) => b.current_saving)
   return (
     <div ref={ref}>
-      <div className="faint" style={{ fontSize: 11.5, marginBottom: 4 }}>압축 지원이 IP catalog에 선언된 DMA만 탐색합니다 (port별 supported_compressions 포함){nUnsup ? ` · 미지원 ${nUnsup}개는 회색 — 단독 적용 시 잠재 절감만 표시` : ''}</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>압축 지원이 IP catalog에 선언된 DMA만 탐색합니다 (port별 supported_compressions 포함){nUnsup ? ` · 미지원 ${nUnsup}개는 회색 — 단독 적용 시 잠재 절감만 표시` : ''}</div>
       <svg width={labelW + plotW + valW} height={rows.length * 20} role="img" aria-label="compression savings">
         {rows.map((b, i) => {
           const st = bufferState(b, selected)
@@ -182,7 +182,7 @@ export function BufferSavings({ buffers, selected }: { buffers: BufferRow[]; sel
           )
         })}
       </svg>
-      {current.length > 0 && <div className="faint" style={{ fontSize: 11.5, marginTop: 4 }}>현재 SBWC가 절약 중: {current.map((b) => `${b.buffer} ${fmt(b.current_saving!.saving_mbs, 0)} MB/s · ${fmt(b.current_saving!.saving_mw, 1)} mW`).join(' · ')}
+      {current.length > 0 && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>현재 SBWC가 절약 중: {current.map((b) => `${b.buffer} ${fmt(b.current_saving!.saving_mbs, 0)} MB/s · ${fmt(b.current_saving!.saving_mw, 1)} mW`).join(' · ')}
         {' '}(OFF 반사실, baseline에 이미 반영 — 위 막대는 추가 절감)</div>}
       <div className="legend-row">
         {[['#EA8A4E', '추천 조합에 적용'], ['#F2C9AD', '탐색 (미적용)'], ['#E7DFD2', '상한 제외 (max_buffers)'], ['#D9D4CC', 'DMA 미지원 (탐색 안 함)']].map(([c, l]) =>
@@ -202,9 +202,9 @@ export function IpModes({ rows, results }: { rows: IpModeRow[]; results?: { item
         <thead><tr><th>IP</th><th>DVFS</th><th>현재 mode</th><th title="mW per MP (처리 화소)">unit power</th><th>ppc</th><th>IP power</th><th>대안 mode (unit power · 탐색 결과)</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.node}>
-            <td><b>{r.node.toUpperCase()}</b> <span className="faint mono" style={{ fontSize: 11 }}>{r.hw_name !== r.node.toUpperCase() ? r.hw_name : ''}</span></td>
+            <td><b>{r.node.toUpperCase()}</b> <span className="faint mono t-caption">{r.hw_name !== r.node.toUpperCase() ? r.hw_name : ''}</span></td>
             <td className="mono faint">{r.dvfs_group ?? '—'}</td>
-            <td><span className="badge">{r.mode}</span>{!r.declared && <span className="faint" style={{ fontSize: 11 }}> (mode 미선언)</span>}</td>
+            <td><span className="badge">{r.mode}</span>{!r.declared && <span className="faint t-caption"> (mode 미선언)</span>}</td>
             <td className="mono">{r.unit_power_mw_mp === null ? '—' : `${fmt(r.unit_power_mw_mp, 3)}`}</td>
             <td className="mono">{fmt(r.ppc, 1)}</td>
             <td className="mono">{r.power_mw === null ? '—' : `${fmt(r.power_mw, 1)} mW`}</td>
@@ -219,7 +219,7 @@ export function IpModes({ rows, results }: { rows: IpModeRow[]; results?: { item
             }) : <span className="faint">—</span>}</td>
           </tr>))}</tbody>
       </table>
-      <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>초록 테두리 = 현재 mode를 대체할 수 있다고 선언된 mode(substitutes) → power option으로 재시뮬레이션 · 회색 = 기능/해상도 전용 mode (참고) · → Δ = 추천 조합 대비 단독 적용 결과</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>초록 테두리 = 현재 mode를 대체할 수 있다고 선언된 mode(substitutes) → power option으로 재시뮬레이션 · 회색 = 기능/해상도 전용 mode (참고) · → Δ = 추천 조합 대비 단독 적용 결과</div>
     </div>
   )
 }
@@ -269,7 +269,7 @@ export function Waterfall({ a }: { a: Attribution }) {
               <title>{total ? `${s.label} ${fmt(s.end, 1)} mW` : `${s.category} · ${s.label} ${s.delta >= 0 ? '+' : ''}${fmt(s.delta, 2)} mW`}</title>
               <text x={labelW - 6} y={15} fontSize={11} textAnchor="end" fill="#3B3F4A" className={total ? '' : 'mono'} fontWeight={total ? 600 : 400}>{s.label.length > 26 ? `${s.label.slice(0, 25)}…` : s.label}</text>
               <rect x={xa} y={4} width={Math.max(1.5, xb - xa)} height={14} fill={col} fillOpacity={total ? 0.85 : s.delta < 0 ? 0.55 : 0.9} />
-              <text x={labelW + plotW + 6} y={15} fontSize={11} className="mono" fill={total ? '#3B3F4A' : s.delta < 0 ? '#2F6F68' : '#9B1C1C'}>
+              <text x={labelW + plotW + 6} y={15} fontSize={11} className="mono" fill={total ? '#3B3F4A' : s.delta < 0 ? 'var(--good-text)' : 'var(--bad-text)'}>
                 {total ? fmt(s.end, 1) : `${s.delta >= 0 ? '+' : ''}${fmt(s.delta, 1)}`}</text>
             </g>
           )
@@ -277,7 +277,7 @@ export function Waterfall({ a }: { a: Attribution }) {
       </svg>
       <div className="legend-row">
         {[...new Set(steps.map((s) => s.category))].map((c) => <span key={c} className="legend-item"><span style={{ width: 10, height: 10, background: CAT_COLOR[c] ?? '#9A9387' }} />{c}</span>)}
-        <span className="faint" style={{ fontSize: 11 }}>잔차 {fmt(a.residual_mw, 3)} mW</span>
+        <span className="faint t-caption">잔차 {fmt(a.residual_mw, 3)} mW</span>
       </div>
     </div>
   )

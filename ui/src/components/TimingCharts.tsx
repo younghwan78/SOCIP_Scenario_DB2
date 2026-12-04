@@ -97,7 +97,7 @@ function SlotRow({ stage, P, px, barW, labelW, valW, margin }: { stage: StageRow
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <div style={{ width: labelW, flexShrink: 0 }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>{stage.name}</div>
-        <div className="faint" style={{ fontSize: 11 }}>{sub}</div>
+        <div className="faint t-caption">{sub}</div>
       </div>
       <svg width={barW} height={40} role="img" aria-label={`${stage.name} slot`} style={{ overflow: 'visible', flexShrink: 0 }}>
         <rect x={0} y={6} width={barW} height={28} fill="#F7F4EF" rx={3} />
@@ -127,7 +127,7 @@ function SlotRow({ stage, P, px, barW, labelW, valW, margin }: { stage: StageRow
         {stage.id === 'rt' || stage.id === 'output'
           ? `HW ${fmt(stage.hw_ms, 2)} / ${fmt(stage.budget_ms, 2)}`
           : `SW ${fmt(stage.sw_ms, 2)} + HW ${fmt(stage.hw_ms, 2)}`}
-        <div className="faint" style={{ fontSize: 11 }}>{!stage.feasible ? (piped ? `최장 SW ${fmt(stage.longest_sw_ms ?? 0, 2)} > frame` : 'HW 예산 없음')
+        <div className="faint t-caption">{!stage.feasible ? (piped ? `최장 SW ${fmt(stage.longest_sw_ms ?? 0, 2)} > frame` : 'HW 예산 없음')
           : extraFrames ? `${fmt((used / P) * 100, 0)}% · pipeline → latency +${extraFrames} frame` : `${fmt(stage.fill_pct, 0)}% of ${fmt(P, 2)} ms`}</div>
       </div>
     </div>
@@ -205,7 +205,7 @@ export function ClockChart({ ips, dvfsApplied = true, margin = 0.25 }: { ips: Ip
                 <div style={{ width: labelW, flexShrink: 0, display: 'flex', gap: 6, alignItems: 'baseline' }}>
                   <span style={{ width: 8, height: 8, borderRadius: 2, background: STAGE_COLOR[ip.stage], flexShrink: 0 }} />
                   <b style={{ fontSize: 12 }}>{ip.node.toUpperCase()}</b>
-                  <span className="faint" style={{ fontSize: 11 }}>{ip.stage.toUpperCase()}{ip.cores > 1 ? ` ×${ip.cores}` : ''}{ip.shared_streams > 1 ? ` ⇄${ip.shared_streams}` : ''}{isDriver ? ' ★' : ''}{ip.otf_group ? <span title={`OTF ${ip.otf_group}: domain이 달라도 같은 pixel rate로 연동`}> ⛓{ip.otf_group.replace('otf-', '')}</span> : null}</span>
+                  <span className="faint t-caption">{ip.stage.toUpperCase()}{ip.cores > 1 ? ` ×${ip.cores}` : ''}{ip.shared_streams > 1 ? ` ⇄${ip.shared_streams}` : ''}{isDriver ? ' ★' : ''}{ip.otf_group ? <span title={`OTF ${ip.otf_group}: domain이 달라도 같은 pixel rate로 연동`}> ⛓{ip.otf_group.replace('otf-', '')}</span> : null}</span>
                 </div>
                 <svg width={barW} height={20} style={{ flexShrink: 0 }} role="img" aria-label={`${ip.node} clock`}>
                   <rect x={0} y={1} width={barW} height={18} fill="rgba(255,255,255,0.7)" />
@@ -224,7 +224,7 @@ export function ClockChart({ ips, dvfsApplied = true, margin = 0.25 }: { ips: Ip
       <div className="legend-row" style={{ paddingLeft: labelW + 8 }}>
         <Legend color="#CFC7BA" label={`${rule} rule`} /><Legend color="#2F6F68" label="Timing budget" /><Legend color="#C2410C" label="rule 대비 상승" />
         <span className="legend-item"><span style={{ width: 2, height: 10, background: '#1F2430' }} />자체 필요 clock (DVFS level·domain 공유 전)</span>
-        <span className="faint" style={{ fontSize: 11 }}>배경색 = DVFS domain · ★ = domain level 결정 IP · ⛓n = OTF 연동 그룹 (domain이 달라도 같은 속도 · 시간 = 가장 느린 IP) · ×2 = MFC+MFD 병렬 · ⇄2 = 2 stream 공유</span>
+        <span className="faint t-caption">배경색 = DVFS domain · ★ = domain level 결정 IP · ⛓n = OTF 연동 그룹 (domain이 달라도 같은 속도 · 시간 = 가장 느린 IP) · ×2 = MFC+MFD 병렬 · ⇄2 = 2 stream 공유</span>
         {!dvfsApplied && <span className="badge v-warn" title="DB에 이 SoC의 DVFS table이 없어 level·전압을 정할 수 없습니다 (clock은 필요값 그대로, 전압 기본값)">DVFS table 미연결 — level 없음</span>}
       </div>
     </div>
@@ -283,7 +283,7 @@ export function PowerBw({ report }: { report: TimingReport }) {
         <HBarList title="CPU SW task power (mW)" rows={cpuRows.map(([k, v]) => ({ k, v, c: SW_COLOR }))} max={pMax} unit="mW" />
       </div>
       <HBarList title={`DMA BW by IP / SW (MB/s) · HW ${fmt(bw.hw_mbs, 0)} · SW ${fmt(bw.sw_mbs, 0)}`} rows={bwRows.map((r) => ({ k: r.sw ? `${r.k} (SW)` : r.k.toUpperCase(), v: r.v, c: r.sw ? SW_COLOR : STAGE_COLOR.nrt }))} max={bwMax} unit="MB/s" />
-      <div className="faint" style={{ fontSize: 11 }}>CPU = {p.cpu_model.source} · BW 전력 = MIF (bw_power_coeff) · DVFS: {report.dvfs.applied ? `${report.dvfs.table_ref ?? report.dvfs.tables.join(',')} (전압 반영)` : '미연결 (전압 고정)'}</div>
+      <div className="faint t-caption">CPU = {p.cpu_model.source} · BW 전력 = MIF (bw_power_coeff) · DVFS: {report.dvfs.applied ? `${report.dvfs.table_ref ?? report.dvfs.tables.join(',')} (전압 반영)` : '미연결 (전압 고정)'}</div>
     </div>
   )
 }
@@ -291,9 +291,9 @@ export function PowerBw({ report }: { report: TimingReport }) {
 function Tile({ label, value, note, share, color, strong }: { label: string; value: string; note: string; share?: string; color?: string; strong?: boolean }) {
   return (
     <div className="tb-tile" style={{ borderLeft: color ? `4px solid ${color}` : undefined, background: strong ? 'var(--surface)' : undefined }}>
-      <div className="faint" style={{ fontSize: 11 }}>{label}</div>
+      <div className="faint t-caption">{label}</div>
       <div><span className="mono" style={{ fontSize: 17, fontWeight: 600 }}>{value}</span>{share && <span className="badge" style={{ marginLeft: 6 }}>{share}</span>}</div>
-      <div className="faint" style={{ fontSize: 11, lineHeight: 1.35, overflowWrap: 'anywhere' }} title={note}>{note}</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', lineHeight: 1.35, overflowWrap: 'anywhere' }} title={note}>{note}</div>
     </div>
   )
 }
@@ -310,7 +310,7 @@ function HBarList({ title, rows, max, unit }: { title: string; rows: { k: string
         <div key={r.k} style={{ display: 'flex', alignItems: 'center', gap: 6, height: 18 }}>
           <span style={{ width: labelW, fontSize: 12, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.k}>{r.k}</span>
           <svg width={barW} height={12} style={{ flexShrink: 0 }}><rect x={0} y={1} width={(r.v / max) * barW} height={10} fill={r.c} rx={1} /></svg>
-          <span className="mono" style={{ width: valW, fontSize: 11 }}>{fmt(r.v, r.v < 10 ? 2 : 0)} {unit}</span>
+          <span className="mono" style={{ width: valW, fontSize: 'var(--fs-caption)' }}>{fmt(r.v, r.v < 10 ? 2 : 0)} {unit}</span>
         </div>
       ))}
     </div>
@@ -508,7 +508,7 @@ export function Intervals({ report }: { report: TimingReport }) {
               <span className="mono" style={{ fontSize: 12, color: x.s.ok ? 'var(--primary-strong)' : 'var(--del-text)' }}>
                 {x.s.ok ? '✓' : '✗'} max {fmt(x.s.max_ms, 3)} · min {fmt(x.s.min_ms, 3)} ms (±{fmt(tol * 100, 1)}%)
               </span>
-              {x.s.jitter_ms !== undefined && <span className="mono faint" style={{ fontSize: 11.5 }} title="σ = 판정 구간 간격의 표준편차 · p95 = |간격 − 주기|의 95%ile · drop = 주기의 ~k배 간격이면 k−1 frame 누락 · warm-up = 첫 정상 간격 전 이탈 개수">
+              {x.s.jitter_ms !== undefined && <span className="mono faint t-caption" title="σ = 판정 구간 간격의 표준편차 · p95 = |간격 − 주기|의 95%ile · drop = 주기의 ~k배 간격이면 k−1 frame 누락 · warm-up = 첫 정상 간격 전 이탈 개수">
                 σ {fmt(x.s.jitter_ms ?? null, 3)} · p95/p99 {fmt(x.s.p95_dev_ms ?? null, 3)}/{fmt(x.s.p99_dev_ms ?? null, 3)} ms · 판정 {fmt(x.s.duration_ms ?? null, 0)} ms · drop {x.s.drops ?? 0}{(x.s.drops ?? 0) > 0 ? ' ⚠' : ''} · warm-up {x.s.warmup_observed ?? 0}{x.s.warmup_excluded ? ` (앞 ${x.s.warmup_excluded}개 판정 제외)` : ''}</span>}
               <span className="grow" />
               <span className="mono" style={{ fontSize: 12 }}>latency {fmt(x.lat, 1)} ms ({fmt(x.lf, 2)} frame)</span>
@@ -517,10 +517,10 @@ export function Intervals({ report }: { report: TimingReport }) {
               <rect x={0} y={0} width={plotW} height={H} fill="#FBFAF7" />
               <rect x={0} y={y(t * (1 + tol))} width={plotW} height={Math.max(1, y(t * (1 - tol)) - y(t * (1 + tol)))} fill="#E3EEEB" />
               <line x1={0} x2={plotW} y1={y(t)} y2={y(t)} stroke="#2F6F68" strokeDasharray="4 3" />
-              <text x={plotW - 4} y={y(t) - 4} textAnchor="end" fontSize={10} fill="#2F6F68">target {fmt(t, 3)} ms</text>
+              <text x={plotW - 4} y={y(t) - 4} textAnchor="end" fontSize={11} fill="#2F6F68">target {fmt(t, 3)} ms</text>
               {x.s.values.map((v, i) => {
                 const bad = Math.abs(v - t) > t * tol && i >= (x.s.warmup_excluded ?? 0)
-                return <circle key={i} cx={16 + (i * (plotW - 32)) / Math.max(1, n - 1)} cy={Math.max(5, Math.min(H - 5, y(v)))} r={4.5} fill={bad ? '#7F1D1D' : i < (x.s.warmup_excluded ?? 0) ? '#B8B2A7' : x.c}><title>{`f${i + 1}: ${fmt(v, 3)} ms`}</title></circle>
+                return <circle key={i} cx={16 + (i * (plotW - 32)) / Math.max(1, n - 1)} cy={Math.max(5, Math.min(H - 5, y(v)))} r={4.5} fill={bad ? 'var(--bad-text)' : i < (x.s.warmup_excluded ?? 0) ? '#B8B2A7' : x.c}><title>{`f${i + 1}: ${fmt(v, 3)} ms`}</title></circle>
               })}
             </svg>
           </div>
@@ -562,15 +562,15 @@ export function WhatIf({ rows, current, margin = 0.25 }: { rows: WhatIfRow[]; cu
         <span className="faint">IP: {[...new Set(rows.map((r) => domainOf(r, domain)?.ip).filter(Boolean))].join(', ').toUpperCase()}</span>
       </div>}
       <svg width={plotW + 60} height={H} role="img" aria-label="SW 증가 대비 NRT clock">
-        {[0, 0.25, 0.5, 0.75, 1].map((f) => <g key={f}><line x1={50} x2={plotW + 40} y1={y(max * f)} y2={y(max * f)} stroke="#EFEAE2" /><text x={44} y={y(max * f) + 3} textAnchor="end" fontSize={10} fill="#8A8274">{fmt(max * f, 0)}</text></g>)}
-        {scales.map((s) => <text key={s} x={x(s)} y={H - 6} textAnchor="middle" fontSize={10} fill="#8A8274">×{s.toFixed(1)}</text>)}
-        {rule > 0 && <><line x1={50} x2={plotW + 40} y1={y(rule)} y2={y(rule)} stroke="#7A4B12" strokeDasharray="5 4" /><text x={plotW + 40} y={y(rule) - 4} textAnchor="end" fontSize={10} fill="#7A4B12">{domain ? `${domain} ` : ''}{pct0(margin)} rule {fmt(rule, 0)} MHz</text></>}
-        {be && <><line x1={x(be.scale)} x2={x(be.scale)} y1={16} y2={H - 24} stroke="#7F1D1D" strokeDasharray="2 3" /><text x={x(be.scale) > (plotW + 60) * 0.6 ? x(be.scale) - 4 : x(be.scale) + 4} textAnchor={x(be.scale) > (plotW + 60) * 0.6 ? 'end' : 'start'} y={24} fontSize={10} fill="#7F1D1D">×{be.scale.toFixed(1)}부터 {fmt(be.from, 0)}→{fmt(be.to, 0)} MHz</text></>}
+        {[0, 0.25, 0.5, 0.75, 1].map((f) => <g key={f}><line x1={50} x2={plotW + 40} y1={y(max * f)} y2={y(max * f)} stroke="#EFEAE2" /><text x={44} y={y(max * f) + 3} textAnchor="end" fontSize={11} fill="#8A8274">{fmt(max * f, 0)}</text></g>)}
+        {scales.map((s) => <text key={s} x={x(s)} y={H - 6} textAnchor="middle" fontSize={11} fill="#8A8274">×{s.toFixed(1)}</text>)}
+        {rule > 0 && <><line x1={50} x2={plotW + 40} y1={y(rule)} y2={y(rule)} stroke="#7A4B12" strokeDasharray="5 4" /><text x={plotW + 40} y={y(rule) - 4} textAnchor="end" fontSize={11} fill="#7A4B12">{domain ? `${domain} ` : ''}{pct0(margin)} rule {fmt(rule, 0)} MHz</text></>}
+        {be && <><line x1={x(be.scale)} x2={x(be.scale)} y1={16} y2={H - 24} stroke="var(--bad-text)" strokeDasharray="2 3" /><text x={x(be.scale) > (plotW + 60) * 0.6 ? x(be.scale) - 4 : x(be.scale) + 4} textAnchor={x(be.scale) > (plotW + 60) * 0.6 ? 'end' : 'start'} y={24} fontSize={11} fill="var(--bad-text)">×{be.scale.toFixed(1)}부터 {fmt(be.from, 0)}→{fmt(be.to, 0)} MHz</text></>}
         {lines.map((l) => {
           const pts = rows.filter((r) => r.statistic === l.stat && r.eis === l.eis && clockOf(r) !== null).sort((a, b) => a.scale - b.scale)
           return <g key={`${l.stat}${l.eis}`}>
             <polyline points={pts.map((r) => `${x(r.scale)},${y(clockOf(r) ?? 0)}`).join(' ')} fill="none" stroke={l.c} strokeWidth={2.2} strokeDasharray={l.dash} />
-            {pts.filter((r) => r.verdict.status === 'fail').map((r) => <circle key={r.scale} cx={x(r.scale)} cy={y(clockOf(r) ?? 0)} r={4} fill="#7F1D1D"><title>{`fail: ${r.verdict.reasons[0] ?? ''}`}</title></circle>)}
+            {pts.filter((r) => r.verdict.status === 'fail').map((r) => <circle key={r.scale} cx={x(r.scale)} cy={y(clockOf(r) ?? 0)} r={4} fill="var(--bad-text)"><title>{`fail: ${r.verdict.reasons[0] ?? ''}`}</title></circle>)}
           </g>
         })}
         {cur && <circle cx={x(cur.scale)} cy={y(clockOf(cur) ?? 0)} r={6} fill="#1F2430" stroke="#FFFFFF" strokeWidth={2} />}
@@ -580,7 +580,7 @@ export function WhatIf({ rows, current, margin = 0.25 }: { rows: WhatIfRow[]; cu
         <span className="legend-item"><span style={{ width: 18, borderTop: '2px dashed #C2410C' }} />max · EIS off</span>
         <span className="legend-item"><span style={{ width: 18, borderTop: '3px solid #2F6F68' }} />mean · EIS on</span>
         <span className="legend-item"><span style={{ width: 18, borderTop: '2px dashed #2F6F68' }} />mean · EIS off</span>
-        <span className="legend-item"><span style={{ width: 8, height: 8, borderRadius: 4, background: '#7F1D1D' }} />fail</span>
+        <span className="legend-item"><span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--bad-text)' }} />fail</span>
         <span className="legend-item faint">계단 = DVFS level (필요 clock이 level을 조금만 넘어도 다음 level)</span>
       </div>
       {cur && <div className="mono" style={{ fontSize: 12, marginTop: 4 }}>현재 {current.statistic} · EIS {current.eis ? 'on' : 'off'} · ×{current.scale.toFixed(1)} → {curD
@@ -602,12 +602,12 @@ export function FleetRank({ rows, onPick, limit, margin = 0.25 }: { rows: FleetR
   const x = (v: number) => (v / max) * plotW
   return (
     <div ref={ref} style={{ display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', gap: 8, fontSize: 11 }} className="faint">
+      <div style={{ display: 'flex', gap: 8, fontSize: 'var(--fs-caption)' }} className="faint">
         <span style={{ width: labelW }}>Variant</span><span style={{ width: plotW }}>NRT 필요 clock (MHz) · ○ {pct0(margin)} rule → ● timing budget</span>
         <span style={{ width: swW }}>NRT SW / period</span><span style={{ width: valW }}>배율 · level</span>
       </div>
       {data.map(({ r, rule, set, sw }) => {
-        const color = r.verdict.status === 'fail' ? '#7F1D1D' : set > rule * 1.05 ? '#C2410C' : '#2F6F68'
+        const color = r.verdict.status === 'fail' ? 'var(--bad-text)' : set > rule * 1.05 ? 'var(--warn-text)' : 'var(--good-text)'
         return (
           <button key={r.variant_id} className="tb-rank-row" onClick={() => onPick(r.variant_id)} title={`${r.variant_id} · ${r.verdict.reasons[0] ?? r.verdict.status}`}>
             <span className="mono" style={{ width: labelW, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.variant_id.replace(/^cam-rec-/, '')}</span>
@@ -622,7 +622,7 @@ export function FleetRank({ rows, onPick, limit, margin = 0.25 }: { rows: FleetR
           </button>
         )
       })}
-      <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>axis 0–{fmt(max, 0)} MHz · 정렬 = 배율 내림차순 · 행 클릭 = variant 상세</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>axis 0–{fmt(max, 0)} MHz · 정렬 = 배율 내림차순 · 행 클릭 = variant 상세</div>
     </div>
   )
 }

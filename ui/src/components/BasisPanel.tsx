@@ -162,7 +162,7 @@ function TrialView({ basis, disabled, onPromoted }: { basis: ModelBasis; disable
     {items.length > 0 && <>
       <div className="faint" style={{ fontSize: 12, margin: '4px 0' }}>{ok.length}/{items.length} 완료 · 건너뜀 {items.filter((x) => x.status === 'skipped').length} · 실패 {items.filter((x) => x.status === 'error').length}
         {deltas.length > 0 && <> · Δ 합 <b className="mono">{fmt(deltas.reduce((a, b) => a + b, 0), 1)} mW</b> · 범위 {fmt(Math.min(...deltas), 1)} ~ {fmt(Math.max(...deltas), 1)} mW</>}</div>
-      <div className="table-x" style={{ maxHeight: 280 }}><table className="tb-mini-table" style={{ fontSize: 11.5 }}>
+      <div className="table-x" style={{ maxHeight: 280 }}><table className="tb-mini-table">
         <thead><tr><th>Scenario</th><th>Variant</th><th>현재 mW</th><th>{basis.code} mW</th><th>Δ mW</th><th>상태</th></tr></thead>
         <tbody>{items.map((x) => <tr key={x.prediction_id}>
           <td className="mono faint">{x.scenario_id}</td><td className="mono">{x.variant_id}</td>

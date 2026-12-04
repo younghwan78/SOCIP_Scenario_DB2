@@ -85,7 +85,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
     { key: 'risk', label: 'Risk', width: 70, firstDir: -1, sort: (r) => { const x = risk.find((y) => y.row.id === r.id); return x ? ({ high: 3, med: 2, low: 1, ok: 0 } as Record<RiskLevel, number>)[x.level] * 100 + x.score : 0 },
       title: (r) => risk.find((y) => y.row.id === r.id)?.risks.map((x) => `[${KIND_LABEL[x.kind]}] ${x.text}`).join('\n') ?? '',
       render: (r) => { const x = risk.find((y) => y.row.id === r.id); return x ? <span className={`badge ${RISK_CLASS[x.level]}`}>{RISK_LABEL[x.level]}</span> : null } },
-    { key: 'tot', label: 'Power mW', width: 200, align: 'right', firstDir: -1, sort: (r) => r.power.total_mw, render: (r) => <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><SplitBar p={r.power} width={70} /><b className="mono">{fmt(r.power.total_mw, 1)}</b><span className="mono faint" style={{ fontSize: 11 }} title={batteryNote(battery)}>{maText(r.power.total_mw, battery)}</span><ProvBadge prov={regProv(r)} compact /></span> },
+    { key: 'tot', label: 'Power mW', width: 200, align: 'right', firstDir: -1, sort: (r) => r.power.total_mw, render: (r) => <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><SplitBar p={r.power} width={70} /><b className="mono">{fmt(r.power.total_mw, 1)}</b><span className="mono faint t-caption" title={batteryNote(battery)}>{maText(r.power.total_mw, battery)}</span><ProvBadge prov={regProv(r)} compact /></span> },
     { key: 'cpu', label: 'CPU', width: 62, align: 'right', firstDir: -1, sort: (r) => r.power.cpu_mw, render: (r) => fmt(r.power.cpu_mw, 0) },
     { key: 'hw', label: 'HW', width: 62, align: 'right', firstDir: -1, sort: (r) => r.power.hw_mw, render: (r) => fmt(r.power.hw_mw, 0) },
     { key: 'bwip', label: 'IP BW', width: 70, align: 'right', firstDir: -1, sort: (r) => r.power.bw_ip_mw ?? r.power.bw_mw, render: (r) => fmt(r.power.bw_ip_mw ?? r.power.bw_mw, 0) },
@@ -95,7 +95,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
     { key: 'opt', label: '절감 option (IQ)', width: 190, align: 'right', firstDir: 1, sort: (r) => r.power_options?.best?.delta_mw ?? 0,
       hint: (r) => r.power_options?.best ? `${r.power_options.best.labels.join(' + ')}\n${r.power_options.results.length}개 조합 · ${OPTION_NOTE}` : (r.power_options?.notes ?? []).join('\n'),
       render: (r) => { const po = r.power_options; const b = po?.best
-        if (b) return <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><b className="mono" style={{ color: 'var(--primary-strong)' }}>{signed(b.delta_mw)}</b><span className="faint mono" style={{ fontSize: 11 }}>{signed(b.delta_pct)}%</span><ReviewBadge status={b.review_status} /></span>
+        if (b) return <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><b className="mono" style={{ color: 'var(--good-text)' }}>{signed(b.delta_mw)}</b><span className="faint mono t-caption">{signed(b.delta_pct)}%</span><ReviewBadge status={b.review_status} /></span>
         if (!po || po.status === 'not_explored') return <span className="faint" title="power option 미탐색 — 상단 안내 참고">·</span>
         return <span className="faint">—</span> } },
     { key: 'range', label: 'range mW', width: 100, align: 'right', firstDir: -1, sort: (r) => (r.distribution ? r.distribution.total_mw.max - r.distribution.total_mw.min : 0), render: (r) => r.distribution ? <span className="mono">{fmt(r.distribution.total_mw.min, 0)}–{fmt(r.distribution.total_mw.max, 0)}</span> : '—' },
@@ -150,7 +150,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
               : '비교할 직전 예측 없음'],
             ['사람 선택', `${rows.filter((r) => r.selected_by === 'user').length}`, '추천 외 조합 (사유 기록)'],
             ['Power option', `${withOpt.length}`, withOpt.length ? `최대 절감 ${fmt(Math.min(...optBest), 1)} ~ ${fmt(Math.max(...optBest), 1)} mW · IQ 평가 대상` : 'variant 아님 · IQ 평가 대상']].map(([l, v, n]) =>
-            <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint" style={{ fontSize: 11 }}>{n}</div></div>)}
+            <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint t-caption">{n}</div></div>)}
         </section>
         <SectionNav />
         <div className="tb-grid">
@@ -205,7 +205,7 @@ function ChangeCard({ row }: { row: BoardRow }) {
           <table className="tb-mini-table"><thead><tr><th>원인</th><th>ΔmW</th></tr></thead>
             <tbody>{Object.entries(a.by_category).map(([k, v]) => <tr key={k}><td>{k}</td><td className="mono">{v >= 0 ? '+' : ''}{fmt(v, 1)}</td></tr>)}</tbody></table>
           <table className="tb-mini-table"><thead><tr><th>입력 변경</th><th>이전 → 현재</th></tr></thead>
-            <tbody>{a.context_changes.map((x) => <tr key={x.item}><td>{x.item}</td><td className="mono" style={{ fontSize: 11 }}>{show(x.old)} → {show(x.new)}</td></tr>)}</tbody></table>
+            <tbody>{a.context_changes.map((x) => <tr key={x.item}><td>{x.item}</td><td className="mono t-caption">{show(x.old)} → {show(x.new)}</td></tr>)}</tbody></table>
         </div>
       </div>}
     </Card>
@@ -220,7 +220,7 @@ function ChangeCard({ row }: { row: BoardRow }) {
             <td className="mono faint">{x.created_at?.slice(0, 16).replace('T', ' ')}</td>
             <td>{x.selected_by_user ?? '—'}</td>
             <td><span className={`badge ${x.status === 'current' ? 'v-ok' : ''}`}>{x.status}</span></td>
-            <td className="mono">{fmt(x.total_mw, 1)}</td><td><Hint label="등록 사유" text={x.reason}>{x.selection_rule}</Hint></td><td className="mono faint" style={{ fontSize: 11 }}>{x.run_id}</td>
+            <td className="mono">{fmt(x.total_mw, 1)}</td><td><Hint label="등록 사유" text={x.reason}>{x.selection_rule}</Hint></td><td className="mono faint t-caption">{x.run_id}</td>
           </tr>))}</tbody>
       </table>
     </Card>
@@ -268,12 +268,12 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
   return (
     <Card id="pr-risk" title="① Risk · Focus — 고객 성능/발열 목표 대비" defaultWide minHeight={200}
       note={`성능 = fps 유지 (timing 판정 · ${refs?.policy.throughput_model === 'pipelined' ? 'pipeline buffering 기준' : 'stage 기준'}) · SW 여유 / 소비전류 = ${pr ? `전과제 대비 (≤ +${pr.tolerance_pct}% 유사)` : target ? `목표 ${target.toFixed(0)} mW (${maText(target, battery)})` : '목표 미설정 → 상대 비교'} / 신뢰도 = 실측 · sim 검증 · range · 발열은 열 모델·동등 실측 없이 PASS 판정하지 않음 (power = 대리 지표)`}>
-      {pr?.source_note && <div className="faint" style={{ fontSize: 11.5, marginBottom: 4 }}>전과제 값: {pr.project_ref ?? '직접 지정'} · {pr.source_note}</div>}
+      {pr?.source_note && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>전과제 값: {pr.project_ref ?? '직접 지정'} · {pr.source_note}</div>}
       {coverage.targets !== null && <div className="faint" style={{ fontSize: 12, marginBottom: 4 }}>
         평가 대상 variant {coverage.targets} = 등록 {coverage.targets - coverage.unregistered.length} + <b style={{ color: coverage.unregistered.length ? 'var(--del-text)' : undefined }}>미등록 {coverage.unregistered.length}</b>
         {coverage.freshChecked && <> · 등록 중 입력 변경(stale) <b style={{ color: coverage.stale ? 'var(--del-text)' : undefined }}>{coverage.stale}</b></>}
         {coverage.unregistered.length > 0 && <details style={{ display: 'inline-block', marginLeft: 8 }}><summary>미등록 목록</summary>
-          <div className="mono" style={{ fontSize: 11 }}>{coverage.unregistered.map(([s, v]) => `${s} / ${v}`).join(' · ')}</div>
+          <div className="mono t-caption">{coverage.unregistered.map(([s, v]) => `${s} / ${v}`).join(' · ')}</div>
           <div>조합 탐색에서 실행 · 등록하면 위험 판정에 포함됩니다 (미등록 = 미평가, 통과 아님).</div></details>}
       </div>}
       {staleRows > 0 && <div className="lib-note warn" style={{ marginBottom: 6 }}>{staleRows}건은 이전 판정 기준(stage)으로 등록된 예측입니다 — 과제 기준은 pipeline buffering. 조합 탐색을 다시 실행해 등록하세요.</div>}
@@ -289,10 +289,10 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
         <tbody>{shown.map((x) => (
           <tr key={x.row.id} {...pressRow(() => onPick(x.row.id))} style={{ cursor: 'pointer' }}>
             <td><span className={`badge ${RISK_CLASS[x.level]}`}>{RISK_LABEL[x.level]}</span></td>
-            <td className="mono" style={{ fontSize: 12 }}>{short(x.row.variant_id)}<div className="faint" style={{ fontSize: 10.5 }}>{x.row.scenario_id} · {fmt(x.row.fps, 0)} fps</div></td>
-            <td className="mono" style={{ textAlign: 'right' }}>{fmt(x.row.power.total_mw, 0)} mW<div className="faint" style={{ fontSize: 10.5 }}>{maText(x.row.power.total_mw, battery)}</div></td>
+            <td className="mono" style={{ fontSize: 12 }}>{short(x.row.variant_id)}<div className="faint t-caption">{x.row.scenario_id} · {fmt(x.row.fps, 0)} fps</div></td>
+            <td className="mono" style={{ textAlign: 'right' }}>{fmt(x.row.power.total_mw, 0)} mW<div className="faint t-caption">{maText(x.row.power.total_mw, battery)}</div></td>
             <td className="mono" style={{ textAlign: 'right', color: (x.gap_mw ?? -1) > 0 ? 'var(--del-text)' : undefined }}>{x.gap_mw === null ? '—' : `${x.gap_mw > 0 ? '+' : ''}${x.gap_mw.toFixed(0)}`}
-              {x.judge && <div><span className={`badge ${JUDGE_CLASS[x.judge.status]}`} style={{ fontSize: 10.5 }}>{JUDGE_LABEL[x.judge.status]}</span></div>}</td>
+              {x.judge && <div><span className={`badge ${JUDGE_CLASS[x.judge.status]}`}>{JUDGE_LABEL[x.judge.status]}</span></div>}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{fmt(x.row.bw_mbs / 1000, 2)} GB/s</td>
             <td style={{ fontSize: 12 }}>{x.dominant.part} {(100 * x.dominant.share).toFixed(0)}%</td>
             <td style={{ minWidth: 340 }}><ul className="risk-list">{x.risks.length ? x.risks.map((k) => <li key={k.text}><span className="rk">{KIND_LABEL[k.kind]}</span><span>{k.text}</span></li>) : <li className="faint">—</li>}</ul></td>
@@ -302,7 +302,7 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
           </tr>))}</tbody>
       </table></div>
       {listed.length > 10 && <button className="btn tb-mini" style={{ marginTop: 6 }} onClick={() => setShowAll((v) => !v)}>{showAll ? '상위 10건만' : `전체 ${listed.length}건 보기`}</button>}
-      <div className="faint" style={{ fontSize: 11.5, marginTop: 6 }}>목표 = 고객사 성능/발열 scenario를 만족하는 power 상한. 위험 행만 표시 (양호는 상위 3건). 목표를 만족하면서 power를 더 줄일 수 있는 조건은 조합 탐색의 “화질·성능 유지” 범위에서 확인.</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>목표 = 고객사 성능/발열 scenario를 만족하는 power 상한. 위험 행만 표시 (양호는 상위 3건). 목표를 만족하면서 power를 더 줄일 수 있는 조건은 조합 탐색의 “화질·성능 유지” 범위에서 확인.</div>
     </Card>
   )
 }

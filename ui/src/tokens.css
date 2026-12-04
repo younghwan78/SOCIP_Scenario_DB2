@@ -2,7 +2,9 @@
  * New and touched screens use these instead of inline font sizes, gaps and colour literals; a dark theme
  * (or the in-house design system) redefines the tokens instead of a thousand call sites. */
 :root {
-  /* type scale: body 13 px and auxiliary 12 px are the floor (nothing that carries meaning below 12) */
+  /* type scale (V-06): 11 · 12 · 13 · 14 · 16 · 20. Body 13 px and auxiliary 12 px are the floor for text;
+     --fs-mini (11 px) is only for badges, keyboard hints, chips, counts and chart ticks. Diagram areas keep their sizes. */
+  --fs-mini: 11px;
   --fs-caption: 12px;
   --fs-body: 13px;
   --fs-lead: 14px;
@@ -14,6 +16,22 @@
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-5: 24px;
+  /* control heights (V-09): sm 26 · md 32 · lg 40 */
+  --ctl-sm: 26px;
+  --ctl-md: 32px;
+  --ctl-lg: 40px;
+  /* status (V-08): text · soft ground · line, one set per meaning (--warn-text and --warn-soft are in styles.css).
+     theme.css (#161) defines the same values; either file alone carries them. */
+  --good-text: #1E6B3A;
+  --good-soft: #E1F1E6;
+  --good-line: #A9CDBF;
+  --bad-text: #B42318;
+  --bad-soft: #FBEAE7;
+  --bad-line: #F0C5BE;
+  --warn-line: #F0D29B;
+  --info-text: #26406B;
+  --info-soft: #E7ECF5;
+  --info-line: #C9D5EA;
   /* chart colours: power components (colour-blind safe) */
   --chart-total: #4A5160;
   --chart-cpu: #0072B2;
@@ -41,8 +59,11 @@
 .row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .row-1 { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
 .row-end { justify-content: flex-end; }
-.t-caption { font-size: var(--fs-caption); }
-.t-body { font-size: var(--fs-body); }
+/* type utilities replace inline font sizes, so they keep inline precedence (!important, as Bootstrap's do):
+   a class such as .faint or .mono in a more specific rule must not win back the old size */
+.t-mini { font-size: var(--fs-mini) !important; }
+.t-caption { font-size: var(--fs-caption) !important; }
+.t-body { font-size: var(--fs-body) !important; }
 
 /* Hint: an explanation that keyboard and touch can reach (focusable trigger, aria-describedby).
  * The popover is portalled to <body> with fixed coordinates (Hint.tsx), so it is never clipped by a scrolling card. */

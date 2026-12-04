@@ -157,7 +157,7 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
       {kpis.map(([l, v, n, cls, prov]) => (
         <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}{prov && <> <ProvBadge prov={prov} compact /></>}</div>
           <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div>
-          <div style={{ fontSize: 11 }}>{cls ? <span className={`badge ${cls}`}>{n}</span> : <span className="faint">{n}</span>}</div></div>))}
+          <div className="t-caption">{cls ? <span className={`badge ${cls}`}>{n}</span> : <span className="faint">{n}</span>}</div></div>))}
     </section>
     <Card id="cal-split" title={`${short(d.variant_id)} — CPU · IP · BW 예측 vs 실측`} note={`rail 합 ${fmt(d.measured.rail_total_mw, 1)} mW · 미귀속 ${fmt(d.unexplained_mw, 1)} mW · rail map ${d.rail_domain_map_ref ?? '이름 규칙'}`} defaultWide>
       <SplitChart d={d} />
@@ -269,7 +269,7 @@ function RailTable({ rails }: { rails: Rail[] }) {
     <table className="tb-mini-table" style={{ width: '100%' }}>
       <thead><tr><th>rail</th><th>구분</th><th>mW</th><th /></tr></thead>
       <tbody>{rails.map((r) => (
-        <tr key={r.rail}><td className="mono" style={{ fontSize: 11 }}>{r.rail}</td><td>{CAT_LABEL[r.category]}</td>
+        <tr key={r.rail}><td className="mono t-caption">{r.rail}</td><td>{CAT_LABEL[r.category]}</td>
           <td className="mono">{fmt(r.power_mw, 1)}</td>
           <td style={{ width: 120 }}><svg width={110} height={8} aria-hidden="true"><rect width={(r.power_mw / hi) * 110} height={8} fill={CAT_COLOR[r.category]} /></svg></td></tr>))}</tbody>
     </table>

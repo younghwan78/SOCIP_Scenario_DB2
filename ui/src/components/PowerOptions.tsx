@@ -25,7 +25,7 @@ function Causes({ by }: { by: Record<string, number> }) {
   const top = Object.entries(by).filter(([, v]) => Math.abs(v) >= 0.05).slice(0, 3)
   if (!top.length) return <span className="faint">—</span>
   return <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>{top.map(([k, v]) =>
-    <span key={k} className="mono" style={{ fontSize: 11 }}><i className="ax-dot" style={{ background: CAT_COLOR[k] ?? '#9A9387' }} />{k} {signed(v)}</span>)}</span>
+    <span key={k} className="mono t-caption"><i className="ax-dot" style={{ background: CAT_COLOR[k] ?? '#9A9387' }} />{k} {signed(v)}</span>)}</span>
 }
 
 export const OPTION_NOTE = 'Δ = option 적용 후 compression·DVFS를 다시 탐색한 최저 power − variant 추천 조합 · raw Δ = baseline끼리 (option 자체 효과)'
@@ -40,7 +40,7 @@ export function OptionResults({ results, best }: { results: OptionResult[]; best
         <tbody>{results.map((r) => (
           <tr key={r.key} className={r.key === best ? 'selected' : ''} title={r.key}>
             <td>{r.labels.join(' + ')}</td>
-            <td className="faint" style={{ fontSize: 11 }}>{r.kinds.map((k) => KIND[k] ?? k).join(', ')}</td>
+            <td className="faint t-caption">{r.kinds.map((k) => KIND[k] ?? k).join(', ')}</td>
             <td className="mono" style={{ color: (r.delta_mw ?? 0) < 0 ? 'var(--primary-strong)' : (r.delta_mw ?? 0) > 0 ? 'var(--del-text)' : undefined }}><b>{signed(r.delta_mw)}</b></td>
             <td className="mono">{r.delta_pct === null ? '—' : `${signed(r.delta_pct)}%`}</td>
             <td className="mono faint">{signed(r.raw_delta_mw)}</td>
@@ -48,7 +48,7 @@ export function OptionResults({ results, best }: { results: OptionResult[]; best
             {fixedCol && <td className="mono">{r.effect_given_fixed == null ? <span className="faint">—</span> : signed(r.effect_given_fixed)}</td>}
             <td><Causes by={r.attribution.by_category} /></td>
             <td><Hint label="spec 판정 사유" text={r.spec_reasons.join('\n')}><span className={`badge ${r.spec_ok ? 'v-ok' : 'v-fail'}`}>{r.spec_ok ? 'OK' : 'Fail'}</span></Hint></td>
-            <td>{r.review_status ? <ReviewBadge status={r.review_status} /> : <span className="faint" style={{ fontSize: 11 }}>{r.iq_eval === 'required' ? '평가 필요' : '—'}</span>}</td>
+            <td>{r.review_status ? <ReviewBadge status={r.review_status} /> : <span className="faint t-caption">{r.iq_eval === 'required' ? '평가 필요' : '—'}</span>}</td>
           </tr>))}</tbody>
       </table>
     </div>
@@ -94,10 +94,10 @@ export function OptionReviewPanel({ row, onChanged }: { row: BoardRow; onChanged
         <thead><tr><th>Option</th><th>변경</th><th>IQ 상태</th><th>범위</th><th>메모</th><th /></tr></thead>
         <tbody>{po.items.map((i) => (
           <tr key={i.key} className={edit === i.key ? 'selected' : ''}>
-            <td>{i.label} <span className="faint" style={{ fontSize: 11 }}>{KIND[i.kind]}</span></td>
-            <td className="mono faint" style={{ fontSize: 11 }}>{itemDetail(i)}</td>
+            <td>{i.label} <span className="faint t-caption">{KIND[i.kind]}</span></td>
+            <td className="mono faint t-caption">{itemDetail(i)}</td>
             <td><ReviewBadge status={i.review.status} /></td>
-            <td className="faint" style={{ fontSize: 11 }}>{i.review.scope === 'variant' ? '이 variant' : i.review.scope === 'scenario' ? 'scenario 전체' : '—'}</td>
+            <td className="faint t-caption">{i.review.scope === 'variant' ? '이 variant' : i.review.scope === 'scenario' ? 'scenario 전체' : '—'}</td>
             <td style={{ fontSize: 12 }}>{i.review.note ?? ''}</td>
             <td><button className="btn sm" onClick={() => open(i.key)}>상태 변경</button></td>
           </tr>))}</tbody>
@@ -115,7 +115,7 @@ export function OptionReviewPanel({ row, onChanged }: { row: BoardRow; onChanged
           <button className="btn" onClick={() => setEdit(undefined)}>취소</button>
           {err && <span className="err" style={{ margin: 0 }}>{err}</span>}
         </div>)}
-      <div className="faint" style={{ fontSize: 11 }}>채택해도 variant는 바뀌지 않습니다. 정식 적용은 authoring에서 variant의 design_conditions(knob) 또는 node sim mode로 반영합니다.</div>
+      <div className="faint t-caption">채택해도 variant는 바뀌지 않습니다. 정식 적용은 authoring에서 variant의 design_conditions(knob) 또는 node sim mode로 반영합니다.</div>
     </div>
   )
 }

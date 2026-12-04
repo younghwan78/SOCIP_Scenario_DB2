@@ -68,9 +68,9 @@ export function RebalanceWhy({ r, mode, onMode }: { r: CpuRebalance; mode: 'off'
               <td className="mono" style={{ textAlign: 'right' }}>{b ? s1(b.delta_sw_ms, 2) : '—'}</td>
               <td className="mono" style={{ textAlign: 'right', color: b && b.slack_ms < 0 ? 'var(--del-text)' : undefined }}>{b ? fmt(b.slack_ms, 2) : '—'}</td>
               <td className="mono" style={{ textAlign: 'right' }}>{b?.extra_latency_frames ? `+${b.extra_latency_frames} frame` : '—'}</td>
-              <td className="faint" style={{ fontSize: 11 }}>{s.tasks.map((t) => t.task).join(', ')}</td></tr> })}</tbody></table>}
-        {tc && tc.unmatched_tasks.length > 0 && <div className="faint" style={{ fontSize: 11 }}>Timing Budget SW 중 CPU profile에 없는 task: {tc.unmatched_tasks.join(', ')} (제약 미적용)</div>}
-        {r.dsu_model?.mode === 'measured' && <div className="faint" style={{ fontSize: 11 }}>DSU = 측정 residency 고정 (배치와 무관) — cluster OPP를 따라가는 효과는 DSU 동기화(가정) 카드에서 vote로 실험하세요.</div>}
+              <td className="faint t-caption">{s.tasks.map((t) => t.task).join(', ')}</td></tr> })}</tbody></table>}
+        {tc && tc.unmatched_tasks.length > 0 && <div className="faint t-caption">Timing Budget SW 중 CPU profile에 없는 task: {tc.unmatched_tasks.join(', ')} (제약 미적용)</div>}
+        {r.dsu_model?.mode === 'measured' && <div className="faint t-caption">DSU = 측정 residency 고정 (배치와 무관) — cluster OPP를 따라가는 효과는 DSU 동기화(가정) 카드에서 vote로 실험하세요.</div>}
       </div>
     </Card>
   )

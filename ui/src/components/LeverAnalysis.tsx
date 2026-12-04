@@ -85,8 +85,8 @@ function Tile({ title, sub, mw, bw, delta, pct, battery, color, dashed }: {
       <div className="lever-tile-h">{title}</div>
       <div><span className="mono lever-tile-v">{fmt(mw, 1)}</span> mW <span className="faint">{maText(mw, battery)}</span></div>
       {delta !== undefined && <div className="mono" style={{ color: delta < 0 ? 'var(--primary-strong)' : 'var(--del-text)', fontSize: 12 }}>{signed(delta)} mW ({signed(pct)}%)</div>}
-      {bw !== undefined && <div className="faint mono" style={{ fontSize: 11 }}>{fmt(bw / 1000, 2)} GB/s</div>}
-      <div className="faint" style={{ fontSize: 11, lineHeight: 1.3 }} title={sub}>{sub}</div>
+      {bw !== undefined && <div className="faint mono t-caption">{fmt(bw / 1000, 2)} GB/s</div>}
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', lineHeight: 1.3 }} title={sub}>{sub}</div>
     </div>
   )
 }
@@ -134,9 +134,9 @@ function PathChart({ steps }: { steps: LeverStep[] }) {
               <text x={labelW - 6} y={14} fontSize={11} textAnchor="end" fill="#3B3F4A" fontWeight={total ? 600 : 400}>{r.label.length > 28 ? `${r.label.slice(0, 27)}…` : r.label}</text>
               <rect x={xa} y={4} width={Math.max(1.5, xb - xa)} height={13} fill={col} fillOpacity={total ? 0.75 : 0.85} />
               {!total && i > 0 && <line x1={X(r.start)} x2={X(r.start)} y1={ys[i - 1] - ys[i] + 17} y2={4} stroke="#B9B2A6" strokeDasharray="2 2" />}
-              <text x={labelW + plotW + 6} y={14} fontSize={11} className="mono" fill={total ? '#3B3F4A' : r.end < r.start ? '#174D47' : '#7F1D1D'}>
+              <text x={labelW + plotW + 6} y={14} fontSize={11} className="mono" fill={total ? '#3B3F4A' : r.end < r.start ? 'var(--good-text)' : 'var(--bad-text)'}>
                 {total ? fmt(r.end, 1) : signed(r.end - r.start, 1)}</text>
-              {r.note && <text x={labelW - 6} y={rh + 7} fontSize={10} fill="#8A8274" textAnchor="end">↳ {r.note}</text>}
+              {r.note && <text x={labelW - 6} y={rh + 7} fontSize={11} fill="#8A8274" textAnchor="end">↳ {r.note}</text>}
             </g>
           )
         })}
@@ -173,11 +173,11 @@ function Distribution({ la, measured, picked }: { la: LeverAnalysis; measured?: 
       <svg width={labelW + plotW + padR} height={h} role="img" aria-label="design-space power distribution">
         {band && <g>
           <rect x={X(base + band[0])} y={top - 4} width={Math.max(1, X(base + band[1]) - X(base + band[0]))} height={lanes.length * laneH + 4} fill="#E9E4DA" opacity={0.7} />
-          <text x={Math.min(X(base + band[0]) + 3, labelW + plotW - 4)} y={top - 7} fontSize={9.5} fill="#8A8274"
+          <text x={Math.min(X(base + band[0]) + 3, labelW + plotW - 4)} y={top - 7} fontSize={11} fill="#8A8274"
             textAnchor={X(base + band[0]) + 150 > labelW + plotW ? 'end' : 'start'}>SW 불확실성 (stat × growth)</text>
         </g>}
         {ticks.map((t) => <g key={t}><line x1={X(t)} x2={X(t)} y1={top - 4} y2={top + lanes.length * laneH} stroke="#EFEAE1" />
-          <text x={X(t)} y={h - 6} fontSize={10} fill="#8A8274" textAnchor="middle">{fmt(t, 0)}</text></g>)}
+          <text x={X(t)} y={h - 6} fontSize={11} fill="#8A8274" textAnchor="middle">{fmt(t, 0)}</text></g>)}
         {lanes.map((c) => <g key={c}>
           <text x={labelW - 8} y={laneY(c) + laneH / 2 + 3} fontSize={11} textAnchor="end" fill={IQ_COLOR[c]} fontWeight={600}>{IQ_LABEL[c]}</text>
           <line x1={labelW} x2={labelW + plotW} y1={laneY(c) + laneH} y2={laneY(c) + laneH} stroke="#F3EFE8" />
@@ -195,14 +195,14 @@ function Distribution({ la, measured, picked }: { la: LeverAnalysis; measured?: 
         })}
         {picked && lanes.includes(picked.iq) && <g pointerEvents="none">
           <circle cx={X(picked.total_mw)} cy={laneY(picked.iq) + laneH / 2} r={9} fill="none" stroke="#1F2430" strokeWidth={2} />
-          <text x={X(picked.total_mw)} y={laneY(picked.iq) + 6} fontSize={10} fill="#1F2430" textAnchor="middle" fontWeight={600}>선택</text>
+          <text x={X(picked.total_mw)} y={laneY(picked.iq) + 6} fontSize={11} fill="#1F2430" textAnchor="middle" fontWeight={600}>선택</text>
         </g>}
         <line x1={X(base)} x2={X(base)} y1={top - 4} y2={top + lanes.length * laneH} stroke="#3B3F4A" strokeWidth={1.5} />
-        <text x={X(base) + 3} y={top + lanes.length * laneH - 3} fontSize={10} fill="#3B3F4A">baseline</text>
+        <text x={X(base) + 3} y={top + lanes.length * laneH - 3} fontSize={11} fill="#3B3F4A">baseline</text>
         {measured && <g><line x1={X(measured.total_mw)} x2={X(measured.total_mw)} y1={top - 4} y2={top + lanes.length * laneH} stroke="#2563EB" strokeWidth={1.5} strokeDasharray="4 3" />
-          <text x={X(measured.total_mw) - 3} y={top + 9} fontSize={10} fill="#2563EB" textAnchor="end">실측</text></g>}
+          <text x={X(measured.total_mw) - 3} y={top + 9} fontSize={11} fill="#2563EB" textAnchor="end">실측</text></g>}
       </svg>
-      <div className="faint" style={{ fontSize: 11 }}>점 = option 조합 × buffer별 압축(off · lossless · lossy). 회색 띠 = 같은 설계에서 SW 통계·증가율만 바뀔 때의 폭 (설계 선택이 아님).</div>
+      <div className="faint t-caption">점 = option 조합 × buffer별 압축(off · lossless · lossy). 회색 띠 = 같은 설계에서 SW 통계·증가율만 바뀔 때의 폭 (설계 선택이 아님).</div>
     </div>
   )
 }
@@ -224,7 +224,7 @@ const CONF: Record<string, string> = { typical: 'typical ratio (SAMPLE)', catalo
 function SplitDelta({ d }: { d: LeverDelta | null }) {
   if (!d) return <span className="faint">—</span>
   const parts: [string, number, string][] = [['CPU', d.cpu_mw, PCOL.cpu], ['IP', d.hw_mw, PCOL.hw], ['BW', d.bw_mw, PCOL.bw]]
-  return <span className="mono" style={{ fontSize: 11 }}>{parts.filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v, c]) =>
+  return <span className="mono t-caption">{parts.filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v, c]) =>
     <span key={k} style={{ marginRight: 6 }}><span style={{ display: 'inline-block', width: 7, height: 7, background: c, marginRight: 2 }} />{k} {signed(v)}</span>)}</span>
 }
 
@@ -251,7 +251,7 @@ function LeverTable({ levers, battery, chosen }: { levers: LeverRow[]; battery: 
                 <td><SplitDelta d={l.alone} /></td>
                 <td className="mono" style={{ textAlign: 'right' }}>{l.moot ? <span className="badge v-info" title="최종 조합의 option이 이 buffer를 없앰 (예: L0 skip)">무효</span> : signed(l.in_context?.total_mw)}
                   {l.overlap && !l.moot && <span className="badge v-warn" style={{ marginLeft: 4 }} title="다른 lever와 같은 traffic/연산을 줄임 — 단독 효과보다 작음">중첩</span>}</td>
-                <td className="faint" style={{ fontSize: 11 }} title={l.note ?? undefined}>{CONF[l.confidence] ?? l.confidence}</td>
+                <td className="faint t-caption" title={l.note ?? undefined}>{CONF[l.confidence] ?? l.confidence}</td>
               </tr>)
           })}
         </Fragment>
