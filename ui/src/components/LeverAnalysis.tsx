@@ -35,7 +35,7 @@ function LeverBody({ la, battery, measured, reg }: { la: LeverAnalysis; battery:
   const best = (c: IqClass) => levers.find((l) => l.key === la.best_lever?.[c])
   return (
     <div className="lever">
-      {la.status === 'reference' && <div className="err-text" style={{ fontSize: 12, marginBottom: 6 }}>⚠ baseline이 제약(timing · budget)을 만족하지 않아 lever 분석은 참고용입니다 — 아래 경로 · 최적은 적격성 필터 없이 계산됨. 등록 전 조합별 판정을 확인하세요.</div>}
+      {la.status === 'reference' && <div className="err-text" style={{ fontSize: 'var(--fs-caption)', marginBottom: 6 }}>⚠ baseline이 제약(timing · budget)을 만족하지 않아 lever 분석은 참고용입니다 — 아래 경로 · 최적은 적격성 필터 없이 계산됨. 등록 전 조합별 판정을 확인하세요.</div>}
       <div className="lever-tiles">
         <Tile title="baseline" sub="변경 없음 · 현재 DVFS" mw={base.total_mw} bw={base.bw_mbs} battery={battery} />
         {PHASES.map((c) => ms[c] && <Tile key={c} title={c === 'neutral' ? IQ_LABEL.neutral + ' 최적' : `+ ${IQ_LABEL[c]}`} color={IQ_COLOR[c]}
@@ -65,7 +65,7 @@ function LeverBody({ la, battery, measured, reg }: { la: LeverAnalysis; battery:
       </div>
       <h4 style={{ margin: '10px 0 4px' }}>Lever별 효과 <span className="faint">(단독 = baseline에 이것만 · 최종 조합 내 = 경로 끝에서 on/off)</span></h4>
       <LeverTable levers={levers} battery={battery} chosen={chosenKeys(la)} />
-      {(la.costs ?? []).length > 0 && <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>
+      {(la.costs ?? []).length > 0 && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>
         비용 lever (성능 여유용, 절감 아님): {(la.costs ?? []).map((c) => `${c.label} ${signed(c.delta_mw, 1)} mW`).join(' · ')}
         {(la.costs ?? []).some((c) => Math.abs(c.delta_mw) < 0.05) && ' · 0 mW = 같은 rail(VDD)을 다른 IP가 더 높은 전압으로 잡고 있음'}</div>}
     </div>
@@ -84,7 +84,7 @@ function Tile({ title, sub, mw, bw, delta, pct, battery, color, dashed }: {
     <div className="lever-tile" style={{ borderTopColor: color ?? '#4A5160', borderTopStyle: dashed ? 'dashed' : 'solid' }}>
       <div className="lever-tile-h">{title}</div>
       <div><span className="mono lever-tile-v">{fmt(mw, 1)}</span> mW <span className="faint">{maText(mw, battery)}</span></div>
-      {delta !== undefined && <div className="mono" style={{ color: delta < 0 ? 'var(--primary-strong)' : 'var(--del-text)', fontSize: 12 }}>{signed(delta)} mW ({signed(pct)}%)</div>}
+      {delta !== undefined && <div className="mono" style={{ color: delta < 0 ? 'var(--primary-strong)' : 'var(--del-text)', fontSize: 'var(--fs-caption)' }}>{signed(delta)} mW ({signed(pct)}%)</div>}
       {bw !== undefined && <div className="faint mono t-caption">{fmt(bw / 1000, 2)} GB/s</div>}
       <div className="faint" style={{ fontSize: 'var(--fs-caption)', lineHeight: 1.3 }} title={sub}>{sub}</div>
     </div>

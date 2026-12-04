@@ -40,6 +40,7 @@ interface ResizerProps {
 export function Resizer({ axis, onResize, onStart, onReset, label, className = '' }: ResizerProps) {
   const start = useRef<number | null>(null)
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- focusable separator = ARIA splitter (arrow keys resize)
     <div className={`resizer resizer-${axis} ${className}`} role="separator" aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'} aria-label={label} tabIndex={0}
       title={`${label} · drag로 조절 · 더블클릭 = 기본값`}
       onPointerDown={(e) => {
@@ -127,7 +128,7 @@ export function PageLayout({ id, top, main, bottomTabs, bottomDefault = 260, bot
     <div className="pl">
       {top && <>
         <div className={`pl-top ${topOpen ? '' : 'closed'}`} ref={topRef} style={topOpen && topH !== null ? { height: topH } : undefined}>
-          {topOpen ? top : <span className="faint" style={{ fontSize: 12 }}>도구 모음 접힘</span>}
+          {topOpen ? top : <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>도구 모음 접힘</span>}
         </div>
         <div className="pl-top-bar">
           <Resizer axis="y" label="상단 영역 높이"

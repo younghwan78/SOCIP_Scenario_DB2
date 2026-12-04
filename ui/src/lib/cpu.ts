@@ -4,6 +4,7 @@ import type { DsuMode, DsuModelInfo, DsuParams, VoteTable } from './dsu'
 import { getJson } from './api'
 import { postAdmitted } from './timingBudget'
 import { postCalculation } from './calculation'
+import { num } from './format'
 
 export interface CpuInputs {
   topologies: { id: string; version: number; soc_ref: string; clusters: string[] }[]
@@ -183,9 +184,9 @@ import { compareCpu, type PowerPart } from './powerModel'
 export function caseParts(c: CpuCase | SweepCase): PowerPart[] {
   const parts: PowerPart[] = Object.entries(c.clusters).map(([name, cl]) => ({
     key: `cpu.${name}`, label: name, family: 'cpu' as const, mw: cl.total_mw,
-    note: `${cl.mhz} MHz · util ${(cl.util * 100).toFixed(1)}% · dyn ${cl.dynamic_mw.toFixed(1)} / static ${cl.static_mw.toFixed(1)} mW`,
+    note: `${cl.mhz} MHz · util ${num(cl.util * 100, 1)}% · dyn ${num(cl.dynamic_mw, 1)} / static ${num(cl.static_mw, 1)} mW`,
   }))
-  if (c.dsu) parts.push({ key: 'cpu.dsu', label: 'DSU', family: 'cpu', mw: c.dsu.total_mw, note: `active ${(c.dsu.active_ratio * 100).toFixed(0)}%` })
+  if (c.dsu) parts.push({ key: 'cpu.dsu', label: 'DSU', family: 'cpu', mw: c.dsu.total_mw, note: `active ${num(c.dsu.active_ratio * 100, 0)}%` })
   return parts.sort((a, b) => compareCpu(a.key, b.key))
 }
 

@@ -3,7 +3,7 @@ import { useAsync } from '../lib/route'
 import { fmt } from '../lib/timingBudget'
 import { CAT_COLOR, CAT_LABEL, CONDITION_LABEL, calibrationApi, errClass, type Category, type Conditions, type MeasDetail, type MeasRow, type PredictionCmp, type Rail } from '../lib/calibration'
 import { short } from '../lib/archExplore'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { SectionNav } from '../components/SectionNav'
 import { useWidth } from '../components/Charts'
 import { DataTable, type Column } from '../components/DataTable'
@@ -15,7 +15,8 @@ import { BiasDiagnosis, BiasStrip, CorrectionPreview, ErrorMatrix, ErrorWaterfal
 import { summaryApi, type MatrixSort } from '../lib/calibrationSummary'
 import { usePref } from '../components/Layout'
 import { ClockLatency, RailBiasTable, RailDrill, SwCompare } from '../components/CalibrationDrill'
-import { EmptyState } from '../components/StatusViews'
+import { Busy, EmptyState, ErrorState } from '../components/StatusViews'
+import { num } from '../lib/format'
 
 const CATS: Category[] = ['cpu', 'ip', 'bw', 'other']
 type Prov = Parameters<typeof ProvBadge>[0]['prov']
@@ -36,7 +37,7 @@ function FitCell({ total, delta, fit }: { total: number | null; delta: number | 
     </span>
   )
 }
-const pctText = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`)
+const pctText = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${num(v, 1)}%`)
 
 export function CalibrationPage({ ctx }: { ctx: Ctx }) {
   const all = ctx.params.all === '1'
@@ -79,13 +80,15 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
           <button className={!realOnly ? 'on' : ''} onClick={() => ctx.navigate(undefined, { real: '0', m: undefined }, true)}>전체 근거 (합성 {synthCount} · 출처 미상 {unknownCount})</button>
           <button className={realOnly ? 'on' : ''} onClick={() => ctx.navigate(undefined, { real: '1', m: undefined }, true)}>실제 측정만</button>
         </div>}
-        <span className="faint" style={{ fontSize: 12 }}>실측 rail을 CPU · IP · BW(MIF·DRAM) · 기타로 묶어 예측과 비교합니다. 색 = total이 아닌 <b>구성(CPU·IP·BW) 최대 |Δ|</b> 기준 · ≤10% 녹색 · ≤25% 주황 · 그 이상 빨강 · “상쇄” = total은 맞지만 구성 오차가 서로 상쇄</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>실측 rail을 CPU · IP · BW(MIF·DRAM) · 기타로 묶어 예측과 비교합니다. 색 = total이 아닌 <b>구성(CPU·IP·BW) 최대 |Δ|</b> 기준 · ≤10% 녹색 · ≤25% 주황 · 그 이상 빨강 · “상쇄” = total은 맞지만 구성 오차가 서로 상쇄</span>
       </div>
-      {list.error && <div className="err">{list.error}</div>}
+      {list.error && <ErrorState error={list.error} retry={list.retry} />}
+      {list.loading && <Busy label="실측 목록 불러오는 중" skeleton="table" rows={3} />}
       {list.data && <div className="workflow-note" role="status"><b>실제 측정 {physicalCount}건 · 합성 fixture {synthCount}건 · 출처 미상 {unknownCount}건</b>
         <span>{realOnly ? '아래 오차·신뢰도는 실제 측정만 사용합니다.' : '전체 근거 보기: 아래 오차·신뢰도에는 합성 또는 출처 미상 근거가 포함될 수 있습니다. Silicon 검증 결과로 사용할 수 없습니다.'}</span></div>}
       {list.data && !rows.length && <div className="empty">{realOnly && (synthCount || unknownCount) ? '실제 측정 evidence가 없습니다 (합성·출처 미상 근거는 전체 보기에서 확인).' : '실측 evidence가 없습니다. 측정 결과를 import하면 여기에 나타납니다.'}</div>}
-      {summary.error && <div className="err">{summary.error}</div>}
+      {summary.error && <ErrorState error={summary.error} retry={summary.retry} />}
+      {summary.loading && <Busy label="예측 대비 요약 불러오는 중" skeleton="table" rows={3} />}
       {summary.data && summary.data.coverage.compared > 0 && <SummaryTiles s={summary.data} />}
       {rows.length > 0 && <SectionNav />}
       {rows.length > 0 && <div className="tb-grid">
@@ -104,10 +107,11 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
           <Card id="cal-matrix" title="오차 matrix" defaultWide minHeight={200}
             note="variant × 구성 · 색 = |Δ| ≤10% / ≤25% / >25% · 행 클릭 = 아래 상세 · ×n = 같은 variant capture 수">
             <ErrorMatrix rows={sumRows.filter((r) => r.pred)} sort={mxSort} setSort={setMxSort} selected={selId} onPick={(r) => pick(r.measurement_id)} />
-            {sumRows.some((r) => !r.pred) && <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>등록 예측 없는 실측 {sumRows.filter((r) => !r.pred).length} variant는 matrix에서 제외 (아래 capture 목록에 있음)</div>}
+            {sumRows.some((r) => !r.pred) && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>등록 예측 없는 실측 {sumRows.filter((r) => !r.pred).length} variant는 matrix에서 제외 (아래 capture 목록에 있음)</div>}
           </Card>
         </>}
-        {detail.error && <div className="err" style={{ gridColumn: '1 / -1' }}>{detail.error}</div>}
+        {detail.error && <ErrorState error={detail.error} retry={detail.retry} style={{ gridColumn: '1 / -1' }} />}
+        {selId && detail.loading && <Busy label="실측 상세 불러오는 중" subject={selId} />}
         {detail.data && <Detail d={detail.data} ctx={ctx} />}
         {summary.data && summary.data.coverage.compared > 0 && <>
           <Card id="cal-correct" title="보정 preview" note="구성별 median(실측/예측)을 단일 계수로 적용했을 때 total 오차" minHeight={120}>
@@ -155,8 +159,8 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
     {offset.length > 0 && <div className="lib-note warn" style={{ gridColumn: '1 / -1' }}>{offset.join(' · ')}: total은 실측과 ±10% 안이지만 CPU · IP · BW 중 25% 넘게 틀린 항목이 있습니다. 구성 오차가 서로 상쇄된 결과라 what-if(예: BW 절감) 예측은 신뢰하기 어렵습니다.</div>}
     <section className="tb-kpis" style={{ gridColumn: '1 / -1' }} aria-label="요약">
       {kpis.map(([l, v, n, cls, prov]) => (
-        <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}{prov && <> <ProvBadge prov={prov} compact /></>}</div>
-          <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div>
+        <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{l}{prov && <> <ProvBadge prov={prov} compact /></>}</div>
+          <div className="mono" style={{ fontSize: 'var(--fs-kpi)', fontWeight: 600 }}>{v}</div>
           <div className="t-caption">{cls ? <span className={`badge ${cls}`}>{n}</span> : <span className="faint">{n}</span>}</div></div>))}
     </section>
     <Card id="cal-split" title={`${short(d.variant_id)} — CPU · IP · BW 예측 vs 실측`} note={`rail 합 ${fmt(d.measured.rail_total_mw, 1)} mW · 미귀속 ${fmt(d.unexplained_mw, 1)} mW · rail map ${d.rail_domain_map_ref ?? '이름 규칙'}`} defaultWide>
@@ -171,7 +175,7 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
                 : <>{fmt(r.prediction_mw, 1)} <span className={`badge ${errClass(r.delta_pct)}`}>{pctText(r.delta_pct)}</span></>}</td>) })}
           </tr>))}</tbody>
       </table>
-      <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>예측 BW 전력은 모델상 MIF·DRAM rail로 귀속됩니다 (MIF DVFS 미반영). 기타 rail(GPU·SRAM·ICPU 등)은 scenario power model 밖입니다.</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>예측 BW 전력은 모델상 MIF·DRAM rail로 귀속됩니다 (MIF DVFS 미반영). 기타 rail(GPU·SRAM·ICPU 등)은 scenario power model 밖입니다.</div>
     </Card>
     <Card id="cal-waterfall" title={`${short(d.variant_id)} — 오차 waterfall`} note="등록 예측 → 구성별 (실측 − 예측) → 실측 total" minHeight={120}>
       <ErrorWaterfall d={d} />
@@ -254,8 +258,8 @@ function SplitChart({ d }: { d: MeasDetail }) {
         {series.map((s, i) => { let x = labelW; const tot = CATS.reduce((a, c) => a + (s.vals[c] ?? 0), 0); return (
           <g key={s.label} transform={`translate(0,${i * rh})`}>
             <text x={labelW - 8} y={15} fontSize={12} textAnchor="end" fill="#3B3F4A">{s.label}</text>
-            {CATS.map((c) => { const v = s.vals[c]; if (!v) return null; const wv = v * k; const el = <rect key={c} x={x} y={3} width={wv} height={14} fill={CAT_COLOR[c]}><title>{`${CAT_LABEL[c]} ${v.toFixed(1)} mW`}</title></rect>; x += wv; return el })}
-            <text x={x + 6} y={15} fontSize={11} className="mono" fill="#3B3F4A">{tot.toFixed(0)} mW</text>
+            {CATS.map((c) => { const v = s.vals[c]; if (!v) return null; const wv = v * k; const el = <rect key={c} x={x} y={3} width={wv} height={14} fill={CAT_COLOR[c]}><title>{`${CAT_LABEL[c]} ${num(v, 1)} mW`}</title></rect>; x += wv; return el })}
+            <text x={x + 6} y={15} fontSize={11} className="mono" fill="#3B3F4A">{num(tot, 0)} mW</text>
           </g>) })}
       </svg>
       <div className="legend-row">{CATS.map((c) => <span key={c} className="legend-item"><span style={{ width: 10, height: 10, background: CAT_COLOR[c] }} />{CAT_LABEL[c]}</span>)}</div>

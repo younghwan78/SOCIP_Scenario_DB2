@@ -1,10 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { api, type CatalogItem } from './lib/api'
 import { useAsync, useRoute, type Page } from './lib/route'
+import { rememberPage } from './lib/views'
+import { PAGE_PURPOSE } from './lib/strings'
+import { Hint } from './components/Hint'
 import { Icon } from './components/Icons'
 import { Resizer, usePref, useResizable } from './components/Layout'
 import { Picker } from './components/Picker'
 import { ModelStatusChip } from './components/ModelStatusChip'
+import { RecorderChip } from './components/Recorder'
 import { useMediaQuery } from './lib/motion'
 import { ExperimentContextBar } from './components/ExperimentContext'
 import { ExperimentWorkspaceBar, experimentTab, isExperimentPage } from './components/ExperimentWorkspace'
@@ -29,6 +33,11 @@ const CalibrationPage = lazy(() => import('./pages/Calibration').then((m) => ({ 
 const CpuWhatIfPage = lazy(() => import('./pages/CpuWhatIf').then((m) => ({ default: m.CpuWhatIfPage })))
 const LibraryPage = lazy(() => import('./pages/Library').then((m) => ({ default: m.LibraryPage })))
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })))
+// dev only: import.meta.env.DEV is false in a build, so the catalog chunk is not emitted
+const DesignPage = import.meta.env.DEV ? lazy(() => import('./pages/Design').then((m) => ({ default: m.DesignPage }))) : null
+// D-5 / D-11 dialogs load on first open (they bring the report / IP list APIs; the entry chunk stays under budget)
+const CommandPalette = lazy(() => import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })))
+const ShortcutHelp = lazy(() => import('./components/ShortcutHelp').then((m) => ({ default: m.ShortcutHelp })))
 const ScenarioWhatIfPage = lazy(() => import('./pages/ScenarioWhatIf').then((m) => ({ default: m.ScenarioWhatIfPage })))
 
 type NavItem = { page: Page; label: string; icon: string; also?: Page[] }
@@ -61,12 +70,32 @@ const NEXT: Partial<Record<Page, { page: Page; label: string }>> = {
   explore: { page: 'reports', label: '검토 보고서' }, cpu: { page: 'explore', label: '실험: 범위 탐색' },
 }
 
+const ENV_LABEL = ((import.meta.env.VITE_ENV_LABEL as string | undefined) ?? '').trim()
+
+/** Browser tab title: "{page} · {variant} — ScenarioDB"; Home is just the product name. */
+export function pageTitle(page: Page, variant: string): string {
+  if (page === 'home') return 'ScenarioDB'
+  return `${TITLES[page]}${variant ? ` · ${variant}` : ''} — ScenarioDB`
+}
+
 const TITLES: Record<Page, string> = {
   home: 'Home', explorer: 'Scenario', matrix: 'Scenario', pipeline: 'Pipeline', behavior: 'Behavior · full-stack', compare: 'Compare', timing: 'Timing Budget', 'timing-fleet': 'Timing Budget', // the Variant · 전체 variant switch is on the same line
-  explore: '실험 · 범위 탐색 (조합 탐색)', predictions: '예측 현황', reports: 'Architecture 검토 보고서', calibration: '예측 ↔ 실측', cpu: '실험 · CPU 배치 · 주파수 (CPU what-if)', whatif: '실험 · 한 조건 바꿔보기 (What-if)', library: 'Library', settings: '설정',
+  explore: '실험 · 범위 탐색 (조합 탐색)', predictions: '예측 현황', reports: 'Architecture 검토 보고서', calibration: '예측 ↔ 실측', cpu: '실험 · CPU 배치 · 주파수 (CPU what-if)', whatif: '실험 · 한 조건 바꿔보기 (What-if)', library: 'Library', settings: '설정', design: '디자인 카탈로그 (개발용)',
 }
 
 const projectFull = (p: ProjectInfo | undefined) => (p ? `${projectText(p)} (${p.scenarios} · ${p.variants})` : undefined)
+
+/** Recent / pinned label of a view: "Timing Budget · cam-rec-r1-uhd30-vdis" (scenario when there is no variant). */
+const viewLabel = (page: Page, variant: string, scenario: string) => `${TITLES[page]}${variant ? ` · ${variant}` : scenario && page !== 'reports' && page !== 'settings' && page !== 'library' ? ` · ${scenario}` : ''}`
+const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+const PALETTE_WORDS: Partial<Record<Page, string>> = { explorer: 'scenario 시나리오 목록', matrix: 'matrix 전체', pipeline: 'pipeline graph sequence dma 파이프라인',
+  behavior: 'behavior full-stack', compare: 'compare 비교', timing: 'timing budget 타이밍 dvfs clock', 'timing-fleet': 'fleet 전체 variant', explore: 'explore 조합 탐색 range sweep',
+  predictions: 'predictions 예측 board', reports: 'report 보고서', calibration: 'calibration measurement 실측', cpu: 'cpu what-if 배치 주파수', whatif: 'what-if 실험 조건 레버',
+  library: 'library ip dvfs sw sensor 용어 glossary', settings: 'settings 설정 api key 기록자', design: 'design catalog token 부품' }
+/** Screens in the command palette (Home is the brand link; the design catalog only in the dev server). */
+const PALETTE_PAGES = (Object.keys(TITLES) as Page[]).filter((p) => p !== 'home' && (p !== 'design' || import.meta.env.DEV))
+  .map((page) => ({ page, label: TITLES[page], keywords: PALETTE_WORDS[page], detail: PAGE_PURPOSE[page] as string | undefined, query: undefined as string | undefined }))
+  .concat([{ page: 'library', label: 'Library › 용어', keywords: 'glossary terms 판정 단어 뜻 vocabulary', detail: '판정 · 기준 단어의 뜻, 쓰지 않는 표현, 쓰는 곳', query: 'tab=terms' }])
 
 /** Where a variant picked in the picker opens: pages with a variant crumb stay where they are, else Pipeline. */
 export const pickerTarget = (page: Page): Page => (page === 'timing' || page === 'behavior' || page === 'cpu' ? page : 'pipeline')
@@ -89,6 +118,8 @@ export interface Ctx {
 export default function App() {
   const [route, nav] = useRoute()
   const [picker, setPicker] = useState<null | 'open' | 'compare'>(null)
+  const [palette, setPalette] = useState(false) // D-5 Ctrl+K
+  const [help, setHelp] = useState(false) // D-11 ?
   const side = useResizable('sidebar.w', 224, 168, 360)
   const [sideOpen, setSideOpen] = usePref('sidebar.open', true)
   const narrowTop = useMediaQuery('(max-width: 1600px)') // top bar: short 과제 label (the model chip shares the line)
@@ -105,10 +136,15 @@ export default function App() {
   const scenarioItem = catalog.find((c) => c.scenario_id === scenario)
   const variant = route.params.variant ?? (scenarioItem?.variant_count ? scenarioItem.default_variant_id ?? PREFERRED_REFERENCE[canonicalOf(scenarioItem)] ?? '' : '')
   useEffect(() => { if (project && project !== lastProject && known(project)) setLastProject(project) }, [project]) // eslint-disable-line react-hooks/exhaustive-deps
+  // D-4: each tab, history entry and bookmark names its page and target (it was always "ScenarioDB")
+  useEffect(() => { document.title = pageTitle(route.page, route.page === 'compare' ? '' : variant) }, [route.page, variant])
+  // D-5: recent pages (per identity, this browser) for the command palette
+  useEffect(() => { if (route.page !== 'home') rememberPage(window.location.hash, viewLabel(route.page, route.page === 'compare' ? '' : variant, scenario)) }, [route, variant, scenario])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPicker('open') }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPicker(null); setPalette(true) }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target)) { e.preventDefault(); setHelp(true) }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setSideOpen((o) => !o) }
     }
     window.addEventListener('keydown', onKey)
@@ -156,11 +192,16 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* WCAG 2.4.1: the first Tab stop skips the menu (hash routing: a button, not href="#main") */}
+      <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>본문으로 건너뛰기</button>
       <nav className={`sidebar ${sideOpen ? '' : 'rail'}`} aria-label="주 메뉴" style={sideOpen ? { width: side.size } : undefined}>
         <a className="brand" href="#/" title="Home" aria-label="ScenarioDB Home" aria-current={route.page === 'home' ? 'page' : undefined}>
           <span className="brand-icon"><Icon name="db" size={22} /></span>
           {sideOpen && <span className="brand-name">ScenarioDB</span>}
         </a>
+        {/* D-1: which data this screen shows (build-time VITE_ENV_LABEL, e.g. offsite E2600 fixture); in the sidebar so
+            the page and diagram heights stay as they are */}
+        {ENV_LABEL && <div className={`env-band ${sideOpen ? '' : 'rail'}`} role="note" aria-label={`환경: ${ENV_LABEL}`}>{sideOpen ? ENV_LABEL : '환경'}</div>}
         {NAV.map((g) => (
           <div key={g.title} className="nav-group">
             {sideOpen ? <h6>{g.title}</h6> : <div className="nav-sep" />}
@@ -191,9 +232,10 @@ export default function App() {
         </div>
       </nav>
       {sideOpen && <Resizer axis="x" label="사이드바 폭" {...side.bind} onReset={side.reset} className="side-resizer" />}
-      <div className="main">
+      <main className="main" id="main" tabIndex={-1}>
         {route.page !== 'home' && <header className="topbar">
           <h1>{TITLES[route.page]}</h1>
+          <Hint label="이 화면에서 하는 일" text={<>{PAGE_PURPOSE[route.page]}<br /><span className="faint">판정 단어의 뜻: Library › 용어 · 단축키: ?</span></>} />
           <span className="vsep" />
           {projects.length > 0 && route.page !== 'compare' && (
             <label className="proj-select" title="과제 (SoC · board) 선택">
@@ -225,13 +267,14 @@ export default function App() {
             </div>
           )}
           {NEXT[route.page] && <a className="btn next-step" href={link(NEXT[route.page]!.page)} title="검토 흐름의 다음 단계"><span className="next-pre">다음: </span>{NEXT[route.page]!.label} →</a>}
-          <button className="find-btn" onClick={() => setPicker('open')}>
-            <Icon name="search" size={15} /><span style={{ flexGrow: 1, textAlign: 'left' }}>Variant 찾기</span><span className="kbd">Ctrl K</span>
+          <button className="find-btn" onClick={() => setPalette(true)} aria-keyshortcuts="Control+K">
+            <Icon name="search" size={15} /><span style={{ flexGrow: 1, textAlign: 'left' }}>찾기 · 명령</span><span className="kbd">Ctrl K</span>
           </button>
+          {route.page !== 'settings' && <RecorderChip />}
           {!catalogQ.error && route.page !== 'settings' && <ModelStatusChip ctx={ctx} />}
         </header>}
         {!catalogQ.error && isExperimentPage(route.page) && <ExperimentWorkspaceBar page={route.page} project={project} scenario={scenario} variant={variant} experiment={route.params.experiment} />}
-        {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && route.page !== 'whatif' && <ExperimentContextBar scope={{ project_ref: project, scenario_id: scenario, variant_id: variant }} page={route.page} />}
+        {!catalogQ.error && route.page !== 'home' && route.page !== 'settings' && route.page !== 'whatif' && route.page !== 'design' && <ExperimentContextBar scope={{ project_ref: project, scenario_id: scenario, variant_id: variant }} page={route.page} />}
         {catalogQ.error && route.page !== 'home' && route.page !== 'settings' && <div className="page"><div className="err">API에 연결할 수 없습니다: {catalogQ.error}<br />FastAPI(:18000)를 실행하고 <span className="mono">npm run dev</span>의 /api 프록시를 확인하세요.</div></div>}
         <Suspense fallback={route.page === 'home' /* dark like Home itself: no light flash before the title screen */
           ? <div className="home" role="status" aria-label="화면을 불러오는 중" />
@@ -251,11 +294,17 @@ export default function App() {
         {!catalogQ.error && route.page === 'calibration' && <CalibrationPage key={scenario} ctx={ctx} />}
         {!catalogQ.error && route.page === 'cpu' && <CpuWhatIfPage key={`${project}:${scenario}:${variant}`} ctx={ctx} />}
         {!catalogQ.error && route.page === 'whatif' && <ScenarioWhatIfPage ctx={ctx} />}
+        {DesignPage && route.page === 'design' && <DesignPage />}
         {!catalogQ.error && route.page === 'library' && <LibraryPage ctx={ctx} />}
         {route.page === 'settings' && <SettingsPage ctx={ctx} />}
         </ErrorBoundary>
         </Suspense>
-      </div>
+      </main>
+      {palette && <Suspense fallback={null}><CommandPalette open={palette} onClose={() => setPalette(false)} pages={PALETTE_PAGES} link={link}
+        variantHash={(s, v) => `#/${pickerTarget(route.page)}?${new URLSearchParams({ project: catalog.find((c) => c.scenario_id === s)?.project_id ?? project, scenario: s, variant: v }).toString()}`}
+        catalog={scopedCatalog} scenario={scenario} variant={variant} currentLabel={viewLabel(route.page, route.page === 'compare' ? '' : variant, scenario)}
+        onPicker={() => setPicker('open')} onCompareAdd={variant ? () => toCompare(scenario, variant) : undefined} onToggleSidebar={() => setSideOpen((o) => !o)} onHelp={() => setHelp(true)} /></Suspense>}
+      {help && <Suspense fallback={null}><ShortcutHelp open={help} onClose={() => setHelp(false)} /></Suspense>}
       <Picker open={picker !== null} onClose={() => setPicker(null)} catalog={catalog} projects={projects} scenarioId={scenario}
         onPick={(s, v) => (picker === 'compare' || route.page === 'compare' ? toCompare(s, v)
           : navigate(pickerTarget(route.page), { scenario: s, variant: v }))}

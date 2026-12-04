@@ -374,8 +374,11 @@ async function allPages<T, P extends Paged<T> = Paged<T>>(path: string, params: 
   return { ...first, items }
 }
 
+export interface WhoAmI { subject: string; source: 'local' | 'declared' | 'key' | 'sso'; roles: string[] }
 export const api = {
   health: () => getJson<Dict>('/explorer/summary', {}, false),
+  /** Identity the server writes into created_by / actor: API key ID, recorder ID, or local-auth-disabled. */
+  whoami: () => getJson<WhoAmI>('/auth/whoami'),
   summary: (projectRef?: string) => getJson<Dict>('/explorer/summary', { project_ref: projectRef }),
   catalog: (projectRef?: string) => allPages<CatalogItem>('/explorer/scenario-catalog', { project_ref: projectRef }),
   matrix: (projectRef?: string, scenarioId?: string) => allPages<VariantRow, Paged<VariantRow> & { axis_keys: string[] }>('/explorer/variant-matrix', { project_ref: projectRef, scenario_id: scenarioId }, 1000),

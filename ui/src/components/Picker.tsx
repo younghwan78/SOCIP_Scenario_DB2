@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { trapTab } from './ui/Dialog'
 import { api, type CatalogItem, type ResolvedVariant, type VariantRow } from '../lib/api'
 import { CAMERA_LABEL, KPI_SET, MODE_LABEL, cameraOf, kpiLabel, recordingMode, stabOf, summaryText, type Camera, type Mode } from '../lib/conditions'
 import { Icon } from './Icons'
 import { useAsync } from '../lib/route'
 import { canonicalOf, projectText, type ProjectInfo } from '../lib/projects'
+import { ErrorState } from './StatusViews'
 
 const PIN_KEY = 'sdb.pinned'
 const RECENT_KEY = 'sdb.recent'
@@ -115,6 +117,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') { onClose(); return }
+    if (trapTab(e, e.currentTarget as HTMLElement)) return // aria-modal: Tab stays in the dialog (D-3 Dialog rule)
     // result navigation belongs to the search box / result list; filters, pins and links keep their native keys
     const t = e.target as HTMLElement
     if (t !== inputRef.current && t.closest('button, select, a, textarea, input:not([type=text])')) return
@@ -126,12 +129,14 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
   const hdrValues = [...new Set(rows.map((r) => r.design_conditions.hdr).filter(Boolean).map(String))].sort()
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- backdrop click closes; Escape closes from the keyboard
     <div className="backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the dialog owns its keyboard (arrows, Enter, Escape) */}
       <div className="dialog" role="dialog" aria-modal="true" aria-label="Variant 찾기" onKeyDown={onKey}>
         <div className="dialog-head">
           <Icon name="search" size={18} />
           <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="variant 검색 (공백 = AND, 예: uhd30 vdis)" aria-label="Variant 검색" />
-          <span className="mono faint" style={{ fontSize: 12 }}>{scenarioItem?.scenario_name ?? scenario} · {rows.length}</span>
+          <span className="mono faint" style={{ fontSize: 'var(--fs-caption)' }}>{scenarioItem?.scenario_name ?? scenario} · {rows.length}</span>
           <button className="btn" onClick={onClose} aria-label="닫기"><Icon name="close" /></button>
         </div>
         <div className="dialog-facets">
@@ -152,7 +157,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
           <div className="facet-row">
             <span className="facet-label">Mode</span>
             <span className="facet-box">
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--primary-strong)', marginRight: 2 }}>KPI</span>
+              <span style={{ fontSize: 'var(--fs-caption)', fontWeight: 600, color: 'var(--primary-strong)', marginRight: 2 }}>KPI</span>
               {KPI_SET.map((k) => {
                 const n = count((r) => recordingMode(r) === 'kpi' && kpiLabel(r.design_conditions) === k)
                 return <button key={k} className={`facet ${facet.kpi.has(k) ? 'on' : ''}`} disabled={!n} onClick={() => toggle('kpi', k)}>{k}{n ? <> <span className="cnt">({n})</span></> : ''}</button>
@@ -179,7 +184,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
         </div>
         <div style={{ overflowY: 'auto', flexGrow: 1 }}>
           {variantsQ.loading && <div className="empty">불러오는 중…</div>}
-          {variantsQ.error && <div className="err">{variantsQ.error}</div>}
+          {variantsQ.error && <ErrorState error={variantsQ.error} retry={variantsQ.retry} />}
           {quick.length > 0 && <div className="section-label">PINNED · 최근</div>}
           {quick.map((r, i) => <Row key={`q-${r.variant_id}`} r={r} active={i === active} pinned={pins.includes(`${scenario}::${r.variant_id}`)} onPin={pinToggle} onPick={pick} />)}
           <div className="section-label">
@@ -201,6 +206,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
 
 function Row({ r, active, pinned, onPin, onPick }: { r: VariantRow; active: boolean; pinned: boolean; onPin: (v: string) => void; onPick: (r: VariantRow, compare?: boolean) => void }) {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- rows are picked with arrow keys + Enter in the search field
     <div className={`pick-row ${active ? 'active' : ''}`} role="button" tabIndex={-1} onClick={(e) => onPick(r, e.shiftKey)}>
       <button className="btn" style={{ padding: '2px 6px', minHeight: 0, color: pinned ? 'var(--primary)' : 'var(--disabled)' }} aria-label={pinned ? 'pin 해제' : 'pin'}
         onClick={(e) => { e.stopPropagation(); onPin(r.variant_id) }}><Icon name="star" size={13} /></button>

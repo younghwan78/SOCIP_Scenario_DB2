@@ -1,8 +1,9 @@
 import { experimentHref, useExperimentContext, type ExperimentContext } from '../lib/experimentContext'
 import type { WhatIfScope } from '../lib/scenarioWhatIf'
 import { CHANGE_LABELS } from '../lib/scenarioWhatIf'
+import { num } from '../lib/format'
 
-const value = (n: number | null | undefined) => n == null || !Number.isFinite(n) ? '—' : n.toFixed(1)
+const value = (n: number | null | undefined) => n == null || !Number.isFinite(n) ? '—' : num(n, 1)
 const delta = (a: number | null | undefined, b: number | null | undefined) => a == null || b == null ? '—' : `${a - b > 0 ? '+' : ''}${value(a - b)}`
 
 /** Explicit allowlist keeps credentials and unrelated browser state out of local exports. */

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
-import { setApiCredential } from './auth'
+import { actorIdentity, recorderId, recorderIdProblem, setApiCredential, setRecorderId } from './auth'
 import { getJson, postJson } from './api'
 import { archApi } from './archExplore'
 import { timingApi } from './timingBudget'
 
-afterEach(() => { setApiCredential(null); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(() => { setApiCredential(null); setRecorderId(null); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 it('sends session credentials through read, write, arch and timing helpers without storing them', async () => {
   const write = vi.spyOn(Storage.prototype, 'setItem')
   const fetcher = vi.fn(async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }))
@@ -58,4 +58,45 @@ it.each(['arch', 'generic'])('deduplicates %s reads within one actor and separat
   expect(fetcher).toHaveBeenCalledTimes(3)
   resolvers[2](new Response('{}', { status: 200 }))
   await next
+})
+
+it('sends the recorder ID on every request, persists it, and lets an API key take precedence', async () => {
+  const fetcher = vi.fn(async () => new Response('{}', { status: 200 }))
+  vi.stubGlobal('fetch', fetcher)
+  const header = () => new Headers((fetcher.mock.calls[fetcher.mock.calls.length - 1] as unknown as [string, RequestInit])[1].headers).get('X-ScenarioDB-User')
+  await getJson('/recorder-test', {}, false)
+  expect(header()).toBeNull()
+  expect(actorIdentity()).toBe('')
+  expect(setRecorderId('  hong.gildong ')).toBeNull()
+  expect(recorderId()).toBe('hong.gildong')
+  expect(localStorage.getItem('scenariodb.recorder.v1')).toBe('hong.gildong')
+  await postJson('/recorder-test', {})
+  expect(header()).toBe('hong.gildong')
+  expect(actorIdentity()).toBe('user:hong.gildong')
+  setApiCredential({ keyId: 'analyst-1', secret: 's' })
+  expect(actorIdentity()).toBe('key:analyst-1')
+  setApiCredential(null)
+  expect(setRecorderId('')).toBeNull()
+  expect(localStorage.getItem('scenariodb.recorder.v1')).toBeNull()
+  await getJson('/recorder-test', {}, false)
+  expect(header()).toBeNull()
+})
+
+it('refuses recorder IDs the server would reject and keeps the previous one', () => {
+  setRecorderId('kim_01')
+  for (const bad of ['local-auth-disabled', '.dot', 'has space', '홍길동', 'x'.repeat(65)]) {
+    expect(recorderIdProblem(bad)).not.toBeNull()
+    expect(setRecorderId(bad)).not.toBeNull()
+  }
+  expect(recorderId()).toBe('kim_01')
+  expect(recorderIdProblem('a@b.c-d_e')).toBeNull()
+})
+
+it('does not reuse cached reads across recorder IDs (private experiments differ per recorder)', async () => {
+  let n = 0
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ n: ++n }), { status: 200 })))
+  setRecorderId('alice')
+  expect(await getJson('/recorder-cache')).toEqual({ n: 1 })
+  setRecorderId('bob')
+  expect(await getJson('/recorder-cache')).toEqual({ n: 2 })
 })

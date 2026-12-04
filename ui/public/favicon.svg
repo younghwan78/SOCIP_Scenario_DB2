@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- ScenarioDB: a SoC die with its pins, in the title screen's teal -->
+  <rect width="32" height="32" rx="7" fill="#12242A"/>
+  <g stroke="#2BB3A3" stroke-width="1.6" stroke-linecap="round">
+    <path d="M11 5v3M16 5v3M21 5v3M11 24v3M16 24v3M21 24v3M5 11h3M5 16h3M5 21h3M24 11h3M24 16h3M24 21h3"/>
+  </g>
+  <rect x="8.5" y="8.5" width="15" height="15" rx="2.5" fill="none" stroke="#2BB3A3" stroke-width="1.8"/>
+  <rect x="12.5" y="12.5" width="7" height="7" rx="1" fill="#7FD6C8"/>
+</svg>

@@ -43,7 +43,7 @@ export function TiersView({ v, battery }: { v: VariantResult; battery: Battery }
             <tr><td>Compression (lossless)</td><td className="mono t-caption">{keep.compression_always.length ? `항상 ${keep.compression_always.join(', ')}` : '필수 없음'}{keep.compression_optional.length ? ` · 선택 ${keep.compression_optional.join(', ')}` : ''}</td></tr>
             <tr><td>SW 기준</td><td className="mono">{keep.best.statistic} ×{keep.best.runtime_scale} · 판정 {keep.best.verdict}</td></tr>
           </tbody></table>
-          {(keep.near_list?.length ?? 0) > 0 && <details><summary className="faint" style={{ fontSize: 12 }}>평가된 유효 조합 {keep.near_list!.length}{keep.near_cases > keep.near_list!.length ? ` / ${keep.near_cases}` : ''}개 (이 목록만 검증됨)</summary>
+          {(keep.near_list?.length ?? 0) > 0 && <details><summary className="faint" style={{ fontSize: 'var(--fs-caption)' }}>평가된 유효 조합 {keep.near_list!.length}{keep.near_cases > keep.near_list!.length ? ` / ${keep.near_cases}` : ''}개 (이 목록만 검증됨)</summary>
             <table className="tb-mini-table" style={{ width: '100%' }}><thead><tr><th style={{ textAlign: 'right' }}>mW</th><th style={{ textAlign: 'right' }}>MB/s</th><th>DVFS</th><th>Compression</th></tr></thead>
               <tbody>{keep.near_list!.map((c) => <tr key={c.key}><td className="mono" style={{ textAlign: 'right' }}>{fmt(c.total_mw, 1)}</td><td className="mono" style={{ textAlign: 'right' }}>{fmt(c.bw_mbs, 0)}</td>
                 <td className="mono t-caption">{Object.entries(c.dvfs).map(([d, l]) => `${d}:L${l}`).join(' ')}</td><td className="mono t-caption">{c.compression.join(', ') || '—'}</td></tr>)}</tbody></table></details>}

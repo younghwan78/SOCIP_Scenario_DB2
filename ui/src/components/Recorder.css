@@ -1,0 +1,14 @@
+/* Recorder ID chip / form / line (Recorder.tsx); the chip shares .ms-chip with the model status chip */
+/* unlike the model chip it may shrink: a long ID ellipses before the top bar overflows */
+.rec-chip { flex-shrink: 1; min-width: 48px; }
+.rec-chip .rec-chip-id { min-width: 0; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
+.rec-chip.unset .rec-chip-id { color: var(--muted); font-family: inherit; }
+.rec-form { display: grid; gap: 6px; margin: 8px 0; }
+.rec-form label { font-weight: 600; font-size: var(--fs-caption); }
+.rec-row { display: flex; gap: 6px; align-items: center; }
+.rec-row .input { flex: 1 1 auto; min-width: 0; }
+.rec-help { font-size: var(--fs-caption); overflow-wrap: anywhere; }
+.rec-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: var(--fs-caption); margin: 6px 0; }
+.rec-line .rec-form { flex-basis: 100%; }
+/* ≤ 1440 px the chip drops "기록자 " like the model chip drops " 상태" */
+@media (max-width: 1440px) { .rec-chip-pre { display: none; } }

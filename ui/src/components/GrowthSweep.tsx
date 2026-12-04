@@ -3,12 +3,13 @@
 // the growth × strategy heatmap and the OPP state table.
 import { useWidth } from './Charts'
 import { useTip } from './ChartTip'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { fmt } from '../lib/timingBudget'
 import { mhzClusters, spreadVsConcentrate, strategyMatrix, sweepStageTip, type GrowthSweep as Sweep, type SweepPoint } from '../lib/growthSweep'
+import { num as fnum } from '../lib/format'
 
-const sg = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`)
-const gx = (g: number) => `×${g.toFixed(g * 10 % 1 === 0 ? 1 : 2)}`
+const sg = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : '−'}${fnum(Math.abs(v), d)}`)
+const gx = (g: number) => `×${fnum(g, g * 10 % 1 === 0 ? 1 : 2)}`
 
 export function SweepTiles({ s, synthetic }: { s: Sweep; synthetic: boolean }) {
   const p0 = s.points[0], pN = s.points[s.points.length - 1]
@@ -21,8 +22,8 @@ export function SweepTiles({ s, synthetic }: { s: Sweep; synthetic: boolean }) {
     const badge = synthetic && first
     first = false
     return (
-    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}{badge && <span className="badge v-warn" style={{ marginLeft: 6 }} title="합성 profile — 모델 동작 확인용, 실제 절감 근거 아님">합성 profile</span>}</div>
-      <div className={`mono ${cls}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>)
+    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{label}{badge && <span className="badge v-warn" style={{ marginLeft: 6 }} title="합성 profile — 모델 동작 확인용, 실제 절감 근거 아님">합성 profile</span>}</div>
+      <div className={`mono ${cls}`} style={{ fontSize: 'var(--fs-kpi)', fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>)
   }
   const step = lim.opp_step
   return (
@@ -39,7 +40,7 @@ export function SweepTiles({ s, synthetic }: { s: Sweep; synthetic: boolean }) {
         svc.spread && svc.concentrate ? `분산 ${svc.spread.clusters.join('+')} ${fmt(svc.spread.total_mw, 1)} vs 집중 ${svc.concentrate.clusters.join('+')} ${fmt(svc.concentrate.total_mw, 1)}` : 'budget 만족 전략 부족',
         svc.spread && svc.concentrate && svc.spread.total_mw < svc.concentrate.total_mw ? 'pm-down' : '')}
       {tile('CPU 기인 BW power', p0.bw_mw === null || p0.bw_mw === undefined ? '—' : `${fmt(p0.bw_mw, 1)} → ${fmt(pN.bw_mw, 1)} mW`,
-        p0.cpu_bw_mbs === null ? 'CPU → DRAM BW 없음' : `${fmt(p0.cpu_bw_mbs, 0)} → ${fmt(pN.cpu_bw_mbs, 0)} MB/s · ${s.bw_power ? `${(s.bw_power.mw_per_mbs * 1000).toFixed(1)} mW/GB/s (${s.bw_power.source === 'prediction' ? '조합 탐색 계수' : 'builtin'})` : ''}`)}
+        p0.cpu_bw_mbs === null ? 'CPU → DRAM BW 없음' : `${fmt(p0.cpu_bw_mbs, 0)} → ${fmt(pN.cpu_bw_mbs, 0)} MB/s · ${s.bw_power ? `${fnum(s.bw_power.mw_per_mbs * 1000, 1)} mW/GB/s (${s.bw_power.source === 'prediction' ? '조합 탐색 계수' : 'builtin'})` : ''}`)}
       {p0.bw_mw !== null && p0.bw_mw !== undefined && p0.reference && tile('CPU + DSU + BW', `${fmt(p0.reference.total_mw + p0.bw_mw, 1)} mW`,
         `SW ${gx(pN.growth)}: ${fmt((pN.reference?.total_mw ?? 0) + (pN.bw_mw ?? 0), 1)} mW · BW 비중 ${fmt((100 * p0.bw_mw) / (p0.reference.total_mw + p0.bw_mw), 0)}%`)}
     </section>
@@ -61,7 +62,7 @@ export function GrowthCurve({ s, yMax, withBw = true, height = 300 }: { s: Sweep
   const step = hiRaw > 1200 ? 400 : hiRaw > 600 ? 200 : 100
   const hi = Math.ceil(hiRaw / step) * step
   const Y = (v: number) => t + (1 - v / hi) * (H - t - b)
-  const line = (vals: (number | null)[]) => vals.map((v, i) => (v === null ? '' : `${i && vals[i - 1] !== null ? 'L' : 'M'}${X(pts[i].growth).toFixed(1)},${Y(v).toFixed(1)}`)).join(' ')
+  const line = (vals: (number | null)[]) => vals.map((v, i) => (v === null ? '' : `${i && vals[i - 1] !== null ? 'L' : 'M'}${fnum(X(pts[i].growth), 1)},${fnum(Y(v), 1)}`)).join(' ')
   const ticks: number[] = []
   for (let v = 0; v <= hi; v += step) ticks.push(v)
   const evs = s.events.filter((e) => e.which === 'reference' && e.mhz[1] > e.mhz[0])
@@ -189,7 +190,7 @@ export function GrowthSweepCards({ s, synthetic, busy, error, range, setRange, o
 }) {
   const num = (v: string, d: number) => (Number.isFinite(Number(v)) && v.trim() !== '' ? Number(v) : d)
   const controls = (
-    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12 }}>
+    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 'var(--fs-caption)' }}>
       <span className="faint">SW ×</span>
       <input aria-label="SW 배율 시작" style={{ width: 52 }} type="number" step={0.05} value={range.start} onChange={(e) => setRange({ ...range, start: num(e.target.value, range.start) })} />
       <span className="faint">~</span>
@@ -204,10 +205,10 @@ export function GrowthSweepCards({ s, synthetic, busy, error, range, setRange, o
     {s && <SweepTiles s={s} synthetic={synthetic} />}
     <div className="tb-grid">
       <Card id="cpu-growth" title="SW 증가 곡선 · CPU + DSU" defaultWide minHeight={160} actions={controls}
-        note={s ? `${s.points.length}점 · ${(s.elapsed_ms / 1000).toFixed(1)} s${s.workers && s.workers > 1 ? ` (병렬 ${s.workers})` : ''} · 세로 점선 = cluster OPP 상향 · 빨간 띠 = Timing Budget stage 여유 소진 이후` : '조건이 정해지면 자동 계산'}
+        note={s ? `${s.points.length}점 · ${fnum(s.elapsed_ms / 1000, 1)} s${s.workers && s.workers > 1 ? ` (병렬 ${s.workers})` : ''} · 세로 점선 = cluster OPP 상향 · 빨간 띠 = Timing Budget stage 여유 소진 이후` : '조건이 정해지면 자동 계산'}
         help={<>같은 측정 profile과 분배 조건으로 SW 부하(instruction · runtime)를 배율만큼 늘려 다시 배치합니다. <b>허용치</b> = min(가장 큰 OPP 상향 직전 배율, Timing Budget stage의 SW 여유가 0이 되는 배율). 여유가 소진되면 fps는 유지돼도 pipeline latency가 늘어납니다.</>}>
         {s ? <GrowthCurve s={s} /> : <div className="empty">{busy ? '계산 중…' : '아직 계산되지 않았습니다.'}</div>}
-        {s && s.limits.opp_step && <div className="faint" style={{ fontSize: 12, marginTop: 4 }}>
+        {s && s.limits.opp_step && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>
           {gx(s.limits.opp_step.growth_from)} → {gx(s.limits.opp_step.growth_to)}에서 {s.limits.opp_step.cluster}가 {fmt(s.limits.opp_step.mhz[0], 0)} → {fmt(s.limits.opp_step.mhz[1], 0)} MHz로 올라갑니다 ({sg(s.limits.opp_step.delta_mw)} mW).
           {s.limits.opp_step_best_mw !== null && s.limits.opp_step_best_mw > 0.5 * s.limits.opp_step.delta_mw ? ' 재배치로도 이 계단을 피하지 못합니다 — SW 증가 예산을 이 배율 아래로 잡거나 task를 offload · 전용 core로 옮기는 안을 같이 봅니다.' : ' 재배치로 대부분 피할 수 있습니다.'}</div>}
       </Card>

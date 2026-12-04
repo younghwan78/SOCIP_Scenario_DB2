@@ -1,7 +1,9 @@
 // Compare page: decision summary vs the reference (★) — Power / BW / Latency first.
+import { UiCalcBadge } from './ui/UiCalcBadge'
 import type { ReactNode } from 'react'
 import { useTip, type TipRow } from './ChartTip'
 import { DEFAULT_BATTERY, batteryNote, deltaMaText, maText, sameBattery, type Battery } from '../lib/battery'
+import { num } from '../lib/format'
 
 export type MetricGroup = 'Power' | 'BW' | 'Latency · Timing'
 export interface MetricRow {
@@ -45,7 +47,7 @@ function Drivers({ list, battery, mixed }: { list: Driver[]; battery: Battery; m
       return <tr key={`${d.kind}${d.label}`}>
         <td className="cs-drv-k">{d.kind === 'power' ? 'Power' : 'DMA'}</td>
         <td className="cs-drv-l" title={d.label}>{d.label}</td>
-        <td className={`mono cs-drv-v ${up ? 't-bad' : 't-good'}`}>{up ? '▲' : '▼'} {up ? '+' : '−'}{Math.abs(d.delta).toFixed(d.unit === 'mW' ? 1 : 0)} {d.unit}
+        <td className={`mono cs-drv-v ${up ? 't-bad' : 't-good'}`}>{up ? '▲' : '▼'} {up ? '+' : '−'}{num(Math.abs(d.delta), d.unit === 'mW' ? 1 : 0)} {d.unit}
           {d.unit === 'mW' && !mixed && <span className="faint"> ({maText(d.delta, battery, true)})</span>}</td>
         <td className="cs-drv-bar"><span style={{ width: `${Math.round((Math.abs(d.delta) / maxOf(d.kind)) * 100)}%`, background: up ? 'var(--bad-text)' : 'var(--good-text)' }} /></td>
       </tr> })}</tbody></table>
@@ -65,7 +67,7 @@ export function delta(v: number | null, ref: number | null, lowerIsBetter = true
   const small = pct !== null ? Math.abs(pct) < tolPct : Math.abs(abs) < 1e-9
   return { abs, pct, tone: small ? 'same' : (abs < 0) === lowerIsBetter ? 'good' : 'bad' }
 }
-const sgn = (x: number, d: number) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(d)}`
+const sgn = (x: number, d: number) => `${x >= 0 ? '+' : '−'}${num(Math.abs(x), d)}`
 export function deltaText(d: Delta, unit: string, digits: number): string {
   return `${sgn(d.abs, digits)} ${unit}${d.pct !== null ? ` (${sgn(d.pct, 1)}%)` : ''}`
 }
@@ -87,7 +89,7 @@ export function CompareSummary({ items, metrics: given, battery = DEFAULT_BATTER
   const rows = metrics.filter((m) => m.values.some((v) => v !== null))
   // no row with data: the group's first headline row still answers ("미계산"), so the card never borrows another metric
   const headline = (g: MetricGroup) => HEADLINE[g].map((k) => rows.find((r) => r.key === k)).find(Boolean) ?? metrics.find((r) => r.key === HEADLINE[g][0])
-  const valText = (m: MetricRow, i: number) => (m.values[i] === null ? m.blank?.[i] ?? '—' : `${m.values[i]!.toFixed(m.digits ?? 1)} ${m.unit}`)
+  const valText = (m: MetricRow, i: number) => (m.values[i] === null ? m.blank?.[i] ?? '—' : `${num(m.values[i]!, m.digits ?? 1)} ${m.unit}`)
   const best = (m: MetricRow) => {
     if (m.values.some((_, i) => !sameSource(m, i))) return -1  // a ranking across sources is not a design ranking
     const vals = m.values.map((v, i) => ({ v, i })).filter((x): x is { v: number; i: number } => x.v !== null)
@@ -165,10 +167,10 @@ export function CompareSummary({ items, metrics: given, battery = DEFAULT_BATTER
                       if (b === i) tipRows.push({ k: '순위', v: m.lowerIsBetter !== false ? '최저 (best)' : '최고 (best)', tone: 'good' })
                       return (
                         <td key={i} className={`mono ${b === i ? 'cs-best' : ''}`}
-                          {...(v !== null ? tip({ title: `${m.label} · ${items[i].label}`, color: items[i].color, head: { label: '값', value: `${v.toFixed(m.digits ?? 1)} ${m.unit}`, tone: 'strong' }, rows: tipRows,
+                          {...(v !== null ? tip({ title: `${m.label} · ${items[i].label}`, color: items[i].color, head: { label: '값', value: `${num(v, m.digits ?? 1)} ${m.unit}`, tone: 'strong' }, rows: tipRows,
                             foot: mixed ? '★와 출처가 달라 Δ 생략' : m.hint }) : {})}>
                           {v === null ? <span className="faint">{m.blank?.[i] ?? '—'}</span> : <>
-                            <span className="cs-val">{v.toFixed(m.digits ?? 1)}</span>{ma(v, m.unit, i) && <span className="cs-ma" title={batteryNote(bat(i))}>{ma(v, m.unit, i)}</span>}
+                            <span className="cs-val">{num(v, m.digits ?? 1)}</span>{ma(v, m.unit, i) && <span className="cs-ma" title={batteryNote(bat(i))}>{ma(v, m.unit, i)}</span>}
                             {d && <span className={`cs-chip t-${d.tone}`}>{ARROW[d.tone]} {d.pct !== null ? `${sgn(d.pct, 1)}%` : sgn(d.abs, m.digits ?? 1)}</span>}
                             {mixed && <span className="cs-chip t-none">출처 다름</span>}
                           </>}
@@ -182,7 +184,7 @@ export function CompareSummary({ items, metrics: given, battery = DEFAULT_BATTER
           )
         })}
       </table></div>
-      <div className="faint t-caption">▼ 개선 · ▲ 악화 · ＝ ±1% 이내 (fps는 높을수록 개선) · 출처 다름 = ★와 다른 모델·측정이라 Δ 생략 · 굵은 테두리 = 행별 최선 · hover = 절대값·Δ · {anyMixed ? '열마다 Vbat·효율이 다름 — 전류는 각 열의 과제 설정으로 환산, ΔI = 각 전류의 차' : batteryNote(bat(0))}</div>
+      <div className="faint t-caption">▼ 개선 · ▲ 악화 · ＝ ±1% 이내 (fps는 높을수록 개선) · 출처 다름 = ★와 다른 모델·측정이라 Δ 생략 · 굵은 테두리 = 행별 최선 · hover = 절대값·Δ · {anyMixed ? '열마다 Vbat·효율이 다름 — 전류는 각 열의 과제 설정으로 환산, ΔI = 각 전류의 차' : batteryNote(bat(0))} <UiCalcBadge rule="batteryMa" /></div>
     </div>
   )
 }

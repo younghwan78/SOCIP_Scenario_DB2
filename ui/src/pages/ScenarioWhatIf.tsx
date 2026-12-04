@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useUndoStack } from '../lib/undo'
+import { UndoBar } from '../components/ui/UndoBar'
 import type { Ctx } from '../App'
 import { api, ApiError } from '../lib/api'
 import { projectText } from '../lib/projects'
-import { useCredentialKeyId } from '../lib/auth'
+import { useActorIdentity } from '../lib/auth'
+import { RecorderLine } from '../components/Recorder'
 import { useAsync } from '../lib/route'
 import { fmt } from '../lib/timingBudget'
 import { LEVER_GROUPS, clockExplanation, defaultChange, describeChange, evidenceLabel, geometryError, groupOf, kindsOf, shrink, suggestedLevers, upsertChange, validChange, whatIfApi, type AskKind, type AskRequest, type AskResponse, type ChangeKindMeta, type CombineMode, type CombineResult, type ExperimentDraft, type FocusMetric, type LeverOption, type PreviewRequest, type WhatIfChange, type WhatIfResult, type WhatIfScope, type WhatIfTargets, type WhatIfSettings } from '../lib/scenarioWhatIf'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { BaselineCard, CandidateBench, ImpactPreview, PowerCoverage, ResultState } from '../components/WhatIfWorkbench'
 import { readExperimentContext, updateExperimentContext } from '../lib/experimentContext'
 import { WhatIfSweep } from '../components/WhatIfSweep'
 import { notify } from '../lib/status'
+import { num } from '../lib/format'
+import { ErrorState } from '../components/StatusViews'
 
 const ASK_FALLBACK: { ask: AskKind; label: string; description: string }[] = [
   { ask: 'what_if', label: '조건 바꿔보기', description: 'DVFS level · IP clock · 크기 · FPS를 바꾸면 timing · 전력 · BW가 어떻게 되나' },
@@ -43,7 +48,7 @@ const date = (value: string) => new Date(value).toLocaleString('ko-KR')
 const textError = (error: unknown) => error instanceof ApiError && error.status === 409 ? '기준 입력이 변경되었습니다. 기준 갱신 후 다시 계산하세요.' : error instanceof Error ? error.message : String(error)
 
 export function ScenarioWhatIfPage({ ctx }: { ctx: Ctx }) {
-  const credential = useCredentialKeyId()
+  const credential = useActorIdentity()
   const ready = !!(ctx.project && ctx.scenario && ctx.variant)
   // A saved-record link can change while staying on this page and the same scope.
   // Remount the editor for that entry so an older load/calculation cannot update the new draft.
@@ -80,7 +85,7 @@ function ScopePicker({ ctx }: { ctx: Ctx }) {
   </section>
 }
 function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string, string> }) {
-  const credential = useCredentialKeyId()
+  const credential = useActorIdentity()
   const [restored] = useState(() => readExperimentContext(scope))
   const [tick, setTick] = useState(0)
   const [offset, setOffset] = useState(0)
@@ -110,10 +115,11 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
   const generation = useRef(0)
   const entryApplied = useRef(false)
   const loadedExpected = useRef<Pick<PreviewRequest, 'expected_baseline_hash' | 'expected_analysis_hash'> | null>(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- bumping the live generation on unmount is the point
   useEffect(() => { live.current = true; return () => { live.current = false; generation.current++ } }, [])
   useEffect(() => {
     if (t) updateExperimentContext(scope, { baseline_hash: t.baseline_hash, analysis_hash: t.analysis_hash, basis_label: String(t.model_lineage?.basis_code ?? t.model_lineage?.basis_ref ?? t.model_lineage?.config_profile_ref ?? '서버 모델 기준') })
-  }, [t, scope.project_ref, scope.scenario_id, scope.variant_id])
+  }, [t, scope.project_ref, scope.scenario_id, scope.variant_id]) // eslint-disable-line react-hooks/exhaustive-deps -- scope keyed by its three ids
   const run = async (action: (active: () => boolean) => Promise<void>) => {
     if (busyRef.current) return
     const sequence = generation.current
@@ -125,6 +131,8 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
   /** Builder edits keep the last answer on screen but mark it as not matching the conditions any more. */
   const edited = () => { generation.current++; setDirty(true); setRequest(null); loadedExpected.current = null }
   const updateChanges = (next: WhatIfChange[]) => { edited(); setChanges(next); updateExperimentContext(scope, { changes: next, ...modelSettings }) }
+  // D-7: every change of the lever list (edits, loaded candidates, applied answers) can be undone; undo re-applies through updateChanges
+  const changeUndo = useUndoStack(changes, updateChanges)
   const ask = (payload: Omit<AskRequest, keyof WhatIfScope>, label: string) => run(async (active) => {
     const expected = loadedExpected.current ?? (t?.analysis_hash ? { expected_baseline_hash: t.baseline_hash, expected_analysis_hash: t.analysis_hash } : {})
     const settings = modelSettings.comparison === 'fixed_opp' && payload.ask !== 'what_if' ? { ...modelSettings, comparison: undefined } : modelSettings
@@ -189,13 +197,13 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
     const catalogOption = selected?.options?.find((o) => (o.sensor_binding?.catalog_ref === entry.whatif_catalog || o.ip_ref === entry.whatif_catalog) && o.supported !== false)
     if (entry.whatif_catalog && catalogOption) { next.option = catalogOption.id; if (catalogOption.sensor_binding) next.sensor_binding = catalogOption.sensor_binding }
     updateChanges(upsertChange(changes, next))
-  }, [t, kinds, entry.experiment, entry.whatif_target, entry.whatif_node, entry.whatif_ip, entry.whatif_catalog])
+  }, [t, kinds, entry.experiment, entry.whatif_target, entry.whatif_node, entry.whatif_ip, entry.whatif_catalog]) // eslint-disable-line react-hooks/exhaustive-deps -- applies the entry link once per target / entry, not on every change edit
   return <>
     <BaselineCard targets={t} scope={scope} result={resp?.result} />
     {restored?.changes.length ? <p className="faint">이 탭에서 작업하던 조건을 복원했습니다. 현재 기준으로 계산한 뒤 비교하세요.</p> : null}
     <div className="tb-grid">
       <Card id="wi-build" title="② 무엇을 알고 싶나요" note="질문 종류와 조건을 고르면 Timing Budget 엔진으로 계산해 답합니다" defaultWide>
-        {targetsQ.error && <div className="err">{targetsQ.error}</div>}
+        {targetsQ.error && <ErrorState error={targetsQ.error} retry={targetsQ.retry} />}
         {llm ? <div className="wi-nl">
           <label className="collab-form">자연어 질문 <span className="badge v-na">사내 LLM{t?.llm?.model ? ` · ${t.llm.model}` : ''}</span>
             <textarea className="input" aria-label="자연어 질문" rows={2} maxLength={2000} value={query} onChange={(e) => setQuery(e.target.value)}
@@ -223,6 +231,7 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
             {suggested.length >= 2 && <button className="btn tb-mini" disabled={busy} title={suggested.map(describeChange).join('\n')} onClick={() => updateChanges(suggested)}>추천 레버 담기 ({suggested.length})</button>}
             <span className="faint">{changes.length < 2 ? '레버를 2개 이상 담으세요.' : combineMode === 'factorial' && changes.length > 5 ? '모든 조합은 레버 5개까지입니다.' : `#1~#${changes.length} 레버로 계산합니다.`}</span>
           </div>}
+          <UndoBar {...changeUndo} what="레버 목록 변경" />
           {changes.map((change, index) => <ChangeEditor key={index} index={askKind === 'combine' ? index + 1 : undefined} change={change} kinds={kinds} targets={t} disabled={busy}
             onChange={(next) => updateChanges(changes.map((row, at) => at === index ? next : row))} onRemove={() => updateChanges(changes.filter((_, at) => at !== index))} />)}
           {!changes.length && <p className="faint">{askKind === 'combine' ? '비교할 레버를 담으세요. 예: Power option(L0 skip) · Previous DMA 2 frame · DVFS −1.' : '바꿀 조건을 추가하세요. 예: + DVFS level → INTCAM → 한 단계 낮은 level.'}</p>}
@@ -266,14 +275,15 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
       }} />}
       {resp?.result && request && <Card id="wi-save" title="실험 기록 저장" note="작성자와 계산 근거를 함께 기록합니다." defaultWide>
         <div className="collab-form">{([{ key: 'title', label: '실험 제목', max: 200 }, { key: 'purpose', label: '검토 목적', max: 4000 }, { key: 'description', label: '실험 상세 설명', max: 12000 }, { key: 'assumptions', label: '실험 가정 · 제약', max: 6000 }, { key: 'conclusion', label: '실험 결론', max: 6000 }] as const).map(({ key, label, max }) => <label key={key}>{label}<textarea className="input" aria-label={label} rows={key === 'description' ? 3 : 1} maxLength={max} value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} /></label>)}
-          <label>공개 범위<select aria-label="실험 공개 범위" value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as 'private' | 'shared' })}><option value="private">개인 · 인증 사용자 본인</option><option value="shared">공유 · 인증된 사용자 열람</option></select></label>
-          <p className="faint">개인 구분은 서버 사용자 인증이 활성화된 환경에서 적용됩니다.</p>
+          <label>공개 범위<select aria-label="실험 공개 범위" value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as 'private' | 'shared' })}><option value="private">개인 · 기록자 본인</option><option value="shared">공유 · 모든 사용자 열람</option></select></label>
+          <RecorderLine />
+          <p className="faint">개인 실험은 기록자 ID(API 키를 연결하면 Key ID) 기준으로 구분됩니다. SSO 연동 전에는 본인 확인을 하지 않습니다.</p>
           <div><button className="btn primary" disabled={busy || !draft.title.trim()} onClick={save}>실험 저장</button></div>
         </div>
       </Card>}
       <Card id="wi-list" title="내 실험 · 공유 실험" note="저장된 조건을 불러와 현재 입력으로 다시 계산할 수 있습니다." defaultWide>
         <p className="faint">개인 구분은 서버 사용자 인증이 활성화된 환경에서 적용됩니다. 공유 실험은 인증된 사용자가 열람할 수 있습니다.</p>
-        {savedQ.error && <div className="err">{savedQ.error} · 작성자 확인이 필요하면 설정에서 API 키를 연결하세요.</div>}
+        {savedQ.error && <div className="err">{savedQ.error} · 기록자 ID는 상단 바의 기록자 chip이나 설정에서 바꿀 수 있습니다.</div>}
         {savedQ.loading ? <div className="faint">실험 불러오는 중…</div> : savedQ.data && <>
           <table className="tb-mini-table" style={{ width: '100%' }}><thead><tr><th>실험</th><th>공개</th><th>작성자 · 저장 시각</th><th /></tr></thead><tbody>{savedQ.data.items.map((experiment) => <tr key={experiment.id}><td>{experiment.title}<div className="faint">{experiment.purpose}</div></td><td>{experiment.visibility === 'private' ? '개인' : '공유'}</td><td>{experiment.created_by} · {date(experiment.created_at)}</td><td><button className="btn tb-mini" disabled={busy} onClick={() => reopen(experiment.id)}>조건 불러오기</button></td></tr>)}</tbody></table>
           {!savedQ.data.items.length && <p className="faint">아직 저장된 실험이 없습니다.</p>}
@@ -423,7 +433,7 @@ function ChangeEditor({ change, kinds, targets, disabled, onChange, onRemove, in
         : <><label>{valueLabel}<input className="input" aria-label={valueAria} type="number" min={1} max={kind?.max_value ?? undefined} step={change.target === 'history_interval' ? 1 : undefined} value={change.value ?? ''} onChange={(e) => onChange({ ...change, value: Number(e.target.value) })} /></label>
           {change.target === 'fps' && <span className="wi-presets">{FPS_PRESETS.map((v) => <button key={v} type="button" className={`btn tb-mini ${change.value === v ? 'on' : ''}`} onClick={() => onChange({ ...change, value: v })}>{v}</button>)}</span>}
           {change.target === 'history_interval' && <span className="wi-presets">{[1, 2, 3, 4].map((n) => <button key={n} type="button" className={`btn tb-mini ${change.value === n ? 'on' : ''}`} onClick={() => onChange({ ...change, value: n })}>{n === 1 ? '매 frame' : `${n} frame`}</button>)}
-            <span className="faint">{targets.fps ? `previous DMA 갱신 ${(targets.fps / (change.value || 1)).toFixed(1)} fps` : ''} · TNR core 처리는 매 frame 유지</span></span>}
+            <span className="faint">{targets.fps ? `previous DMA 갱신 ${num(targets.fps / (change.value || 1), 1)} fps` : ''} · TNR core 처리는 매 frame 유지</span></span>}
           {change.target === 'node_clock_mhz' && node?.clock_mhz && <span className="wi-presets">{[-20, -10, 10, 20].map((p) => <button key={p} type="button" className="btn tb-mini" onClick={() => onChange({ ...change, value: Math.round(node.clock_mhz! * (1 + p / 100) * 10) / 10 })}>{p > 0 ? '+' : ''}{p}%</button>)}
             <span className="faint">현재 {node.clock_mhz} MHz · 하한이므로 현재보다 낮추면 효과 없음{node.dvfs_group ? ` (낮추려면 DVFS level ${node.dvfs_group})` : ''}</span></span>}</>}
     {sizeError && <span className="wi-geometry-error" role="status">{sizeError}</span>}
@@ -449,7 +459,7 @@ function CombineView({ combo, dirty, condition }: { combo: CombineResult; dirty:
       <tbody>{rows.map((r) => { const d = r.delta?.modeled_power_mw ?? null, best = r.key === star, trade = r.key === tradeKey
         return <tr key={r.key} className={`${best ? 'wi-focus' : ''} ${r.feasible ? '' : 'wi-fail'}`}>
           <th>{best ? '★ ' : trade ? '◆ ' : ''}{name(r.levers)}</th>
-          <td className="mono">{d == null ? '—' : `${d >= 0 ? '+' : ''}${fmt(d, 1)}`}{d != null && base ? <span className="faint"> ({((d / base) * 100).toFixed(1)}%)</span> : null}</td>
+          <td className="mono">{d == null ? '—' : `${d >= 0 ? '+' : ''}${fmt(d, 1)}`}{d != null && base ? <span className="faint"> ({num((d / base) * 100, 1)}%)</span> : null}</td>
           <td>{d != null && <svg width={150} height={10} aria-hidden="true"><line x1={((0 - lo) / span) * 150} x2={((0 - lo) / span) * 150} y1={0} y2={10} stroke="#9A9387" />
             <rect x={(Math.min(0, d) - lo) / span * 150} width={Math.abs(d) / span * 150} y={1} height={8} fill={d <= 0 ? '#009E73' : '#D55E00'} /></svg>}</td>
           {(['ip_power_mw', 'memory_power_mw', 'cpu_power_mw'] as const).map((k) => <td key={k} className="mono">{r.delta ? fmt(r.delta[k], 1) : '—'}</td>)}

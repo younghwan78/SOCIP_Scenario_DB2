@@ -3,6 +3,7 @@
 // measurement coverage and an optional power target, so the page and the tests share one implementation.
 import type { BoardRow } from './archExplore'
 import { judgePower, JUDGE_LABEL, type PowerJudge, type PowerRef } from './review'
+import { num } from './format'
 
 export type RiskLevel = 'high' | 'med' | 'low' | 'ok'
 export type RiskKind = 'perf' | 'thermal' | 'confidence'
@@ -57,18 +58,18 @@ export function assessRisk(r: BoardRow, ctx: RiskContext, peers: BoardRow[] = []
   // ---- performance (customer fps)
   const slack = minSlackPct(r)
   if (r.verdict === 'fail') risks.push({ kind: 'perf', level: 'high', text: `timing 미달 — ${r.verdict_detail?.reasons?.[0] ?? '현재 clock으로 fps 못 맞춤'}` })
-  else if (r.verdict === 'clock_up') risks.push({ kind: 'perf', level: 'med', text: `NRT clock ↑ 필요${r.verdict_detail?.nrt_clock_factor ? ` (×${r.verdict_detail.nrt_clock_factor.toFixed(2)})` : ''} — 올리면 power ↑` })
+  else if (r.verdict === 'clock_up') risks.push({ kind: 'perf', level: 'med', text: `NRT clock ↑ 필요${r.verdict_detail?.nrt_clock_factor ? ` (×${num(r.verdict_detail.nrt_clock_factor, 2)})` : ''} — 올리면 power ↑` })
   // clock_up / fail already say the stage does not fit; the frozen slack would repeat it
   if (slack !== null && r.verdict === 'ok') {
-    if (slack < 0) risks.push({ kind: 'perf', level: 'high', text: `SW 여유 ${slack.toFixed(0)}% (음수) — SW 증가 시 바로 frame drop` })
-    else if (slack < 10) risks.push({ kind: 'perf', level: 'med', text: `SW 여유 ${slack.toFixed(0)}% of frame — 차기 SW 증가(×1.1~1.3)에 취약` })
+    if (slack < 0) risks.push({ kind: 'perf', level: 'high', text: `SW 여유 ${num(slack, 0)}% (음수) — SW 증가 시 바로 frame drop` })
+    else if (slack < 10) risks.push({ kind: 'perf', level: 'med', text: `SW 여유 ${num(slack, 0)}% of frame — 차기 SW 증가(×1.1~1.3)에 취약` })
   }
 
   // ---- latency (buffering adds frames; only a declared limit makes it a risk)
   const lat = r.verdict_detail?.latency?.video_ms ?? r.verdict_detail?.latency?.preview_ms ?? null
   const period = r.verdict_detail?.period_ms ?? (r.fps ? 1000 / r.fps : null)
   if (ctx.max_latency_frames && lat && period && lat / period > ctx.max_latency_frames)
-    risks.push({ kind: 'perf', level: 'med', text: `latency ${(lat / period).toFixed(1)} frame > 한도 ${ctx.max_latency_frames} frame` })
+    risks.push({ kind: 'perf', level: 'med', text: `latency ${num(lat / period, 1)} frame > 한도 ${ctx.max_latency_frames} frame` })
   const staleWhy = ctx.stale?.get(r.id)
   if (staleWhy?.length)
     risks.push({ kind: 'confidence', level: 'med', text: `등록 후 입력 변경 — 현재 조건 결과 아님 (${staleWhy.join(' · ')})` })
@@ -81,34 +82,34 @@ export function assessRisk(r: BoardRow, ctx: RiskContext, peers: BoardRow[] = []
   if (judge) {
     gap = judge.delta_mw
     if (judge.status !== 'ok') risks.push({ kind: 'thermal', level: judge.status === 'over' ? 'high' : 'med',
-      text: `전과제 ${judge.reference_mw.toFixed(0)} mW 대비 ${JUDGE_LABEL[judge.status]} ${judge.delta_mw >= 0 ? '+' : ''}${judge.delta_mw.toFixed(0)} mW (${judge.delta_pct?.toFixed(1)}%)` })
+      text: `전과제 ${num(judge.reference_mw, 0)} mW 대비 ${JUDGE_LABEL[judge.status]} ${judge.delta_mw >= 0 ? '+' : ''}${num(judge.delta_mw, 0)} mW (${judge.delta_pct?.toFixed(1)}%)` })
   } else if (ctx.target_mw && ctx.target_mw > 0) {
     gap = p.total_mw - ctx.target_mw
-    if (gap > 0) risks.push({ kind: 'thermal', level: 'high', text: `목표 ${ctx.target_mw.toFixed(0)} mW 초과 +${gap.toFixed(0)} mW` })
-    else if (p.total_mw > 0.9 * ctx.target_mw) risks.push({ kind: 'thermal', level: 'med', text: `목표의 ${((100 * p.total_mw) / ctx.target_mw).toFixed(0)}% — 여유 ${(-gap).toFixed(0)} mW` })
+    if (gap > 0) risks.push({ kind: 'thermal', level: 'high', text: `목표 ${num(ctx.target_mw, 0)} mW 초과 +${num(gap, 0)} mW` })
+    else if (p.total_mw > 0.9 * ctx.target_mw) risks.push({ kind: 'thermal', level: 'med', text: `목표의 ${num((100 * p.total_mw) / ctx.target_mw, 0)}% — 여유 ${num(-gap, 0)} mW` })
   } else if (peers.length >= 4 && !ctx.references) {
     const sorted = peers.map((x) => x.power.total_mw).sort((a, b) => a - b)
     const p80 = sorted[Math.floor(0.8 * (sorted.length - 1))]
-    if (p.total_mw >= p80 && p.total_mw > sorted[0]) risks.push({ kind: 'thermal', level: 'low', text: `상위 20% power (${p.total_mw.toFixed(0)} mW) — 목표 미설정, 상대 비교` })
+    if (p.total_mw >= p80 && p.total_mw > sorted[0]) risks.push({ kind: 'thermal', level: 'low', text: `상위 20% power (${num(p.total_mw, 0)} mW) — 목표 미설정, 상대 비교` })
   }
 
   // ---- confidence (is the number trustworthy enough to commit to the customer?)
   const meas = ctx.measured?.get(`${r.scenario_id}|${r.variant_id}`)
   const nearTarget = gap === null || gap > -0.1 * (judge?.reference_mw ?? ctx.target_mw ?? 0)
   if (ctx.measured && !meas) risks.push({ kind: 'confidence', level: gap !== null && nearTarget ? 'med' : 'low', text: '실측 없음 — 예측만으로 판단' })
-  if (r.verified && !r.verified.ok) risks.push({ kind: 'confidence', level: 'med', text: `sim 검증 불일치${r.verified.delta_pct !== null ? ` ${r.verified.delta_pct.toFixed(1)}%` : ''}` })
+  if (r.verified && !r.verified.ok) risks.push({ kind: 'confidence', level: 'med', text: `sim 검증 불일치${r.verified.delta_pct !== null ? ` ${num(r.verified.delta_pct, 1)}%` : ''}` })
   const dist = r.distribution?.total_mw
   if (dist && p.total_mw > 0 && (dist.max - dist.min) / p.total_mw > 0.25)
-    risks.push({ kind: 'confidence', level: 'low', text: `조합·SW 통계에 따라 ${dist.min.toFixed(0)}–${dist.max.toFixed(0)} mW — 조건 확정 필요` })
+    risks.push({ kind: 'confidence', level: 'low', text: `조합·SW 통계에 따라 ${num(dist.min, 0)}–${num(dist.max, 0)} mW — 조건 확정 필요` })
 
   // ---- focus: biggest lever first
   const opt = r.power_options?.best
   if (opt && opt.delta_mw < 0) focus.push({ lever: 'option', text: `power option ${opt.labels.join(' + ')} (IQ 평가 필요)`, gain_mw: opt.delta_mw, page: 'explore' })
-  if (dominant.part === 'CPU') focus.push({ lever: 'cpu', text: `CPU ${p.cpu_mw.toFixed(0)} mW (${(100 * dominant.share).toFixed(0)}%) — MID 분산/EMS · traffic shaping 검토`, page: 'cpu' })
-  else if (dominant.part === 'IP') focus.push({ lever: 'ip', text: `IP ${p.hw_mw.toFixed(0)} mW (${(100 * dominant.share).toFixed(0)}%) — DVFS level ±1 · IP mode 검토`, page: 'timing' })
-  else focus.push({ lever: 'bw', text: `BW ${p.bw_mw.toFixed(0)} mW (${(100 * dominant.share).toFixed(0)}%) — compression · LLC · buffer 크기`, page: 'pipeline' })
+  if (dominant.part === 'CPU') focus.push({ lever: 'cpu', text: `CPU ${num(p.cpu_mw, 0)} mW (${num(100 * dominant.share, 0)}%) — MID 분산/EMS · traffic shaping 검토`, page: 'cpu' })
+  else if (dominant.part === 'IP') focus.push({ lever: 'ip', text: `IP ${num(p.hw_mw, 0)} mW (${num(100 * dominant.share, 0)}%) — DVFS level ±1 · IP mode 검토`, page: 'timing' })
+  else focus.push({ lever: 'bw', text: `BW ${num(p.bw_mw, 0)} mW (${num(100 * dominant.share, 0)}%) — compression · LLC · buffer 크기`, page: 'pipeline' })
   if (r.verdict === 'clock_up' || r.verdict === 'fail') focus.push({ lever: 'clock', text: 'SW 단축 또는 pipeline buffering으로 clock ↑ 회피 (Timing Budget)', page: 'timing' })
-  else if (slack !== null && slack > 30) focus.push({ lever: 'clock', text: `SW 여유 ${slack.toFixed(0)}% — IP clock level ↓ 여지 (Timing Budget ⑦)`, page: 'timing' })
+  else if (slack !== null && slack > 30) focus.push({ lever: 'clock', text: `SW 여유 ${num(slack, 0)}% — IP clock level ↓ 여지 (Timing Budget ⑦)`, page: 'timing' })
   if (staleWhy?.length) focus.unshift({ lever: 'measure', text: r.condition?.source === 'timing-budget' ? 'Timing Budget에서 같은 조건 재계산 → 다시 등록 (입력 변경)' : '조합 탐색 재실행 → 다시 등록 (입력 변경)', page: r.condition?.source === 'timing-budget' ? 'timing' : 'explore' })
   if (ctx.measured && !meas && nearTarget) focus.push({ lever: 'measure', text: '실측으로 예측 검증 (Calibration)', page: 'calibration' })
 

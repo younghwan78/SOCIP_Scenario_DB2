@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { fmt } from '../lib/timingBudget'
 import { describeChange, evidenceLabel, type ChangeKindMeta, type WhatIfSettings, type WhatIfChange, type WhatIfCoverage, type WhatIfResult, type WhatIfScope, type WhatIfTargets } from '../lib/scenarioWhatIf'
 import { experimentHref, updateExperimentContext, useExperimentContext, type ExperimentCandidate } from '../lib/experimentContext'

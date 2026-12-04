@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { usePref } from './Layout'
 import { useAsync } from '../lib/route'
 import { isOpen, risksApi, SEVERITY_CLASS, SEVERITY_LABEL, STATUS_LABEL, type Risk, type RiskStatus } from '../lib/reviewRisks'
+import { Busy, ErrorState } from './StatusViews'
 
 const TREND: Record<string, string> = { new: '신규', ongoing: '유지', reopened: '재발', resolve_candidate: '해소 후보' }
 const VALIDITY: Record<string, string> = { model_limit: '모델 한계', input_unverified: '입력 미확정' }
@@ -65,12 +66,13 @@ export function RiskRegisterCard({ projectRef, tick }: { projectRef: string; tic
     <details className="panel risk-panel" aria-label="Risk register" open={openPanel} onToggle={(e) => setOpenPanel((e.target as HTMLDetailsElement).open)}>
       <summary>
         <b>Risk register (live)</b>
-        <span className="faint" style={{ fontSize: 12 }}>열린 {open.length}건</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>열린 {open.length}건</span>
         {open.length > 0 && <><span className="badge v-fail">C {count('critical')}</span><span className="badge v-warn">H {count('high')}</span><span className="badge sev-med">M {count('medium')}</span></>}
-        <span className="faint" style={{ fontSize: 12 }}>· 과제 보고서 생성 시 자동 규칙으로 갱신 · owner · 상태 · 의견은 여기서 기록 (다음 보고서에 반영)</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>· 과제 보고서 생성 시 자동 규칙으로 갱신 · owner · 상태 · 의견은 여기서 기록 (다음 보고서에 반영)</span>
       </summary>
       {hidden > 0 && <button className="btn tb-mini" style={{ margin: '4px 0' }} onClick={() => setShowClosed(true)}>종료 · 수용 {hidden}건 보기</button>}
-      {q.error && <div className="err">{q.error}</div>}
+      {q.error && <ErrorState error={q.error} retry={q.retry} />}
+      {q.loading && <Busy label="위험 목록 불러오는 중" skeleton="table" rows={3} />}
       {q.data && !q.data.length && <div className="empty">아직 risk가 없습니다. “과제 보고서 생성”을 실행하면 자동 규칙이 risk를 엽니다.</div>}
       {rows.length > 0 && <div className="table-x"><table className="tb-mini-table risk-table" style={{ width: '100%' }}>
         <thead><tr><th>ID</th><th>심각도</th><th>분류</th><th>내용 · 근거</th><th>영향</th><th>Owner · 기한</th><th>상태</th><th>의견 · 종료 근거</th><th>추세</th><th /></tr></thead>

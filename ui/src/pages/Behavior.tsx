@@ -13,6 +13,7 @@ import { HandoffView } from '../components/HandoffView'
 import { cadenceLabel, cadencePeriod, deriveHandoff, layerColor, loopKind, type ColumnSpec } from '../lib/handoff'
 import { Sec, Shell } from '../components/MeasurePopover'
 import { PageLayout, usePref } from '../components/Layout'
+import { num } from '../lib/format'
 
 type Tab = 'fullstack' | 'cadence' | 'flow'
 const TABS: { id: Tab; label: string; hint: string }[] = [
@@ -59,7 +60,7 @@ export function BehaviorPage({ ctx }: { ctx: Ctx }) {
         <ColorLegend by={colorBy} />
       </>}
       <span className="grow" />
-      <span className="faint" style={{ fontSize: 12, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={info.hint}>{info.hint}</span>
+      <span className="faint" style={{ fontSize: 'var(--fs-caption)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={info.hint}>{info.hint}</span>
     </div>
   )
 
@@ -98,8 +99,8 @@ function NoBehavior({ ctx }: { ctx: Ctx }) {
   const idx = useAsync(() => api.behaviorIndex(ctx.project).catch(() => []), [ctx.project])
   const here = (idx.data ?? []).filter((e) => e.scenario_ref === ctx.scenario)
   const others = (idx.data ?? []).filter((e) => e.scenario_ref !== ctx.scenario)
-  const link = (e: BehaviorEntry) => <a key={`${e.scenario_ref}/${e.variant_ref}`} href="#" className="chip" onClick={(ev) => { ev.preventDefault(); ctx.navigate(undefined, { scenario: e.scenario_ref, variant: e.variant_ref, slice: undefined, flow: undefined }) }}>
-    {e.scenario_ref === ctx.scenario ? '' : `${e.scenario_ref} · `}{e.variant_ref}</a>
+  const link = (e: BehaviorEntry) => <button type="button" key={`${e.scenario_ref}/${e.variant_ref}`} className="chip chip-btn" onClick={() => { ctx.navigate(undefined, { scenario: e.scenario_ref, variant: e.variant_ref, slice: undefined, flow: undefined }) }}>
+    {e.scenario_ref === ctx.scenario ? '' : `${e.scenario_ref} · `}{e.variant_ref}</button>
   return <div className="empty" style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
     <span>이 variant에는 Behavior data가 없습니다. 계층(layer)이 붙은 full-stack timeline이나 hand-off 순서(sdb.handoff/1)를 가진 측정 evidence를 import하면 채워집니다 (scenario_db.meas_import fullstack --handoff).</span>
     {here.length > 0 && <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>같은 scenario의 등록 variant: {here.map(link)}</span>}
@@ -130,9 +131,9 @@ function SelectionLine({ timeline, selected, flowMode }: { timeline: Timeline; s
     <div className="behavior-status">
       <b title={`trace 이름 ${selected.task}`}>{selected.label}</b>{selected.nodeId && <PipelineChip />}
       <span>{selected.group} · {track?.name}{track?.sub && <span className="faint"> {track.sub}</span>}</span>
-      <span className="mono">{selected.start.toFixed(2)} → {selected.end.toFixed(2)} ms ({(selected.end - selected.start).toFixed(2)})</span>
-      {selected.frame !== null ? <span className="mono">f{selected.frame}</span> : selected.period ? <span className="mono">자기 주기 {selected.period.toFixed(1)} ms</span> : null}
-      <span className="faint">chain {chain.size - 1}단계 · {(b - a).toFixed(1)} ms{flowMode !== 'chain' ? ' (화살표: 선택 chain에서 표시)' : ''}</span>
+      <span className="mono">{num(selected.start, 2)} → {num(selected.end, 2)} ms ({num(selected.end - selected.start, 2)})</span>
+      {selected.frame !== null ? <span className="mono">f{selected.frame}</span> : selected.period ? <span className="mono">자기 주기 {num(selected.period, 1)} ms</span> : null}
+      <span className="faint">chain {chain.size - 1}단계 · {num(b - a, 1)} ms{flowMode !== 'chain' ? ' (화살표: 선택 chain에서 표시)' : ''}</span>
     </div>
   )
 }
@@ -203,9 +204,9 @@ export function cadenceRows(tl: Timeline, doc?: HandoffDoc | null): CadRow[] {
 }
 
 const hz = (p: number | null) => (p ? 1000 / p : null)
-const fmtHz = (v: number | null) => (v === null ? '—' : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2))
+const fmtHz = (v: number | null) => (v === null ? '—' : v >= 10 ? num(v, 0) : v >= 1 ? num(v, 1) : num(v, 2))
 const classKey = (r: CadRow) => (r.frameLocked ? 'frame' : r.period ? fmtHz(hz(r.period)) : '?')
-const loadText = (r: CadRow) => (r.load === null ? '—' : r.group === 'HW' ? `duty ${r.load.toFixed(1)} %` : `CPU ${r.load.toFixed(1)} ms/s`)
+const loadText = (r: CadRow) => (r.load === null ? '—' : r.group === 'HW' ? `duty ${num(r.load, 1)} %` : `CPU ${num(r.load, 1)} ms/s`)
 type CadClass = { key: string; rs: CadRow[]; rate: number | null; frame: boolean }
 type Pop = { at: { x: number; y: number } } & ({ row: CadRow } | { cls: CadClass })
 
@@ -242,13 +243,13 @@ export function CadenceTab({ timeline, doc, onOpenSlice, onOpenFlow }: { timelin
               <td><span className="layer-dot" style={{ background: layerColor(r.group) }} />{r.group} · {r.track}{r.trackSub && <span className="faint"> {r.trackSub}</span>}</td>
               <td className="num mono">{fmtHz(hz(r.period))}</td>
               <td><span className={`basis b-${r.basis}`} title={BASIS_TEXT[r.basis]}>{{ doc: '문서', trace: 'capture', frame: 'frame', window: '창 추정', borrowed: '차용' }[r.basis]}</span></td>
-              <td className="num mono">{r.dur.toFixed(2)}</td>
+              <td className="num mono">{num(r.dur, 2)}</td>
               <td className="num mono">{loadText(r)}</td>
               <td className="num mono">{r.n}</td>
             </tr>)))}
         </tbody>
       </table>
-      <p className="faint" style={{ fontSize: 12 }}>근거: 문서 = hand-off 문서가 선언한 loop · capture = import 때 전체 trace에서 잰 주기 · frame = frame 간 간격 · 창 추정 = 표시 창 안의 간격 (짧은 창에서는 부정확). 부하: SW = 실행 × rate (CPU ms/s), HW = 실행 × rate / 10 (duty %). 행이나 주기 칸을 누르면 요약이 열립니다.</p>
+      <p className="faint" style={{ fontSize: 'var(--fs-caption)' }}>근거: 문서 = hand-off 문서가 선언한 loop · capture = import 때 전체 trace에서 잰 주기 · frame = frame 간 간격 · 창 추정 = 표시 창 안의 간격 (짧은 창에서는 부정확). 부하: SW = 실행 × rate (CPU ms/s), HW = 실행 × rate / 10 (duty %). 행이나 주기 칸을 누르면 요약이 열립니다.</p>
       {pop && <CadencePopover pop={pop} timeline={timeline} rows={rows} doc={doc} onClose={() => setPop(null)}
         onRow={(row, e) => setPop({ row, at: at(e) })} onOpenSlice={onOpenSlice} onOpenFlow={onOpenFlow} />}
     </div>
@@ -265,12 +266,12 @@ function CadencePopover({ pop, timeline, rows, doc, onClose, onRow, onOpenSlice,
     const hw = c.rs.filter((r) => r.group === 'HW')
     return <Shell title={`${c.frame ? 'frame 경로' : `${fmtHz(c.rate)} Hz loop`} · task ${c.rs.length}`} at={pop.at} onClose={onClose} width={460}>
       <Sec title="요약"><div className="vp-kv">
-        <span>주기</span><span>{c.rate ? `${fmtHz(c.rate)} Hz (${(1000 / c.rate).toFixed(2)} ms)` : '—'} · {c.frame ? 'frame에 묶여 반복' : 'frame과 독립적으로 반복'}</span>
-        <span>CPU</span><span className="mono">{cpu.toFixed(1)} ms/s</span>
+        <span>주기</span><span>{c.rate ? `${fmtHz(c.rate)} Hz (${num(1000 / c.rate, 2)} ms)` : '—'} · {c.frame ? 'frame에 묶여 반복' : 'frame과 독립적으로 반복'}</span>
+        <span>CPU</span><span className="mono">{num(cpu, 1)} ms/s</span>
         <span>HW duty</span><span className="mono">{hw.length ? hw.map((r) => `${r.name} ${r.load?.toFixed(1) ?? '—'} %`).join(' · ') : '—'}</span>
       </div></Sec>
       <Sec title="task"><div className="cad-pop-list">{c.rs.map((r) => <button key={r.task} className="link-btn" onClick={(e) => onRow(r, e)}>
-        <span className="layer-dot" style={{ background: layerColor(r.group) }} />{r.name} <span className="faint mono">{r.dur.toFixed(2)} ms</span></button>)}</div></Sec>
+        <span className="layer-dot" style={{ background: layerColor(r.group) }} />{r.name} <span className="faint mono">{num(r.dur, 2)} ms</span></button>)}</div></Sec>
     </Shell>
   }
   const r = pop.row
@@ -284,14 +285,14 @@ function CadencePopover({ pop, timeline, rows, doc, onClose, onRow, onOpenSlice,
   const loop = r.cadence && doc ? `${cadenceLabel(doc, r.cadence)} · ${loopKind(doc, r.cadence)}` : null
   return <Shell title={<>{r.name}{r.node && <PipelineChip />}</>} at={pop.at} onClose={onClose} width={480}>
     <Sec title="주기"><div className="vp-kv">
-      <span>rate</span><span className="mono">{fmtHz(hz(r.period))} Hz{r.period ? ` · ${r.period.toFixed(2)} ms` : ''}</span>
+      <span>rate</span><span className="mono">{fmtHz(hz(r.period))} Hz{r.period ? ` · ${num(r.period, 2)} ms` : ''}</span>
       <span>loop</span><span>{loop ?? (r.frameLocked ? 'frame에 묶여 반복' : r.period ? 'frame과 독립적인 자기 주기' : '—')}</span>
       <span>근거</span><span>{BASIS_TEXT[r.basis]}</span>
     </div></Sec>
     <Sec title="실행"><div className="vp-kv">
       <span>계층</span><span><span className="layer-dot" style={{ background: layerColor(r.group) }} />{r.group} · {r.track}{r.trackSub && <span className="faint"> {r.trackSub}</span>}</span>
       <span>trace 이름</span><span className="mono faint">{r.task}</span>
-      <span>실행 ms</span><span className="mono">mean {r.dur.toFixed(2)} · min {r.min.toFixed(2)} · max {r.max.toFixed(2)} (창 안 {r.n}회)</span>
+      <span>실행 ms</span><span className="mono">mean {num(r.dur, 2)} · min {num(r.min, 2)} · max {num(r.max, 2)} (창 안 {r.n}회)</span>
       <span>부하</span><span className="mono">{loadText(r)}</span>
     </div></Sec>
     <Sec title="연결"><div className="vp-kv">

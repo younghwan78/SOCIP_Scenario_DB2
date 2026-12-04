@@ -6,7 +6,7 @@ import {
   caseParts, clusterCover, cpuApi, freqChanges, knobHow, knobLabel, movedLabel, parseLevels, rankTopologies,
   type CpuInputs, type CpuSweepRequest, type Knob, type SweepCase, type SweepRangeCluster,
 } from '../lib/cpu'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/DataTable'
 import { PowerDeltaTable, PowerStack, type PowerRow } from '../components/PowerModelCharts'
 import { partColor, sortClusters } from '../lib/powerModel'
@@ -30,6 +30,7 @@ import { CpuScopeSelect } from '../components/CpuScope'
 import { RtChainCard } from '../components/RtChain'
 import { SLACK_TIER_LABEL, schedText, slackVerdict, slackVerdictNote, type TaskSched } from '../lib/rebalance'
 import { CpuRunError, useProfileFps } from '../components/CpuRunError'
+import { Busy, ErrorState } from '../components/StatusViews'
 
 type TaskEdit = { sweep: string[] | null; threads: string; budget: string; growth: string }
 type Adv = { freqMargin: string; fitsMargin: string; utilModel: '' | 'util_est' | 'pelt_avg'; halflife: string; boost: '' | 'on' | 'off'; emStatic: '' | 'on' | 'off' }
@@ -116,7 +117,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
   useEffect(() => {
     if (!inputs.data?.topologies.length || targetPicked.current) return
     setTarget(rankTopologies(inputs.data.topologies, prof)[0].id)
-  }, [inputs.data, prof]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [inputs.data, prof])
 
   const request = (taskEdits = edits, dsu = dsuReq): CpuSweepRequest => {
     const pick = (k: 'budget' | 'growth' | 'threads') => Object.fromEntries(Object.entries(taskEdits)
@@ -283,7 +284,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
     { key: 'k', label: 'knob', width: 380, render: (c) => <span className="mono faint">{caseLabel(c)}</span> },
   ]
   const tile = (label: string, value: string, note: string, tone = '') =>
-    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>
+    <div key={label} className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{label}</div><div className={`mono ${tone}`} style={{ fontSize: 'var(--fs-kpi)', fontWeight: 600 }}>{value}</div><div className="faint t-caption">{note}</div></div>
   const sched = result?.scheduler
   // scheduling class per task from the sweep range (task_policy as the server resolved it)
   const sweepSched: Record<string, TaskSched | undefined> = Object.fromEntries((result?.range.tasks ?? [])
@@ -308,7 +309,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
           <button className={mode === 'rebalance' ? 'on' : ''} onClick={() => setMode('rebalance')} title="camera SW task를 MID cluster 사이에서 나누는 최적점 (cpuset)">MID 재분배</button>
           <button className={mode === 'sweep' ? 'on' : ''} onClick={() => setMode('sweep')} title="task별 cpuset / uclamp knob 조합을 자동 탐색해 현재보다 전력이 낮은 배치를 찾음">자동 탐색 (고급)</button>
         </div>
-        <span className="faint" style={{ fontSize: 12 }}>{mode === 'rebalance' ? '한 MID cluster에 몰린 task를 같은 tier의 cluster로 나눴을 때 CPU + DSU 전력 최저점' : 'task별 knob 조합 자동 탐색 · 현재보다 전력이 낮은 배치'}</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{mode === 'rebalance' ? '한 MID cluster에 몰린 task를 같은 tier의 cluster로 나눴을 때 CPU + DSU 전력 최저점' : 'task별 knob 조합 자동 탐색 · 현재보다 전력이 낮은 배치'}</span>
       </div>
       <div className="cpu-head">
       <div className="cpu-ctx" aria-label="입력 요약">
@@ -327,7 +328,8 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
         staleNote={groupsPending ? `조건 변경됨 · 저장된 cgroup ${currentRb!.co_move.length}개 미반영 (새 profile의 첫 계산은 cgroup 없이)` : undefined}
         canRun={!!profile && !!target && (mode === 'sweep' || pool.length >= 2)} onRun={() => void run()} onStop={analysis.stop} />
       </div>
-      {inputs.error && <div className="err">{inputs.error}</div>}
+      {inputs.error && <ErrorState error={inputs.error} retry={inputs.retry} />}
+      {inputs.loading && <Busy label="CPU 입력 (profile · topology) 불러오는 중" />}
       {inputs.data && (!inputs.data.profiles.length || !inputs.data.topologies.length) && <div className="lib-note warn">
         sweep에 필요한 입력이 없습니다 — 측정 CPU profile <b>{inputs.data.profiles.length}건</b> · CPU topology(power_model_params) <b>{inputs.data.topologies.length}건</b>.
         {!inputs.data.profiles.length && <> task별 cycle · thread를 담은 CPU profile을 측정 evidence로 import하세요 (docs/guides/measurement/cpu-profile-import-ko.md, 예시: examples/measurement-import/cpu-profile-sample/).</>}
@@ -352,7 +354,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
           </div>
         </Card>
         <Card id="cpu-cond" title="② 조건 · scheduler" help={CPU_HELP.cond} note={sched ? `${sched.from_params ? 'topology 설정' : '기본값'}: margin ${sched.freq_margin} · ${sched.util_model} · PELT ${sched.pelt_halflife_ms} ms · boost ${sched.deadline_boost ? 'on' : 'off'}` : 'EAS + schedutil'}>
-          <div className="toolbar" style={{ gap: 8, marginBottom: 8, fontSize: 12 }}>
+          <div className="toolbar" style={{ gap: 8, marginBottom: 8, fontSize: 'var(--fs-caption)' }}>
             <span className="faint">SW timing 제약</span>
             <div className="seg" role="group" aria-label="SW timing 제약 (조건)">
               <button className={timingMode === 'stage_slack' ? 'on' : ''} onClick={() => setTimingMode('stage_slack')} title="Timing Budget stage의 SW 여유만큼만 task가 느려질 수 있음 (pipeline latency 유지)">SW 여유 제약</button>
@@ -366,7 +368,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
             <label className="cpu-f" title="idle core가 power gating되는 비율"><span className="faint">idle power gating</span><input type="number" step={0.05} value={pgEff} onChange={(e) => setPgEff(Number(e.target.value))} /></label>
             <label className="cpu-f" title="L3/SLC 변경 등으로 DRAM까지 가는 CPU traffic 배율"><span className="faint">CPU BW 배율</span><input type="number" step={0.05} value={bwScale} onChange={(e) => setBwScale(Number(e.target.value))} /></label>
           </div>
-          <details style={{ marginTop: 8 }}><summary className="faint" style={{ fontSize: 12 }}>scheduler 보정값 (비우면 topology 설정 사용)</summary>
+          <details style={{ marginTop: 8 }}><summary className="faint" style={{ fontSize: 'var(--fs-caption)' }}>scheduler 보정값 (비우면 topology 설정 사용)</summary>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 8, marginTop: 6 }}>
               <label className="cpu-f" title="schedutil: f = margin × util / capacity × fmax"><span className="faint">freq margin</span><input value={adv.freqMargin} placeholder={String(sched?.freq_margin ?? 1.25)} onChange={(e) => setAdv({ ...adv, freqMargin: e.target.value })} /></label>
               <label className="cpu-f" title="fits_capacity: util × margin ≤ capacity"><span className="faint">fits margin</span><input value={adv.fitsMargin} placeholder={String(sched?.fits_margin ?? 1.25)} onChange={(e) => setAdv({ ...adv, fitsMargin: e.target.value })} /></label>
@@ -393,7 +395,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
           budgets={Object.fromEntries(Object.entries(edits).map(([t, e]) => [t, e.budget]))} setBudget={(t, v) => setEdit(t, { budget: v })}
           space={rbSpace} method={rbRaw?.method} busy={busy} onRun={() => void run()} top={rbTop} setTop={setRbTop} hasResult={!!rbRaw} stale={stale} knob={rbKnob} setKnob={setRbKnob} />}
         {mode === 'sweep' && <Card id="cpu-range" title="③ Sweep 범위" note="cluster별 · 칸 = fmax에서 task 시간 · ✓ budget 충족 · 체크 = sweep에 포함 · 파란 칸 = 측정 위치" defaultWide help={CPU_HELP.range}>
-          <div className="toolbar" style={{ gap: 14, marginBottom: 6, fontSize: 12 }}>
+          <div className="toolbar" style={{ gap: 14, marginBottom: 6, fontSize: 'var(--fs-caption)' }}>
             <span className="faint">knob</span>
             <label><input type="checkbox" checked={knobs.includes('pin')} onChange={() => toggleKnob('pin')} /> cluster 고정 (cpuset/affinity)</label>
             <label><input type="checkbox" checked={knobs.includes('upto')} onChange={() => toggleKnob('upto')} /> 상위 cluster 제외 (cpuset 상한)</label>
@@ -402,7 +404,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
             <label><input type="checkbox" checked={knobs.includes('uclamp_min')} onChange={() => toggleKnob('uclamp_min')} /> uclamp.min</label>
             {knobs.includes('uclamp_min') && <input style={{ width: 90 }} value={uMin} placeholder="128, 256" onChange={(e) => setUMin(e.target.value)} />}
           </div>
-          {tasks.length > 0 && <div className="toolbar" style={{ gap: 6, marginBottom: 6, fontSize: 12 }}>
+          {tasks.length > 0 && <div className="toolbar" style={{ gap: 6, marginBottom: 6, fontSize: 'var(--fs-caption)' }}>
             <span className="faint">범위 preset</span>
             <button className="btn tb-mini" onClick={() => applyPreset('auto')} title="task별 자동 범위 (fmax에서 budget 충족 cluster)">자동</button>
             <button className="btn tb-mini" onClick={() => applyPreset('measured')} title="측정에서 돈 cluster만">측정 위치만</button>
@@ -446,10 +448,10 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
                 </tr>)
             })}</tbody></table></div> : (inputs.data?.profiles.length ?? 0) > 0 && <NoTasks profiles={rankProfiles(inputs.data?.profiles ?? [], ctx).filter((p) => p.tasks?.length)} onPick={setProfile} />}
           <div className="toolbar" style={{ marginTop: 8 }}>
-            <span className="faint" style={{ fontSize: 12 }}>{result ? `조합 ${result.range.space.toLocaleString()}개 · 계산 ${result.range.evaluated.toLocaleString()} (${result.range.method === 'beam' ? 'beam 탐색' : '전수'}) · 서로 다른 배치 ${result.range.unique}` : '조합 수는 계산 후 표시'}</span>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{result ? `조합 ${result.range.space.toLocaleString()}개 · 계산 ${result.range.evaluated.toLocaleString()} (${result.range.method === 'beam' ? 'beam 탐색' : '전수'}) · 서로 다른 배치 ${result.range.unique}` : '조합 수는 계산 후 표시'}</span>
             {result?.range.method === 'beam' && <span className="badge v-warn" title={`조합 ${result.range.space.toLocaleString()}개 중 ${result.range.evaluated.toLocaleString()}개만 계산 — 결과는 부분 탐색 기준 순위`}>부분 탐색</span>}
             <span className="grow" />
-            <label className="faint" style={{ fontSize: 12, display: 'flex', gap: 4, alignItems: 'center' }}>결과 상위
+            <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'flex', gap: 4, alignItems: 'center' }}>결과 상위
               <select value={top} onChange={(e) => setTop(Number(e.target.value))} aria-label="결과 상위 N">{[10, 20, 60, 200].map((n) => <option key={n} value={n}>{n}</option>)}</select>개</label>
             <button className="btn primary" disabled={busy || !profile || !target} onClick={() => void run()}>{busy ? '계산 중…' : !result ? 'Sweep 계산' : stale ? '변경 반영 계산' : '다시 계산'}</button>
           </div>
@@ -486,7 +488,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
           sensitivity={rbRaw && <AssumptionSensitivity base={rb} dsu={dsuExp}
             runVariant={(patch) => rebalanceApi.run({ ...rbRequest(request(edits, dsuReq)), ...patch }).then((r) => (dsuExp ? applyDsuRebalance(r, dsuExp) : r))} />} /></div>}
       {mode === 'sweep' && result && ref && <>
-        {result.warnings.length > 0 && <details className="panel" style={{ padding: '8px 12px', fontSize: 12 }}><summary>참고 {result.warnings.length}</summary>{result.warnings.map((w) => <div key={w} className="faint">{w}</div>)}</details>}
+        {result.warnings.length > 0 && <details className="panel" style={{ padding: '8px 12px', fontSize: 'var(--fs-caption)' }}><summary>참고 {result.warnings.length}</summary>{result.warnings.map((w) => <div key={w} className="faint">{w}</div>)}</details>}
         <section className="tb-kpis" aria-label="요약">
           {tile('측정 (실측 DVFS)', result.measured_mw === null ? '—' : `${fmt(result.measured_mw, 1)} mW`, '측정 residency · gating 그대로')}
           {tile('현재 배치 · 모델', `${fmt(result.measured_placement.total_mw, 1)} mW`, `${result.measured_placement.feasible ? '조건 만족' : '조건 미충족'} · schedutil 주파수`)}
@@ -522,7 +524,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
             sched={sweepSched} />}
           <RtChainCard coupling={result.timing_coupling} sched={sweepSched} rtPlacement={result.scheduler.rt_placement} />
           <Card id="cpu-others" title="나머지 조합" note="전력 증가 또는 조건 미충족 · 정렬 가능" defaultWide minHeight={120} help={CPU_HELP.others}>
-            <details><summary className="faint" style={{ fontSize: 12 }}>{result.other_count}개 중 {result.others.length}개 펼치기</summary>
+            <details><summary className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{result.other_count}개 중 {result.others.length}개 펼치기</summary>
               <div className="table-x"><DataTable id="cpu.others" tools columns={otherCols} rows={result.others} rowKey={(c) => caseLabel(c) + c.total_mw}
                 onRowClick={(c) => setSel(`o${result.others.indexOf(c)}`)} rowClass={(c) => (sel === `o${result.others.indexOf(c)}` ? 'selected' : '')} /></div></details>
           </Card>
@@ -552,11 +554,11 @@ function CaseDetail({ c, reference, refName, title, clusters, colorOf, budgets, 
         <div>
           <h3 className="cpu-h">적용 방법</h3>
           {knobs.length ? <ul className="cpu-knobs">{knobs.map(([t, o]) => <li key={t}><span className="mono">{knobLabel(t, o)}</span> <span className="faint">— {knobHow(o)}</span></li>)}</ul>
-            : <div className="faint" style={{ fontSize: 12 }}>knob 없음 (EAS가 그대로 배치)</div>}
-          {moved.length > 0 && <div className="faint" style={{ fontSize: 12, marginTop: 4 }}>배치 변화: <span className="mono">{moved.join(' · ')}</span></div>}
-          {c.equivalents && c.equivalents.length > 0 && <details style={{ fontSize: 12, marginTop: 4 }}><summary className="faint">같은 OPP · 같은 전력의 다른 방법 {c.equivalents.length}개</summary>
+            : <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>knob 없음 (EAS가 그대로 배치)</div>}
+          {moved.length > 0 && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>배치 변화: <span className="mono">{moved.join(' · ')}</span></div>}
+          {c.equivalents && c.equivalents.length > 0 && <details style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}><summary className="faint">같은 OPP · 같은 전력의 다른 방법 {c.equivalents.length}개</summary>
             <ul className="cpu-knobs">{c.equivalents.map((e, i) => <li key={i} className="mono">{Object.entries(e.knobs).map(([t, o]) => knobLabel(t, o)).join(' · ') || 'EAS 기본'} <span className="faint">({fmt(e.total_mw, 1)} mW)</span></li>)}</ul></details>}
-          {Object.keys(c.flags).length > 0 && <div style={{ fontSize: 12, marginTop: 4 }}>{Object.entries(c.flags).map(([k, v]) => <span key={k} className={`badge ${k === 'shared_cpu' ? '' : 'v-fail'}`} style={{ marginRight: 4 }} title={Array.isArray(v) ? v.join(', ') : ''}>{({ overutilized: 'capacity 초과', budget_miss: 'budget 미충족', over_period: 'frame 초과', shared_cpu: 'CPU 공유', overloaded_cpu: 'CPU 과부하' } as Record<string, string>)[k] ?? k}{Array.isArray(v) ? `: ${v.join(', ')}` : ''}</span>)}</div>}
+          {Object.keys(c.flags).length > 0 && <div style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>{Object.entries(c.flags).map(([k, v]) => <span key={k} className={`badge ${k === 'shared_cpu' ? '' : 'v-fail'}`} style={{ marginRight: 4 }} title={Array.isArray(v) ? v.join(', ') : ''}>{({ overutilized: 'capacity 초과', budget_miss: 'budget 미충족', over_period: 'frame 초과', shared_cpu: 'CPU 공유', overloaded_cpu: 'CPU 과부하' } as Record<string, string>)[k] ?? k}{Array.isArray(v) ? `: ${v.join(', ')}` : ''}</span>)}</div>}
           <h3 className="cpu-h" style={{ marginTop: 10 }}>전력 구성</h3>
           <PowerDeltaTable rows={[{ id: 'ref', label: refName, parts: caseParts(reference) }, { id: 'c', label: title.split(' ')[0], parts: caseParts(c) }]} />
         </div>
@@ -599,7 +601,7 @@ function CaseDetail({ c, reference, refName, title, clusters, colorOf, budgets, 
               {resp === undefined ? '—' : waitSlack === undefined ? fmt(resp, 2) : `${fmt(waitSlack, 2)}`}</td>
             <td className="mono faint">{schedText(sched[t]) ?? ''}</td></tr>
         })}</tbody></table>
-      <div className={`faint ${verdict.tier === 'ok' ? '' : 'pm-up'}`} style={{ fontSize: 12, marginTop: 4 }}><b>{SLACK_TIER_LABEL[verdict.tier]}</b> — {slackVerdictNote(verdict)}</div>
+      <div className={`faint ${verdict.tier === 'ok' ? '' : 'pm-up'}`} style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}><b>{SLACK_TIER_LABEL[verdict.tier]}</b> — {slackVerdictNote(verdict)}</div>
     </Card>
   )
 }

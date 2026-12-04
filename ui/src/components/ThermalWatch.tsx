@@ -46,11 +46,11 @@ export function ThermalWatchView({ data, battery, onOpen }: { data: ThermalWatch
           </tfoot>
         </table>}
         {(it.trades?.length ?? 0) > 0 && <div style={{ marginTop: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 600 }}>성능 trade 후보 <span className="faint" style={{ fontWeight: 400 }}>— 같은 camera에서 fps · 해상도를 낮춘 variant의 등록 예측 (고객 협의 필요)</span></div>
+          <div style={{ fontSize: 'var(--fs-caption)', fontWeight: 600 }}>성능 trade 후보 <span className="faint" style={{ fontWeight: 400 }}>— 같은 camera에서 fps · 해상도를 낮춘 variant의 등록 예측 (고객 협의 필요)</span></div>
           <table className="tb-mini-table" style={{ width: '100%' }}>
             <thead><tr><th>변경</th><th>Variant</th><th style={{ textAlign: 'right' }}>Power mW</th><th style={{ textAlign: 'right' }}>Δ mW</th><th style={{ textAlign: 'right' }}>Δ mA@Vbat</th><th style={{ textAlign: 'right' }}>기준 대비</th></tr></thead>
             <tbody>{it.trades!.map((t) => <tr key={t.variant_id}>
-              <td style={{ fontSize: 12 }}>{t.changes.map(tradeText).join(' · ')}</td>
+              <td style={{ fontSize: 'var(--fs-caption)' }}>{t.changes.map(tradeText).join(' · ')}</td>
               <td className="mono t-caption" title={t.also?.length ? `같은 변경: ${t.also.join(', ')}` : undefined}>{t.variant_id}{t.also?.length ? ` +${t.also.length}` : ''}</td>
               <td className="mono" style={{ textAlign: 'right' }}>{fmt(t.total_mw, 0)}</td>
               <td className="mono" style={{ textAlign: 'right', color: 'var(--primary-strong)' }}>{fmt(t.delta_mw, 0)}</td>
@@ -59,7 +59,7 @@ export function ThermalWatchView({ data, battery, onOpen }: { data: ThermalWatch
             </tr>)}</tbody>
           </table>
         </div>}
-        {it.notes.length > 0 && <ul className="faint" style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 12 }}>{it.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        {it.notes.length > 0 && <ul className="faint" style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 'var(--fs-caption)' }}>{it.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
       </section>
     })}
     <div className="faint t-caption">

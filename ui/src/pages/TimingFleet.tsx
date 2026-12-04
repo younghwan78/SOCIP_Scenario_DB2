@@ -3,7 +3,8 @@ import type { Ctx } from '../App'
 import { ExperimentEntry } from '../components/CandidateReview'
 import { useAsync } from '../lib/route'
 import { fmt, marginOf, marginOpts, nrtFactor, pct0, timingApi, verdictChip, DEFAULT_STATISTIC, STAT_TIP, statParam, type CpuModel, type FleetRow, type Statistic, type ThroughputModel } from '../lib/timingBudget'
-import { Card, FleetRank } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
+import { FleetRank } from '../components/TimingCharts'
 import { SectionNav } from '../components/SectionNav'
 import { DataTable, type Column } from '../components/DataTable'
 import { SW_COLOR } from '../lib/timingBudget'
@@ -63,17 +64,17 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
       <div className="toolbar" style={{ gap: 14, flexWrap: 'wrap' }}>
         <span className={`chip ${Math.abs(margin - 0.25) > 1e-9 ? 'mode-warn' : ''}`} title="Timing Budget · variant 화면에서 변경">SW margin {pct0(margin)}</span>
         <span className="chip" title="Timing Budget · variant 화면과 같은 모델 (URL cpu / tp)">CPU {cpuModel === 'profile' ? '측정 profile' : '가정'} · 처리량 {tp ? (tp === 'pipelined' ? 'pipeline' : 'stage') : '과제 기준'}</span>
-        <span className="faint" style={{ fontSize: 12 }}>범위: 현재 scenario의 전체 variant</span>
-        <span className="muted" style={{ fontSize: 13 }} title={STAT_TIP}>SW 통계</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>범위: 현재 scenario의 전체 variant</span>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)' }} title={STAT_TIP}>SW 통계</span>
         <div className="seg" role="group" aria-label="SW 통계" title={STAT_TIP}>
           {(['mean', 'max'] as const).map((s) => <button key={s} className={statistic === s ? 'on' : ''} onClick={() => ctx.navigate(undefined, { stat: statParam(s) }, true)}>{s}{s === DEFAULT_STATISTIC ? ' (기본)' : ''}</button>)}
         </div>
-        <span className="muted" style={{ fontSize: 13 }}>판정</span>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>판정</span>
         <div className="seg" role="group" aria-label="판정 필터">
           {(['all', 'fail', 'clock_up', 'ok'] as Filter[]).map((f) => <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{f === 'all' ? `전체 ${rows.length}` : `${verdictChip(f).label} ${counts[f] ?? 0}`}</button>)}
         </div>
         {ISSUE_ORDER.some((c) => issueN[c] > 0) && <>
-          <span className="muted" style={{ fontSize: 13 }}>Fail 원인</span>
+          <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>Fail 원인</span>
           <div className="seg sm" role="group" aria-label="Fail 원인 필터">
             <button className={issue === null ? 'on' : ''} onClick={() => setIssue(null)}>전체</button>
             {ISSUE_ORDER.filter((c) => issueN[c] > 0).map((c) => <button key={c} className={issue === c ? 'on' : ''} onClick={() => setIssue(issue === c ? null : c)}>{ISSUE_LABEL[c]} {issueN[c]}</button>)}

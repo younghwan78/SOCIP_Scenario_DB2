@@ -3,9 +3,9 @@
 import { useMemo } from 'react'
 import type { SimInputCheck, SimInputRow, SimInputs } from '../lib/api'
 import { DataTable, type Column, type RowGroup } from './DataTable'
+import { num } from '../lib/format'
 
-const num = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : v.toFixed(d))
-const rate = (hz: number | null) => (hz === null ? '—' : hz >= 10 ? hz.toFixed(0) : hz.toFixed(2))
+const rate = (hz: number | null) => (hz === null ? '—' : hz >= 10 ? num(hz, 0) : num(hz, 2))
 const CHECK_LABEL: Record<SimInputCheck['kind'], string> = { value: '값 충돌', rate: '주기', add: '그래프 누락', info: '참고' }
 
 export function SimInputsView({ data, error, loading, selected, onSelect }: {
@@ -60,7 +60,8 @@ export function SimInputsView({ data, error, loading, selected, onSelect }: {
       {data.checks.length > 0 && <div className="sim-checks">
         <h5>점검</h5>
         {data.checks.map((c, i) => (
-          <div key={i} className={`sim-check ${c.kind}`} onClick={() => c.node_id && onSelect(c.node_id)} role={c.node_id ? 'button' : undefined}>
+          <div key={i} className={`sim-check ${c.kind}`} onClick={() => c.node_id && onSelect(c.node_id)} role={c.node_id ? 'button' : undefined}
+            tabIndex={c.node_id ? 0 : undefined} onKeyDown={(e) => { if (c.node_id && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelect(c.node_id) } }}>
             <span className={`badge ${c.kind === 'info' ? '' : 'v-warn'}`}>{CHECK_LABEL[c.kind]}</span> <b>{c.title}</b>
             <div className="faint">{c.detail}</div>
           </div>))}

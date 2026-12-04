@@ -39,8 +39,8 @@ export function RecomputePanel({ rows, staleIds, params, initialParams, onDone, 
   }
   const done = items.filter((x) => x.status === 'recomputed')
   return <section className="panel" style={{ padding: '8px 12px' }} aria-label="재계산">
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 12 }}>
-      <b style={{ fontSize: 13 }}>재계산</b>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 'var(--fs-caption)' }}>
+      <b style={{ fontSize: 'var(--fs-body)' }}>재계산</b>
       <div className="seg sm" role="group" aria-label="대상">
         <button className={scope === 'stale' ? 'on' : ''} disabled={running || !stale.length} onClick={() => setScope('stale')}>입력 변경(stale) {stale.length}</button>
         <button className={scope === 'all' ? 'on' : ''} disabled={running} onClick={() => setScope('all')}>표시된 전체 {rows.length}</button>
@@ -55,7 +55,7 @@ export function RecomputePanel({ rows, staleIds, params, initialParams, onDone, 
     </div>
     <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>사람이 고른 조합(user:…)은 자동 재현할 수 없어 건너뜁니다 · 조합 탐색 등록은 탐색을 다시 실행하므로 시간이 걸립니다 · params의 power model(v1/v2)이 run과 다르면 오류로 표시</div>
     {items.length > 0 && <>
-      <div style={{ fontSize: 12, margin: '6px 0' }}>{running ? `진행 ${items.length}/${targets.length}` : `완료 ${items.length}건`} · 재등록 {done.length} · 건너뜀 {items.length - done.length}
+      <div style={{ fontSize: 'var(--fs-caption)', margin: '6px 0' }}>{running ? `진행 ${items.length}/${targets.length}` : `완료 ${items.length}건`} · 재등록 {done.length} · 건너뜀 {items.length - done.length}
         {done.length > 0 && <> · 합계 Δ <b className="mono">{fmt(done.reduce((s, x) => s + (x.delta_mw ?? 0), 0), 0)}</b> mW</>}</div>
       <div className="table-x"><table className="tb-mini-table">
         <thead><tr><th>Variant</th><th>결과</th><th style={{ textAlign: 'right' }}>이전 mW</th><th style={{ textAlign: 'right' }}>새 mW</th><th style={{ textAlign: 'right' }}>Δ</th><th>비고</th></tr></thead>

@@ -534,7 +534,7 @@ th.ref-col { background: var(--primary-soft) !important; color: var(--primary-st
 /* intro: one wide, short band under the controls (no backdrop-filter: a blur over animation re-runs every frame) */
 .home-card { position: relative; flex-shrink: 0; margin: 60px clamp(20px, 4vw, 56px) 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 28px; padding: 16px 22px; border-radius: 14px; background: rgba(11,17,22,.88); border: 1px solid rgba(127,214,200,.22); }
 .home-intro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.home-card h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; font-weight: 700; }
+.home-card h1, .home-card h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; font-weight: 700; }
 .home-card p { margin: 0; font-size: 13px; line-height: 1.5; color: #B7C3C8; }
 .home-go { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .home-go .home-experiment-actions { margin: 0; justify-content: flex-end; }
@@ -709,6 +709,8 @@ a.hd-row:hover span { color: #E8EEF0; }
 .prov-simulation { background: #E6EFF8; color: #1E4E8C; }
 .prov-measured { background: #E5F2EC; color: #1E6446; }
 .prov-synthetic { background: var(--warn-soft); color: var(--warn-text); border-color: #F0D29B; }
+/* D-1: computed in the browser with a copy of a server / report rule (UiCalcBadge) */
+.prov-uicalc { background: var(--surface); color: var(--text-2); border-color: var(--line); border-style: dashed; cursor: default; }
 .value-chip { display: inline-flex; align-items: baseline; gap: 2px; }
 .ms-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #9A9387; }
 .ms-dot.ok { background: var(--primary-strong); }
@@ -1036,6 +1038,9 @@ tr.wi-fail th, tr.wi-fail td { color: var(--del-text, #B91C1C); }
 .power-chip.v-fail { border-color: #E3A39A; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--primary-strong); cursor: pointer; font: inherit; text-align: left; }
 .link-btn:hover { text-decoration: underline; }
+/* a button that keeps the look of the <a href="#"> it replaced (lint: anchor-is-valid) */
+.link-btn.a-like { color: var(--primary); text-decoration: underline; }
+.link-btn.a-like:hover { color: var(--primary-strong); }
 .meas-pop .bd-table td, .meas-pop .bd-table th { padding: 3px 6px; }
 /* What-if lever palette · combine (pages/ScenarioWhatIf.tsx) */
 .wi-palette { display: grid; gap: 4px; margin: 4px 0 8px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--surface-soft, #FAF8F4); }
@@ -1173,3 +1178,14 @@ tr.wi-fail th, tr.wi-fail td { color: var(--del-text, #B91C1C); }
 /* a segmented control is md outside (3 px ground) with sm items; the in-table .xs and .seg-sm stay compact.
    Items keep their display (a flex item would drop the space before a count), so 3 px + the 20 px line = 26. */
 .seg:not(.xs, .seg-sm):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) *) > :is(button, a) { min-height: var(--ctl-sm); padding-top: 3px; padding-bottom: 3px; }
+
+/* skip link (WCAG 2.4.1): off-screen until it takes keyboard focus */
+.skip-link { position: fixed; left: 8px; top: -48px; z-index: 1000; padding: 8px 14px; border: 1px solid var(--primary-line); border-radius: 8px;
+  background: var(--surface); color: var(--primary-strong); font: inherit; font-weight: 600; cursor: pointer; }
+.skip-link:focus { top: 8px; }
+main.main:focus { outline: none; }
+
+/* environment / data-source label under the brand (VITE_ENV_LABEL) */
+.env-band { margin: 2px 8px 8px; padding: 4px 8px; border-radius: 6px; border: 1px dashed var(--warn-line, #F0D29B); background: var(--warn-soft);
+  color: var(--warn-text); font-size: var(--fs-caption); font-weight: 600; line-height: 1.35; }
+.env-band.rail { margin: 2px 4px 8px; padding: 2px 0; text-align: center; font-size: var(--fs-mini); }

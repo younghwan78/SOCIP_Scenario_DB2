@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { credentialKeyId, useCredentialKeyId } from './auth'
+import { credentialKeyId, recorderId, useActorIdentity } from './auth'
 import type { Page } from './route'
 import type { WhatIfChange, WhatIfCoverage, WhatIfMetrics, WhatIfScope } from './scenarioWhatIf'
 
@@ -17,7 +17,9 @@ export interface ExperimentContext {
 }
 const VERSION = 1, MAX_SCOPES = 10, MAX_CANDIDATES = 5, MAX_BYTES = 160_000
 const EVENT = 'scenariodb-experiment-context'
-const storageKey = () => `scenariodb.experiment.v${VERSION}:${credentialKeyId() ? `key:${encodeURIComponent(credentialKeyId())}` : 'anonymous'}`
+// drafts follow the identity the server records: API key ID first, then the recorder ID
+const owner = () => credentialKeyId() ? `key:${encodeURIComponent(credentialKeyId())}` : recorderId() ? `user:${encodeURIComponent(recorderId())}` : 'anonymous'
+const storageKey = () => `scenariodb.experiment.v${VERSION}:${owner()}`
 const scopeKey = (scope: WhatIfScope) => JSON.stringify([scope.project_ref, scope.scenario_id, scope.variant_id])
 const isScope = (value: unknown): value is WhatIfScope => !!value && typeof value === 'object' && ['project_ref', 'scenario_id', 'variant_id'].every((key) => typeof (value as Record<string, unknown>)[key] === 'string')
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every((entry) => typeof entry === 'string')
@@ -53,13 +55,13 @@ export function updateExperimentContext(scope: WhatIfScope, patch: Partial<Omit<
   return next
 }
 export function useExperimentContext(scope: WhatIfScope): ExperimentContext | undefined {
-  const principal = useCredentialKeyId(), key = scopeKey(scope)
+  const principal = useActorIdentity(), key = scopeKey(scope)
   const [state, setState] = useState(() => ({ key, principal, value: readExperimentContext(scope) }))
   useEffect(() => {
     const update = () => setState({ key, principal, value: readExperimentContext(scope) })
     update(); window.addEventListener(EVENT, update); window.addEventListener('storage', update)
     return () => { window.removeEventListener(EVENT, update); window.removeEventListener('storage', update) }
-  }, [key, principal])
+  }, [key, principal]) // eslint-disable-line react-hooks/exhaustive-deps -- scope is keyed by `key`
   return state.key === key && state.principal === principal ? state.value : readExperimentContext(scope)
 }
 export function experimentHref(page: Page, scope: WhatIfScope, experimentId?: string): string {

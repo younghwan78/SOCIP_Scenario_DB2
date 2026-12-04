@@ -5,7 +5,7 @@
 //   model fps holds and latency grows by buffered frames.
 import { fmt } from '../lib/timingBudget'
 import type { CpuRebalance, TimingImpact } from '../lib/rebalance'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 
 const s1 = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${fmt(v, d)}`)
 
@@ -55,7 +55,7 @@ export function RebalanceWhy({ r, mode, onMode }: { r: CpuRebalance; mode: 'off'
                 <td className="mono" style={{ textAlign: 'right' }}>{fmt(s.ms[0], 2)} → {fmt(s.ms[1], 2)} (×{fmt(s.stretch, 1)})</td><td className="mono" style={{ textAlign: 'right' }}>{s.budget_ms ? fmt(s.budget_ms, 2) : '—'}</td></tr>)}
             </tbody></table>
         </div>}
-        {w?.driver && !same && w.driver.delta_util_needed !== null && <div className="faint" style={{ fontSize: 12 }}>
+        {w?.driver && !same && w.driver.delta_util_needed !== null && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>
           측정 배치에서 {w.driver.cluster} 최대 CPU util {fmt(w.driver.peak_util, 1)} — {fmt(w.driver.next_lower_mhz, 0)} MHz로 내려가려면 util {fmt(w.driver.delta_util_needed, 1)} 이상을 덜어내야 합니다.
           받는 cluster는 최저 OPP를 유지하고 active 시간만 늘어 V²f 절감이 더 큽니다. 대신 같은 cycle을 낮은 clock에서 돌리므로 task 시간이 늘어납니다.</div>}
         {tc && <table className="tb-mini-table" style={{ width: '100%' }}>

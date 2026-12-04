@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { CPU_SOURCE_LABEL, cpuDiff, cpuDiffHeadline, cpuPickReason, EFFECT_LABEL, type CpuEffect, type CpuPick, type CpuSide } from '../lib/cpuDiff'
+import { num } from '../lib/format'
 
 const EFFECT_COLOR: Record<CpuEffect, string> = { load: '#2563EB', period: '#7C3AED', coef: '#D97706', unsplit: '#64748B', added: '#16A34A', removed: '#DC2626', other: '#94A3B8' }
-const sgn = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${v.toFixed(d)}`
+const sgn = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v, d)}`
 
 /**
  * CPU predicted power vs ★: per item, how much each cause contributes and which tasks moved.
@@ -32,7 +33,7 @@ export function CpuDiffView({ ids, labels, color, picks, onRun }: {
         return <CpuDiffItem key={id} label={labels[id] ?? id} color={color(i)} base={base.side!} side={p.side}
           source={sources.size > 1 ? `${CPU_SOURCE_LABEL[p.source!]} vs ★ ${CPU_SOURCE_LABEL[base.source!]}` : null} />
       })}
-    <details className="faint" style={{ fontSize: 12 }}><summary>계산 방법</summary>
+    <details className="faint" style={{ fontSize: 'var(--fs-caption)' }}><summary>계산 방법</summary>
       task 전력 P = k · a / T (a = frame당 CPU active ms, T = frame 주기, k = 해당 cluster·OPP의 100% 사용 시 mW).
       ★ 대비 변화를 순서대로 나눕니다: SW 부하 = k★·Δa/T★ · 주기 = k★·a·Δ(1/T) · 배치·계수 = Δk·a/T. 세 항의 합 = task Δ (정확히 일치).
       task 추가/제거 = variant별 SW task 정의(sw_timing의 absent_in 등) 차이입니다 — 실제 부하 변화가 아니라 모델 범위 차이일 수 있습니다.
@@ -49,7 +50,7 @@ function CpuDiffItem({ label, color, base, side, source }: { label: string; colo
   const shown = all ? tasks : tasks.slice(0, 8)
   return <div className="cpu-diff-item">
     <div className="cpu-diff-head"><b style={{ borderLeft: `4px solid ${color}`, paddingLeft: 6 }}>{label}</b>
-      <span className="mono">CPU {d.base.toFixed(1)} → {d.cand.toFixed(1)} mW</span>
+      <span className="mono">CPU {num(d.base, 1)} → {num(d.cand, 1)} mW</span>
       <span className={`mono ${d.delta > 0 ? 'cpu-up' : d.delta < 0 ? 'cpu-down' : ''}`}>{cpuDiffHeadline(d)}</span>
       {source && <span className="faint">{source}</span>}
       {!d.detailed && <span className="badge v-warn" title="task별 실행 시간·사용률이 있는 결과(즉석 예측 실행)에서만 원인을 분해합니다 — “CPU 예측 실행”">원인 분해 불가 · 합계만</span>}</div>
@@ -58,14 +59,14 @@ function CpuDiffItem({ label, color, base, side, source }: { label: string; colo
       <span className="cpu-effect-track"><span className="cpu-effect-mid" />
         <span className="cpu-effect-bar" style={{ background: EFFECT_COLOR[k], width: `${(Math.abs(v) / scale) * 50}%`, left: v >= 0 ? '50%' : `${50 - (Math.abs(v) / scale) * 50}%` }} /></span>
       <span className="mono cpu-effect-val">{sgn(v)} mW</span></div>)}</div>}
-    {d.clusters.some((c) => Math.abs(c.delta) >= 0.05) && <p className="faint" style={{ margin: '4px 0' }}>cluster: {d.clusters.filter((c) => Math.abs(c.delta) >= 0.05).map((c) => `${c.name} ${c.base.toFixed(1)}→${c.cand.toFixed(1)} (${sgn(c.delta)})`).join(' · ')}</p>}
+    {d.clusters.some((c) => Math.abs(c.delta) >= 0.05) && <p className="faint" style={{ margin: '4px 0' }}>cluster: {d.clusters.filter((c) => Math.abs(c.delta) >= 0.05).map((c) => `${c.name} ${num(c.base, 1)}→${num(c.cand, 1)} (${sgn(c.delta)})`).join(' · ')}</p>}
     {tasks.length > 0 && <div className="table-x"><table className="tb-mini-table" style={{ width: '100%' }}>
       <thead><tr><th>task</th><th>cluster</th><th style={{ textAlign: 'right' }}>★ mW</th><th style={{ textAlign: 'right' }}>mW</th><th style={{ textAlign: 'right' }}>Δ</th>
         {d.detailed && <><th style={{ textAlign: 'right' }}>SW 부하</th><th style={{ textAlign: 'right' }}>주기</th><th style={{ textAlign: 'right' }}>배치·계수</th></>}<th>근거</th></tr></thead>
       <tbody>{shown.map((t) => <tr key={t.task}>
         <th className="mono">{t.task}{t.kind !== 'both' && <span className={`badge ${t.kind === 'added' ? 'v-ok' : 'v-warn'}`} style={{ marginLeft: 4 }}>{t.kind === 'added' ? '추가' : '제거'}</span>}</th>
         <td className="mono">{t.clusterBase && t.clusterCand && t.clusterBase !== t.clusterCand ? `${t.clusterBase}→${t.clusterCand}` : t.clusterCand ?? t.clusterBase ?? ''}</td>
-        <td className="mono" style={{ textAlign: 'right' }}>{t.base.toFixed(2)}</td><td className="mono" style={{ textAlign: 'right' }}>{t.cand.toFixed(2)}</td>
+        <td className="mono" style={{ textAlign: 'right' }}>{num(t.base, 2)}</td><td className="mono" style={{ textAlign: 'right' }}>{num(t.cand, 2)}</td>
         <td className="mono" style={{ textAlign: 'right' }}>{sgn(t.delta, 2)}</td>
         {d.detailed && (['load', 'period', 'coef'] as const).map((k) => <td key={k} className="mono" style={{ textAlign: 'right' }}>{t.effects[k] !== undefined ? sgn(t.effects[k]!, 2) : ''}</td>)}
         <td className="faint">{t.reasons.join(' · ')}</td></tr>)}</tbody></table></div>}

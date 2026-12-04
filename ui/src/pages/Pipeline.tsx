@@ -28,6 +28,7 @@ import { rememberRecent } from '../components/Picker'
 import { PageLayout, Resizer, usePref } from '../components/Layout'
 import { addItem, formatItems, loadCompareSet, parseItems } from '../lib/projects'
 import { usePipelineNavigation, type Lens, type Mode } from '../lib/pipelineNavigation'
+import { num } from '../lib/format'
 
 type TimingView = 'trace' | 'cadence' | 'compare'
 
@@ -233,7 +234,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
       title: (b) => [b.compression.on ? `${b.comp} · ${compDetail(b.compression)}` : `압축 ${b.comp || 'off'}`, b.llc ? `LLC · ${llcDetail(b.llc)}` : 'DRAM (LLC 없음)'].join('\n'),
       cellClass: (b) => (!b.enabled ? '' : b.llc ? 'cell-llc' : b.compression.on ? 'cell-sbwc' : ''),
       render: (b) => <LeverTags pills={bufferPills(b)} empty={b.comp && b.comp !== 'COMP_OFF' ? b.comp : 'off'} /> },
-    { key: 'mb', label: 'MB/f', width: 66, align: 'right', headTitle: '압축 적용 후 MB/frame (hover = 무압축)', sort: (b) => b.mbFrame, title: (b) => (b.mbRaw !== null ? `무압축 ${b.mbRaw.toFixed(2)} MB/f` : undefined), render: (b) => <span className="mono">{b.mbFrame?.toFixed(2) ?? '—'}</span> },
+    { key: 'mb', label: 'MB/f', width: 66, align: 'right', headTitle: '압축 적용 후 MB/frame (hover = 무압축)', sort: (b) => b.mbFrame, title: (b) => (b.mbRaw !== null ? `무압축 ${num(b.mbRaw, 2)} MB/f` : undefined), render: (b) => <span className="mono">{b.mbFrame?.toFixed(2) ?? '—'}</span> },
     { key: 'w', label: 'W MB/s', width: 74, align: 'right', sort: (b) => b.wMBs, render: (b) => <span className="mono">{b.wMBs ?? '—'}</span> },
     { key: 'r', label: 'R MB/s', width: 74, align: 'right', sort: (b) => b.rMBs, render: (b) => <span className="mono">{b.rMBs ?? '—'}</span> },
     // DRAM column only when some buffer is LLC-resident; Note gives up the same width
@@ -259,12 +260,12 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
       sort: (i) => ipBw.get(i.pid)?.pred[k] ?? null,
       render: (i) => { const b = ipBw.get(i.pid); if (!b) return <span className="faint">—</span>
         const m = b.meas?.[k], d = b.delta_pct?.[k]
-        return <span className="mono">{b.pred[k] ? b.pred[k].toFixed(0) : '0'}{m != null && <span className="faint"> · {m.toFixed(0)}</span>}
-          {d != null && <span className={`badge ${errClass(d)}`} style={{ marginLeft: 4 }}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span>}</span> } })) : []),
+        return <span className="mono">{b.pred[k] ? num(b.pred[k], 0) : '0'}{m != null && <span className="faint"> · {num(m, 0)}</span>}
+          {d != null && <span className={`badge ${errClass(d)}`} style={{ marginLeft: 4 }}>{d > 0 ? '+' : ''}{num(d, 0)}%</span>}</span> } })) : []),
     ...(hasMeasBw ? [{ key: 'bw_total', label: 'R+W Δ', width: 70, align: 'right' as const, headTitle: '실측이 total만 있으면 R+W 합으로 비교', sort: (i: IpModel) => ipBw.get(i.pid)?.delta_pct?.total ?? null,
-      render: (i: IpModel) => { const d = ipBw.get(i.pid)?.delta_pct?.total; return d == null ? <span className="faint">—</span> : <span className={`badge ${errClass(d)}`}>{d > 0 ? '+' : ''}{d.toFixed(0)}%</span> } }] : []),
-    { key: 'start', label: '+start ms', width: 80, align: 'right', sort: (i) => timing?.get(i.pid)?.offset ?? null, render: (i) => <span className="mono">{timing?.get(i.pid)?.offset.toFixed(2) ?? '—'}</span> },
-    { key: 'dur', label: 'dur ms', width: 70, align: 'right', sort: (i) => timing?.get(i.pid)?.dur ?? i.sw?.mean ?? null, render: (i) => <span className="mono">{timing?.get(i.pid)?.dur.toFixed(2) ?? (i.sw?.mean !== undefined ? `${i.sw.mean}*` : '—')}</span> },
+      render: (i: IpModel) => { const d = ipBw.get(i.pid)?.delta_pct?.total; return d == null ? <span className="faint">—</span> : <span className={`badge ${errClass(d)}`}>{d > 0 ? '+' : ''}{num(d, 0)}%</span> } }] : []),
+    { key: 'start', label: '+start ms', width: 80, align: 'right', sort: (i) => timing?.get(i.pid)?.offset ?? null, render: (i) => <span className="mono">{num(timing?.get(i.pid)?.offset, 2) ?? '—'}</span> },
+    { key: 'dur', label: 'dur ms', width: 70, align: 'right', sort: (i) => timing?.get(i.pid)?.dur ?? i.sw?.mean ?? null, render: (i) => <span className="mono">{num(timing?.get(i.pid)?.dur, 2) ?? (i.sw?.mean !== undefined ? `${i.sw.mean}*` : '—')}</span> },
     { key: 'flags', label: 'Config', width: ipLevers ? 164 : 260, title: (i) => i.flags.map(([k, v]) => `${k}=${v}`).join(' · '), render: (i) => <span className="faint">{i.flags.map(([k, v]) => `${k}=${v}`).join(' · ')}</span> },
   ]
   const onIpRow = (i: IpModel) => selectNode(i.viewId)
@@ -295,8 +296,8 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
         {variant && <PowerChip scenarioId={scenario} variantId={variant} project={ctx.project}
           onEvidence={() => ctx.navigate('calibration', { scenario, m: undefined })} />}
         {view && <><span className="chip">{view.summary.subtitle}</span><span className="chip">period {view.summary.period_ms} ms</span>
-          {model && <span className="chip" title={`특성화된 buffer W+R 합계 (압축 ratio 적용) · size 미정 ${model.unknownBuffers}개 제외`}>DMA {model.totalMBs.toFixed(0)} MB/s</span>}
-          {model && model.levers.llc > 0 && <span className="chip lv-sum" title="LLC 적용 후 DRAM traffic = Σ (W+R) × llc_weight">DRAM {model.totalDramMBs.toFixed(0)} MB/s</span>}
+          {model && <span className="chip" title={`특성화된 buffer W+R 합계 (압축 ratio 적용) · size 미정 ${model.unknownBuffers}개 제외`}>DMA {num(model.totalMBs, 0)} MB/s</span>}
+          {model && model.levers.llc > 0 && <span className="chip lv-sum" title="LLC 적용 후 DRAM traffic = Σ (W+R) × llc_weight">DRAM {num(model.totalDramMBs, 0)} MB/s</span>}
           {model && <span className="chip" title="이 variant에서 켜진 memory power lever (buffer / 연결 수)">
             <span className="lv-row">{model.levers.llc > 0 && <LeverTag k="llc" text={`LLC ${model.levers.llc}`} />}{model.levers.sbwc > 0 && <LeverTag k="sbwc" text={`SBWC ${model.levers.sbwc}`} />}
               {model.levers.votf > 0 && <LeverTag k="votf" text={`vOTF ${model.levers.votf}`} />}{!model.levers.llc && !model.levers.sbwc && !model.levers.votf && <span className="faint">LLC · SBWC · vOTF 없음</span>}</span></span>}</>}
@@ -382,12 +383,12 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
             {slice ? <>
               <div className="kv"><span>Name</span><span className="mono">{slice.label}{slice.frame !== null ? ` · f${slice.frame}` : ''}</span></div>
               <div className="kv"><span>Track</span><span>{slice.group} › {timeline?.groups.flatMap((g) => g.tracks).find((t) => t.id === slice.track)?.name}</span></div>
-              <div className="kv"><span>Start / Duration</span><span className="mono">{slice.start.toFixed(3)} / {(slice.end - slice.start).toFixed(3)} ms</span></div>
-              {st && <div className="kv"><span>frame 기준 평균</span><span className="mono">+{st.offset.toFixed(2)} · {st.dur.toFixed(2)} ms ({st.durMin.toFixed(2)}–{st.durMax.toFixed(2)}, n{st.n})</span></div>}
+              <div className="kv"><span>Start / Duration</span><span className="mono">{num(slice.start, 3)} / {num(slice.end - slice.start, 3)} ms</span></div>
+              {st && <div className="kv"><span>frame 기준 평균</span><span className="mono">+{num(st.offset, 2)} · {num(st.dur, 2)} ms ({num(st.durMin, 2)}–{num(st.durMax, 2)}, n{st.n})</span></div>}
               <h5 style={{ marginTop: 10 }}>Flows</h5>
               <div style={{ fontSize: 13, lineHeight: 1.8 }}>
-                {flowsOf('in').map((s) => <div key={`i${s.id}`}><span className="faint">Preceding</span> · <a href="#" onClick={(e) => { e.preventDefault(); selectSlice(s) }}>{s.label} f{s.frame}</a></div>)}
-                {flowsOf('out').map((s) => <div key={`o${s.id}`}><span className="faint">Following</span> · <a href="#" onClick={(e) => { e.preventDefault(); selectSlice(s) }}>{s.label} f{s.frame}</a></div>)}
+                {flowsOf('in').map((s) => <div key={`i${s.id}`}><span className="faint">Preceding</span> · <button type="button" className="link-btn a-like" onClick={() => selectSlice(s)}>{s.label} f{s.frame}</button></div>)}
+                {flowsOf('out').map((s) => <div key={`o${s.id}`}><span className="faint">Following</span> · <button type="button" className="link-btn a-like" onClick={() => selectSlice(s)}>{s.label} f{s.frame}</button></div>)}
                 {!flowsOf('in').length && !flowsOf('out').length && <span className="faint">연결된 flow 없음</span>}
               </div>
             </> : <div className="faint" style={{ fontSize: 13 }}>timing slice 또는 그래프 노드를 선택하세요.</div>}
@@ -402,7 +403,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               <div className="kv"><span>Size / fmt</span><span className="mono">{memoryText({ width: selectedBuf.width, height: selectedBuf.height, format: selectedBuf.format, bitdepth: selectedBuf.bit, compression: selectedBuf.comp }) || '미정'}</span></div>
               <div className="kv"><span>MB/f · W / R MB/s</span><span className="mono">{selectedBuf.mbFrame?.toFixed(2) ?? '—'} · {selectedBuf.wMBs ?? '—'} / {selectedBuf.rMBs ?? '—'}</span></div>
               <div className="kv"><span>Power lever</span><span><LeverTags pills={bufferPills(selectedBuf)} empty="없음 (DRAM · 무압축)" /></span></div>
-              {selectedBuf.compression.on && <div className="kv"><span>압축</span><span className="mono">{compDetail(selectedBuf.compression)}{selectedBuf.mbRaw !== null ? ` · 무압축 ${selectedBuf.mbRaw.toFixed(2)} MB/f` : ''}</span></div>}
+              {selectedBuf.compression.on && <div className="kv"><span>압축</span><span className="mono">{compDetail(selectedBuf.compression)}{selectedBuf.mbRaw !== null ? ` · 무압축 ${num(selectedBuf.mbRaw, 2)} MB/f` : ''}</span></div>}
               {selectedBuf.llc && <div className="kv"><span>LLC · DRAM MB/s</span><span className="mono">{llcDetail(selectedBuf.llc)} · {selectedBuf.dramMBs ?? '—'}</span></div>}
               {selectedBuf.note && <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>{selectedBuf.note}</div>}
             </> : selectedIp ? <>
@@ -418,7 +419,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               {selectedIp.mode && <div className="kv"><span>Mode</span><span className="mono">{selectedIp.mode}</span></div>}
               {selectedIp.sw && <div className="kv"><span>SW time (정의)</span><span className="mono">{selectedIp.sw.mean} ms ({selectedIp.sw.min}–{selectedIp.sw.max}) · {selectedIp.sw.source}</span></div>}
               {selectedIp.flags.map(([k, v]) => <div key={k} className="kv"><span>{k}</span><span className="mono">{v}</span></div>)}
-              <a href="#" style={{ fontSize: 12 }} onClick={(e) => { e.preventDefault(); openIpInternal() }}>IP 내부 보기 →</a>
+              <button type="button" className="link-btn a-like" style={{ fontSize: 12 }} onClick={() => openIpInternal()}>IP 내부 보기 →</button>
             </> : <span className="faint" style={{ fontSize: 13 }}>그래프 노드, timing slice, 표 행 중 하나를 선택하면 서로 연동됩니다.</span>}
           </div>
           <div style={{ borderRight: 0 }}>
@@ -431,7 +432,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
           </div>
         </div>
         ) },
-        { id: 'dma', label: <>DMA · Buffer <span className="tab-note">{model?.buffers.length ?? 0} · {model?.totalMBs.toFixed(0) ?? 0} MB/s</span></>, content: (
+        { id: 'dma', label: <>DMA · Buffer <span className="tab-note">{model?.buffers.length ?? 0} · {num(model?.totalMBs, 0) ?? 0} MB/s</span></>, content: (
         <div className="table-scroll" style={{ height: '100%' }}>
           {model && <DataTable id="pipeline.dma" columns={bufCols} rows={bufsBySeq} rowKey={(b) => b.name}
             rowClass={(b) => `${selected === `buf:${b.name}` ? 'sel' : ''} ${b.enabled ? (b.llc ? 'row-llc' : b.compression.on ? 'row-sbwc' : '') : 'row-off'}`} onRowClick={(b) => selectNode(`buf:${b.name}`)} />}

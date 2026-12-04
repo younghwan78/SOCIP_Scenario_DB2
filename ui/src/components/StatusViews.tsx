@@ -1,6 +1,8 @@
 // V-15 · V-16: loading, recomputing and empty states that keep their place and say what is going on.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './StatusViews.css'
+import { num } from '../lib/format'
+import { explainError } from '../lib/errorText'
 
 export type SkeletonKind = 'table' | 'cards' | 'lines'
 
@@ -24,7 +26,7 @@ export function Busy({ label, subject, skeleton, rows }: { label: string; subjec
     <div className="busy-line">
       <span className="busy-mark" aria-hidden="true" />
       <span role="status">{label}{subject ? <> · <span className="mono">{subject}</span></> : null}</span>
-      {s >= 0.3 && <span className="busy-time" aria-hidden="true"> · {s.toFixed(1)} s</span>}
+      {s >= 0.3 && <span className="busy-time" aria-hidden="true"> · {num(s, 1)} s</span>}
     </div>
     {skeleton && <Skeleton kind={skeleton} rows={rows} />}
   </div>
@@ -57,4 +59,16 @@ export function StaleView({ stale, children }: { stale: boolean; children: React
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { const el = ref.current as (HTMLDivElement & { inert: boolean }) | null; if (el) el.inert = stale }, [stale])
   return <div ref={ref} className={`stale-view${stale ? ' is-stale' : ''}`} aria-busy={stale || undefined}>{children}</div>
+}
+
+/** D-7: a failed read says what it means and what to do (by status: 401 · 403 · 404 · 409 · 422 · 5xx · no connection),
+ * offers "다시 시도" where a retry can help, and keeps the server text under "자세히". */
+export function ErrorState({ error, retry, what, style }: { error: string; retry?: () => void; what?: string; style?: CSSProperties }) {
+  const e = explainError(error)
+  return <div className="err-box" role="alert" style={style}>
+    <b>{what ? `${what} — ` : ''}{e.title}</b>
+    {e.next && <p>{e.next}</p>}
+    {retry && e.retryable && <div className="err-actions"><button type="button" className="btn sm" onClick={retry}>다시 시도</button></div>}
+    <details><summary>자세히</summary><div className="mono">{error}</div></details>
+  </div>
 }

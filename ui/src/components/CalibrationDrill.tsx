@@ -5,9 +5,10 @@ import { CAT_COLOR, type Drilldown, type SwCompareRow } from '../lib/calibration
 import { band, pctS, signed, type CalSummary } from '../lib/calibrationSummary'
 import { EmptyState } from './StatusViews'
 import { pressRow } from '../lib/pressable'
+import { num } from '../lib/format'
 
-const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(1))
-const fmt2 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(2))
+const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : num(v, 1))
+const fmt2 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : num(v, 2))
 const BADGE = { ok: 'v-ok', warn: 'v-warn', fail: 'v-fail', '': '' } as const
 const VERDICT_BADGE: Record<string, string> = { ok: 'v-ok', bias: 'v-warn', model_common: 'v-fail', scenario: 'v-warn', insufficient: '' }
 
@@ -41,7 +42,7 @@ export function RailBiasTable({ s }: { s: CalSummary }) {
           <td className="mono">{lat.within10} / {lat.n}</td><td className="faint" colSpan={2}>예측 pipeline latency vs 실측 frame latency p95</td></tr>}
         </tbody>
       </table>
-      <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>IP는 예측 node의 vdd(simulation dvfs_breakdown)로 rail에 귀속합니다. 같은 rail에서 계속 같은 방향으로 틀리면(모델 공통) 그 domain IP의 단위전력 · clock 가정 또는 rail mapping부터 확인합니다.</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>IP는 예측 node의 vdd(simulation dvfs_breakdown)로 rail에 귀속합니다. 같은 rail에서 계속 같은 방향으로 틀리면(모델 공통) 그 domain IP의 단위전력 · clock 가정 또는 rail mapping부터 확인합니다.</div>
     </div>
   )
 }
@@ -68,7 +69,7 @@ export function RailDrill({ d }: { d: Drilldown }) {
             <td className="mono">{g.pred_mw === null ? <span className="faint">—</span> : fmt1(g.pred_mw)}</td>
             <td className="mono">{signed(g.delta_mw)}</td>
             <td>{g.delta_pct === null ? <span className="faint">—</span> : <span className={`badge ${BADGE[band(g.delta_pct)]}`}>{pctS(g.delta_pct)}</span>}</td>
-            <td className="mono">{g.share_pct === null ? '—' : `${g.share_pct.toFixed(0)}%`}</td>
+            <td className="mono">{g.share_pct === null ? '—' : `${num(g.share_pct, 0)}%`}</td>
             <td><svg width={W} height={18} aria-hidden="true">
               <rect y={2} width={(g.meas_mw / hi) * W} height={7} fill={CAT_COLOR[g.category]} />
               {g.pred_mw !== null && <rect y={10} width={Math.max(1, (g.pred_mw / hi) * W)} height={6} fill="none" stroke={CAT_COLOR[g.category]} strokeWidth={1.4} />}
@@ -81,14 +82,14 @@ export function RailDrill({ d }: { d: Drilldown }) {
                 {g.pred_items.length ? <ul>{g.pred_items.map((p) => <li key={p.name}><span className="mono">{p.name}</span> {fmt1(p.mw)} mW{p.vdd && p.vdd !== g.label ? <span className="faint"> ({p.vdd})</span> : null}</li>)}</ul>
                   : <div className="faint">{g.category === 'bw' ? 'BW(DMA) 항 1개 — MIF · DRAM rail 합과 비교' : g.category === 'other' ? '모델 범위 밖' : '분해 없음'}</div>}</div>
               {g.category === 'cpu' && d.rails.cpu_clusters.length > 0 && <div><b>실측 cluster 비중</b>
-                <ul>{d.rails.cpu_clusters.map((c) => <li key={c.rail}><span className="mono">{c.cluster}</span> {fmt1(c.mw)} mW · {c.share_pct.toFixed(0)}%</li>)}</ul>
+                <ul>{d.rails.cpu_clusters.map((c) => <li key={c.rail}><span className="mono">{c.cluster}</span> {fmt1(c.mw)} mW · {num(c.share_pct, 0)}%</li>)}</ul>
                 <div className="faint t-caption">예측은 CPU를 task 단위로만 계산 — cluster 배치 비교는 CPU what-if에서</div></div>}
             </div>
           </td></tr>}
         </Fragment>)}</tbody>
       </table>
-      {d.rails.notes.length > 0 && <ul className="faint" style={{ fontSize: 12, margin: '6px 0 0', paddingLeft: 18 }}>{d.rails.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-      {!d.rails.vdd_source && <div className="faint" style={{ fontSize: 12, marginTop: 4 }}>IP node → vdd: simulation dvfs_breakdown 없음 — DVFS group 이름으로 추정</div>}
+      {d.rails.notes.length > 0 && <ul className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '6px 0 0', paddingLeft: 18 }}>{d.rails.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      {!d.rails.vdd_source && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>IP node → vdd: simulation dvfs_breakdown 없음 — DVFS group 이름으로 추정</div>}
     </div>
   )
 }
@@ -109,7 +110,7 @@ export function SwCompare({ d }: { d: Drilldown }) {
   const X = (v: number) => (v / hi) * W
   return (
     <div>
-      <div className="faint" style={{ fontSize: 12, marginBottom: 6 }}>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 6 }}>
         가정 = 예측이 쓴 정의 SW timing의 <b>{sw.statistic}</b> · 실측 비교점 = p95 (frame 마감은 tail이 결정)
         {sw.budget_ms ? <> · {d.sw_stage?.toUpperCase()} stage 예산 {fmt1(sw.budget_ms)} ms</> : null}
         {sw.compared > 0 && <> · <b className={sw.optimistic ? 'warn-text' : ''}>가정보다 긴 task {sw.optimistic}/{sw.compared}</b></>}
@@ -120,7 +121,7 @@ export function SwCompare({ d }: { d: Drilldown }) {
           <td className="mono">{r.task}</td><td className="mono">{fmt2(r.assumed_ms)}</td><td className="mono">{fmt2(r.mean_ms)}</td>
           <td className="mono">{fmt2(r.p95_ms)}</td><td className="mono faint">{fmt2(r.max_ms)}</td>
           <td className="mono">{r.delta_ms === null ? '—' : `${signed(r.delta_ms, 2)} (${pctS(r.delta_pct)})`}</td>
-          <td className="mono">{r.assumed_margin_pct === null ? '—' : `${r.assumed_margin_pct.toFixed(0)}%`} → {r.measured_margin_pct === null ? '—' : `${r.measured_margin_pct.toFixed(0)}%`}</td>
+          <td className="mono">{r.assumed_margin_pct === null ? '—' : `${num(r.assumed_margin_pct, 0)}%`} → {r.measured_margin_pct === null ? '—' : `${num(r.measured_margin_pct, 0)}%`}</td>
           <td>{cls ? <span className={`badge ${cls}`}>{label}</span> : <span className="faint">{label}</span>}</td>
           <td><svg width={W + 4} height={16} aria-hidden="true">
             {r.assumed_ms !== null && <rect y={2} width={X(r.assumed_ms)} height={5} fill="#9AA3B2" />}
@@ -151,8 +152,8 @@ export function ClockLatency({ d }: { d: Drilldown }) {
             <td>{c.delta_pct === null ? '—' : <span className={`badge ${BADGE[band(c.delta_pct)]}`}>{pctS(c.delta_pct)}</span>}</td></tr>)}
         </tbody>
       </table>
-      {clock.length > 0 && measured === 0 && <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>이 capture에는 IP domain(CAM · INT 등) clock residency가 없습니다. 측정 import에 <code>&lt;domain&gt;.freq_residency</code>가 있으면 예측 clock(DVFS level)과 나란히 표시됩니다.</div>}
-      <div className="faint" style={{ fontSize: 12, marginTop: 4 }}>예측 latency가 실측 p95보다 크면 stage 직렬 가정이 보수적(pipelining 미반영)이고, 작으면 SW tail 또는 queueing이 누락된 것입니다.</div>
+      {clock.length > 0 && measured === 0 && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>이 capture에는 IP domain(CAM · INT 등) clock residency가 없습니다. 측정 import에 <code>&lt;domain&gt;.freq_residency</code>가 있으면 예측 clock(DVFS level)과 나란히 표시됩니다.</div>}
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 4 }}>예측 latency가 실측 p95보다 크면 stage 직렬 가정이 보수적(pipelining 미반영)이고, 작으면 SW tail 또는 queueing이 누락된 것입니다.</div>
     </div>
   )
 }

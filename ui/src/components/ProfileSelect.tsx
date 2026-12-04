@@ -33,7 +33,7 @@ export function ProfileSelect({ profiles, value, onChange, basis, followsBasis, 
         : '이 화면의 계산 · 등록은 이 기준으로 기록됩니다.') + '\n클릭: 기준 상세'
     return (
       <span className="basis-sel">
-        <span className="muted" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>예측 기준</span>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)', whiteSpace: 'nowrap' }}>예측 기준</span>
         <select className="input" value={followsBasis ? FOLLOW_BASIS : (value ?? NO_PROFILE)} onChange={(e) => onChange(e.target.value)} aria-label="예측 기준"
           title={basisShortLabel(basis)}>
           <option value={FOLLOW_BASIS}>{basisShortLabel(basis)}</option>
@@ -52,7 +52,7 @@ export function ProfileSelect({ profiles, value, onChange, basis, followsBasis, 
   // one row: the description lives in the tooltip (and the 입력 영향 popover), not under the select
   return (
     <label className="profile-sel" title={tip}>
-      <span className="muted" style={{ fontSize: 13 }}>설정 profile</span>
+      <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>설정 profile</span>
       <select className="input" value={value ?? NO_PROFILE} onChange={(e) => onChange(e.target.value)} aria-label="설정 profile">
         {[...profiles].sort((a, b) => (b.version ?? 0) - (a.version ?? 0)).map((p) => <option key={p.id} value={p.id}>{p.id} (v{p.version ?? '?'}{p.status ? ` · ${p.status}` : ''}){p.run_config?.power_model ? ` · ${p.run_config.power_model}` : ''}</option>)}
         <option value={NO_PROFILE}>코드 기본값 (profile 없음)</option>

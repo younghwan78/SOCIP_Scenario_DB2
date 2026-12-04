@@ -1,5 +1,6 @@
 // Clock-domain residency (CPU cluster · DSU · GPU) — backend: src/scenario_db/api/services/clock_residency.py
 import { getJson } from './api'
+import { num } from './format'
 
 export interface ResBin { mhz: number; ratio: number }
 export interface ResStats {
@@ -62,10 +63,10 @@ export function freqColor(mhz: number, fmax: number | null | undefined, i: numbe
 
 export function mhzText(v: number | null | undefined): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '—'
-  return v >= 1000 ? `${(v / 1000).toFixed(2)} GHz` : `${Math.round(v)} MHz`
+  return v >= 1000 ? `${num(v / 1000, 2)} GHz` : `${Math.round(v)} MHz`
 }
 
-export const pctText = (v: number | null | undefined, d = 0) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(d)}%`)
+export const pctText = (v: number | null | undefined, d = 0) => (v === null || v === undefined ? '—' : `${num(v * 100, d)}%`)
 
 /** Weighted mean of bins (for client-side recomputation, e.g. a DSU table edit). */
 export function meanMhz(bins: ResBin[]): number {

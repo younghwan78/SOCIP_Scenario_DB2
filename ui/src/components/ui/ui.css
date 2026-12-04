@@ -1,0 +1,41 @@
+/* D-3 shared primitives (components/ui). Each primitive keeps the class names the screens already use (.badge, .seg,
+ * .tb-kpi, .backdrop / .dialog, .btn) and only adds what the old copies lacked: tones, aria state, focus handling. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Badge tones: one text / ground pair per meaning (tokens.css V-08) */
+.badge.tone-neutral { background: var(--line-soft); color: var(--text-2); }
+.badge.tone-good { background: var(--good-soft); color: var(--good-text); }
+.badge.tone-bad { background: var(--bad-soft); color: var(--bad-text); }
+.badge.tone-warn { background: var(--warn-soft); color: var(--warn-text); }
+.badge.tone-info { background: var(--info-soft); color: var(--info-text); }
+
+/* KPI tile: the Timing Budget summary look (.tb-kpi), sizes from the type scale */
+.ui-kpi-value { font-size: var(--fs-kpi); font-weight: 600; color: var(--text); }
+.ui-kpi-value.sm { font-size: var(--fs-title); }
+.ui-kpi-value.bad { color: var(--del-text); }
+
+/* Dialog: the Variant picker frame (.backdrop / .dialog) at other widths, with a title row */
+.ui-dialog.sm { width: 440px; }
+.ui-dialog.md { width: 640px; }
+.ui-dialog { max-width: calc(100vw - 32px); }
+.ui-dialog:focus { outline: none; }
+.ui-dialog .dialog-head h2 { margin: 0; font-size: var(--fs-title); font-weight: 600; }
+.ui-dialog-body { padding: var(--sp-3) 18px; overflow: auto; display: grid; gap: var(--sp-2); font-size: var(--fs-body); }
+
+/* Copy button feedback */
+.copy-btn.done { color: var(--good-text); border-color: var(--good-line); }
+.copy-btn.fail { color: var(--bad-text); border-color: var(--bad-line); }
+
+/* #/design catalog (dev only) */
+.ds-bar { display: inline-block; height: 10px; background: var(--primary); border-radius: 2px; }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-2); }
+.ds-swatch { display: grid; grid-template-columns: 28px 1fr; column-gap: var(--sp-2); align-items: center; }
+.ds-swatch .ds-chip { grid-row: span 2; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); }
+
+/* D-10 card export menu (Card header, only when the body holds a table or a chart) */
+.card-export { position: relative; display: inline-block; }
+.card-export > summary { list-style: none; }
+.card-export > summary::-webkit-details-marker { display: none; }
+.card-export-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; display: grid; gap: var(--sp-1); min-width: 132px;
+  padding: var(--sp-2); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 36, 48, .14); }
+.card-export-menu .btn { text-align: left; white-space: nowrap; }

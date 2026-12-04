@@ -1,0 +1,11 @@
+/* D-5 command palette (in the Dialog primitive) */
+.cmdk { display: grid; gap: var(--sp-2); }
+.cmdk-input { width: 100%; box-sizing: border-box; font-size: var(--fs-lead); padding: 8px 10px; }
+.cmdk-list { max-height: min(56vh, 520px); overflow: auto; display: grid; gap: 1px; }
+.cmdk-group { font-size: var(--fs-mini); font-weight: 600; color: var(--muted); text-transform: none; padding: 8px 8px 2px; }
+.cmdk-item { display: flex; align-items: baseline; gap: var(--sp-2); padding: 6px 8px; border-radius: 6px; cursor: pointer; min-width: 0; }
+.cmdk-item.on { background: var(--primary-soft); }
+.cmdk-label { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.cmdk-detail { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-caption); }
+.cmdk-empty { padding: 14px 8px; color: var(--muted); }
+.cmdk-foot { display: flex; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }

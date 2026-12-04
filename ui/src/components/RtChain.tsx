@@ -3,7 +3,7 @@
 // shows its own order here without a code change; the scheduling class of each member comes from task_policy.
 import { fmt } from '../lib/timingBudget'
 import { schedText, type TaskSched, type TimingCoupling } from '../lib/rebalance'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 
 /** Members in pipeline order (fewest predecessors first); `total` = every pair ordered, i.e. one serial chain. */
 export function chainOrder(order: [string, string][]): { tasks: string[]; total: boolean } {

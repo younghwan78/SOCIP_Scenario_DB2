@@ -11,6 +11,7 @@
 // Tasks only on one side are "추가 / 제거"; cluster terms without tasks (DSU, static) are "기타".
 import type { Dict } from './api'
 import type { SimState } from './simRun'
+import { num as fnum } from './format'
 
 export interface CpuTaskRow {
   task: string; cluster: string; power_mw: number; active_ms?: number; util?: number
@@ -68,7 +69,7 @@ function aggregate(rows: CpuTaskRow[]): Map<string, Agg> {
   }
   return out
 }
-const f = (v: number, d = 2) => (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(d))
+const f = (v: number, d = 2) => (Math.abs(v) >= 100 ? fnum(v, 0) : fnum(v, d))
 const clusterText = (s: Set<string>) => [...s].sort().join('+')
 
 export function cpuDiff(base: CpuSide, cand: CpuSide): CpuDiff {
@@ -96,7 +97,7 @@ export function cpuDiff(base: CpuSide, cand: CpuSide): CpuDiff {
       if (e.unsplit !== undefined) reasons.push('실행 시간·사용률 근거 부족 (원인 미분해)')
       if (bb.wall !== undefined && cc.wall !== undefined && Math.abs(cc.wall - bb.wall) > 1e-3) reasons.push(`SW 실행 ${f(bb.wall)}→${f(cc.wall)} ms`)
       if (bb.inv !== undefined && cc.inv !== undefined && bb.inv !== cc.inv) reasons.push(`호출 ${f(bb.inv, 1)}→${f(cc.inv, 1)}회/frame`)
-      if (bb.ratio !== undefined && cc.ratio !== undefined && Math.abs(bb.ratio - cc.ratio) > 1e-3) reasons.push(`CPU active ${(bb.ratio * 100).toFixed(0)}→${(cc.ratio * 100).toFixed(0)}%`)
+      if (bb.ratio !== undefined && cc.ratio !== undefined && Math.abs(bb.ratio - cc.ratio) > 1e-3) reasons.push(`CPU active ${fnum(bb.ratio * 100, 0)}→${fnum(cc.ratio * 100, 0)}%`)
       if (Math.abs(cc.active - bb.active) > 1e-3 && !reasons.length) reasons.push(`CPU active ${f(bb.active)}→${f(cc.active)} ms/frame`)
       if (bb.util > 0 && cc.util > 0) { const Tb = bb.active / bb.util, Tc = cc.active / cc.util; if (Math.abs(Tc - Tb) > 1e-3) reasons.push(`주기 ${f(Tb)}→${f(Tc)} ms`) }
       const cb = clusterText(bb.clusters), cl = clusterText(cc.clusters)
@@ -127,8 +128,8 @@ export function cpuDiff(base: CpuSide, cand: CpuSide): CpuDiff {
 /** One-line answer: the biggest causes, e.g. "+23.4 mW = SW 부하 +18.0 · 주기 (fps) +4.1 · …". */
 export function cpuDiffHeadline(d: CpuDiff): string {
   const parts = (Object.entries(d.effects) as [CpuEffect, number][]).filter(([, v]) => Math.abs(v) >= 0.05)
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([k, v]) => `${EFFECT_LABEL[k]} ${v >= 0 ? '+' : ''}${v.toFixed(1)}`)
-  return `${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} mW${parts.length ? ` = ${parts.join(' · ')}` : ''}`
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([k, v]) => `${EFFECT_LABEL[k]} ${v >= 0 ? '+' : ''}${fnum(v, 1)}`)
+  return `${d.delta >= 0 ? '+' : ''}${fnum(d.delta, 1)} mW${parts.length ? ` = ${parts.join(' · ')}` : ''}`
 }
 
 // ---- which result feeds the CPU card, per compare item

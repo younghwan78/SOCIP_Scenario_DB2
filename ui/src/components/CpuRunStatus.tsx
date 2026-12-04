@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { STAGE_LABEL, type CpuDone, type CpuProgress } from '../lib/cpuAnalysis'
+import { num } from '../lib/format'
 
-const seconds = (ms: number) => (ms < 1000 ? `${Math.max(0, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`)
+const seconds = (ms: number) => (ms < 1000 ? `${Math.max(0, Math.round(ms))} ms` : `${num(ms / 1000, 1)} s`)
 const clock = (at: number) => new Date(at).toLocaleTimeString('ko-KR', { hour12: false })
 
 /**

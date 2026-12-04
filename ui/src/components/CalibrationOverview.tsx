@@ -12,8 +12,9 @@ import {
   type BiasCat, type CalSummary, type MatrixSort, type SummaryRow,
 } from '../lib/calibrationSummary'
 import { Hint } from './Hint'
+import { num } from '../lib/format'
 
-const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(1))
+const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : num(v, 1))
 const BADGE = { ok: 'v-ok', warn: 'v-warn', fail: 'v-fail', '': '' } as const
 const VERDICT_BADGE: Record<string, string> = { ok: 'v-ok', bias: 'v-warn', model_common: 'v-fail', scenario: 'v-warn', insufficient: '' }
 
@@ -21,8 +22,8 @@ const VERDICT_BADGE: Record<string, string> = { ok: 'v-ok', bias: 'v-warn', mode
 export function SummaryTiles({ s }: { s: CalSummary }) {
   const t = s.bias.total
   const tile = (label: string, value: string, note: string, cls = '', key = label) => (
-    <div key={key} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{label}</div>
-      <div className={`mono ${cls}`} style={{ fontSize: 20, fontWeight: 600 }}>{value}</div>
+    <div key={key} className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{label}</div>
+      <div className={`mono ${cls}`} style={{ fontSize: 'var(--fs-kpi)', fontWeight: 600 }}>{value}</div>
       <div className="faint t-caption">{note}</div></div>)
   const catTile = (k: 'cpu' | 'ip' | 'bw') => {
     const b = s.bias[k]
@@ -32,13 +33,13 @@ export function SummaryTiles({ s }: { s: CalSummary }) {
   const o = s.coverage.origin
   return (
     <section className="tb-kpis" aria-label="예측 정확도 요약">
-      <div className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>모델 신뢰도</div>
-        <div className={`mono cal-grade g-${s.confidence.grade}`} style={{ fontSize: 20, fontWeight: 700 }}>{s.confidence.grade}</div>
+      <div className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>모델 신뢰도</div>
+        <div className={`mono cal-grade g-${s.confidence.grade}`} style={{ fontSize: 'var(--fs-kpi)', fontWeight: 700 }}>{s.confidence.grade}</div>
         <div className="faint t-caption"><Hint label="신뢰도 근거" text={s.confidence.reasons.length > 1 ? s.confidence.reasons.join('\n') : null}>{s.confidence.reasons[0] ?? s.confidence.meaning}</Hint></div></div>
       {tile('비교 variant', `${s.coverage.compared}`, `등록 예측 ${s.coverage.with_prediction} · 실측 ${s.coverage.with_measurement} / ${s.coverage.variants} variant · 출처 실측 ${o.physical_capture ?? 0} · 합성 ${o.synthetic ?? 0}${o.unknown ? ` · 미기록 ${o.unknown}` : ''}`)}
       {tile('Total |Δ| ≤ 10%', `${t.within10} / ${t.n}`, `${s.offsetting ? `상쇄 ${s.offsetting}건 포함 · ` : ''}≤ 25%: ${t.within25} · median ${pctS(t.median)}`, s.offsetting && s.offsetting >= t.within10 / 2 ? 'cal-t-warn' : '')}
       {catTile('cpu')}{catTile('ip')}{catTile('bw')}
-      {tile('미모델 rail 비중', s.unmodeled_share_pct === null ? '—' : `${s.unmodeled_share_pct.toFixed(1)}%`, 'GPU · SRAM · ICPU 등 · 실측 total 대비 median')}
+      {tile('미모델 rail 비중', s.unmodeled_share_pct === null ? '—' : `${num(s.unmodeled_share_pct, 1)}%`, 'GPU · SRAM · ICPU 등 · 실측 total 대비 median')}
     </section>
   )
 }
@@ -142,12 +143,12 @@ export function CorrectionPreview({ s }: { s: CalSummary }) {
         <thead><tr><th>보정 (median 실측/예측 비 적용)</th><th>CPU ×</th><th>IP ×</th><th>BW ×</th><th>total median Δ</th><th>±10% 이내</th><th>최대 |Δ|</th></tr></thead>
         <tbody>{p.map((r) => <tr key={r.label}>
           <td>{r.label}</td>
-          {(['cpu', 'ip', 'bw'] as const).map((c) => <td key={c} className="mono">{r.factors[c] === 1 ? '—' : r.factors[c].toFixed(2)}</td>)}
+          {(['cpu', 'ip', 'bw'] as const).map((c) => <td key={c} className="mono">{r.factors[c] === 1 ? '—' : num(r.factors[c], 2)}</td>)}
           <td className="mono"><span className={`badge ${BADGE[band(r.median)]}`}>{pctS(r.median)}</span></td>
           <td className="mono">{r.within10} / {r.n}{r === base && s.offsetting ? <span className="faint"> (상쇄 {s.offsetting})</span> : null}</td>
           <td className="mono">{fmt1(r.max_abs)}%</td></tr>)}</tbody>
       </table>
-      <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>한 구성만 보정했을 때 total 오차가 커지면, 지금 total이 맞아 보이는 것은 구성 오차의 상쇄입니다. 구성은 함께 보정하고, 남는 잔차(최대 |Δ|)는 scenario별 원인으로 봅니다. 계수 확정은 아래 <b>Power fit</b> 카드에서 합니다.</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>한 구성만 보정했을 때 total 오차가 커지면, 지금 total이 맞아 보이는 것은 구성 오차의 상쇄입니다. 구성은 함께 보정하고, 남는 잔차(최대 |Δ|)는 scenario별 원인으로 봅니다. 계수 확정은 아래 <b>Power fit</b> 카드에서 합니다.</div>
     </div>
   )
 }
@@ -179,7 +180,7 @@ export function ErrorMatrix({ rows, sort, setSort, selected, onPick }: {
       {cell(r.delta_pct?.total)}{cell(r.delta_pct?.cpu)}{cell(r.delta_pct?.ip)}{cell(r.delta_pct?.bw)}
       <td className="mono">{fmt1(r.meas.other)}</td><td className="mono">{absGapMw(r)?.toFixed(0) ?? '—'}</td>
       <td className={`mono cal-cell e-${band(r.latency?.delta_pct) || 'na'}`} title={r.latency ? `예측 ${fmt1(r.latency.pred_ms)} ms · 실측 p95 ${fmt1(r.latency.meas_p95_ms)} ms` : '실측 latency 없음'}>{r.latency?.delta_pct === null || r.latency?.delta_pct === undefined ? '—' : pctS(r.latency.delta_pct)}</td>
-      <td className="mono">{r.fps === null ? '—' : r.fps.toFixed(0)}</td>
+      <td className="mono">{r.fps === null ? '—' : num(r.fps, 0)}</td>
     </tr>)
   const body: JSX.Element[] = []
   if (sort === 'group') {
@@ -241,7 +242,7 @@ export function ParityGrid({ rows }: { rows: SummaryRow[] }) {
               return <circle key={row.measurement_id} cx={X(m)} cy={Y(p)} r={hollow ? 3.6 : 3.2} fill={hollow ? '#fff' : c.color} fillOpacity={hollow ? 1 : 0.8}
                 stroke={hollow ? c.color : '#fff'} strokeWidth={hollow ? 1.6 : 0.8}
                 {...tip({ title: short(row.variant_id), color: c.color, head: { label: `${c.label} Δ`, value: pctS(row.delta_pct?.[c.k]) },
-                  rows: [{ k: '예측', v: `${p.toFixed(1)} mW` }, { k: '실측', v: `${m.toFixed(1)} mW` }], foot: hollow ? 'total 일치 · 구성 상쇄' : undefined })} />
+                  rows: [{ k: '예측', v: `${num(p, 1)} mW` }, { k: '실측', v: `${num(m, 1)} mW` }], foot: hollow ? 'total 일치 · 구성 상쇄' : undefined })} />
             })}
           </svg>)
       })}
@@ -278,14 +279,14 @@ export function ErrorWaterfall({ d }: { d: MeasDetail }) {
           return <g key={s.label}>
             <rect x={x} y={yA} width={bwid} height={Math.max(1.5, yB - yA)} rx={3} fill={color(s.cat)} fillOpacity={neg ? 0.45 : 1}
               stroke={neg ? color(s.cat) : 'none'} strokeDasharray={neg ? '4 2' : undefined}
-              {...tip({ title: s.label, color: color(s.cat), head: { label: s.kind === 'total' ? 'total' : '실측 − 예측', value: s.kind === 'total' ? `${s.value.toFixed(1)} mW` : `${signed(s.value)} mW` } })} />
-            <text x={x + bwid / 2} y={yA - 5} fontSize={11} textAnchor="middle" className="mono" fill="#1F2430">{s.kind === 'total' ? s.value.toFixed(1) : signed(s.value)}</text>
+              {...tip({ title: s.label, color: color(s.cat), head: { label: s.kind === 'total' ? 'total' : '실측 − 예측', value: s.kind === 'total' ? `${num(s.value, 1)} mW` : `${signed(s.value)} mW` } })} />
+            <text x={x + bwid / 2} y={yA - 5} fontSize={11} textAnchor="middle" className="mono" fill="#1F2430">{s.kind === 'total' ? num(s.value, 1) : signed(s.value)}</text>
             <text x={x + bwid / 2} y={H - bottom + 15} fontSize={11} textAnchor="middle" fill="#3B3F4A">{s.label}</text>
             {i < wf.steps.length - 1 && <line x1={x + bwid} x2={x + bw} y1={Y(s.to)} y2={Y(s.to)} stroke="#8A8274" strokeDasharray="2 2" />}
           </g>
         })}
       </svg>
-      <div className="faint" style={{ fontSize: 12 }}>구성 차이의 절대값 합 <b className="mono">{wf.gapAbs.toFixed(0)} mW</b> 중 <b className="mono">{(wf.offsetShare * 100).toFixed(0)}%</b>가 서로 상쇄되어 total 차이는 <b className="mono">{signed(diff, 0)} mW</b>로 보입니다.{wf.offsetShare > 0.5 ? ' total 일치만으로 모델을 믿을 수 없는 경우입니다.' : ''}</div>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>구성 차이의 절대값 합 <b className="mono">{num(wf.gapAbs, 0)} mW</b> 중 <b className="mono">{num(wf.offsetShare * 100, 0)}%</b>가 서로 상쇄되어 total 차이는 <b className="mono">{signed(diff, 0)} mW</b>로 보입니다.{wf.offsetShare > 0.5 ? ' total 일치만으로 모델을 믿을 수 없는 경우입니다.' : ''}</div>
     </div>
   )
 }

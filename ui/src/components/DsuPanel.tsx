@@ -50,7 +50,7 @@ export function DsuPanel({ params: p, server, measured, check, evalPolicy, candi
     if (saved.B) out.push({ key: 'B', label: '정책 B', pol: saved.B })
     return out.map((r) => ({ ...r, s: evalPolicy(r.pol) }))
   }, [evalPolicy, exp, saved, p, server])
-  if (!p) return <div className="faint" style={{ fontSize: 12 }}>topology에 DSU OPP가 없어 DSU 가정을 다룰 수 없습니다.</div>
+  if (!p) return <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>topology에 DSU OPP가 없어 DSU 가정을 다룰 수 없습니다.</div>
   const bestKey = (s: DsuEval) => s.bestKey
   const baseBest = rows[0] ? bestKey(rows[0].s) : ''
   const vote = cur.mode === 'vote' ? expandVote(cur.vote ?? {}, p) : null
@@ -64,7 +64,7 @@ export function DsuPanel({ params: p, server, measured, check, evalPolicy, candi
 
   return (
     <div className="dsu-panel">
-      <div className="toolbar" style={{ gap: 10, fontSize: 12, flexWrap: 'wrap' }}>
+      <div className="toolbar" style={{ gap: 10, fontSize: 'var(--fs-caption)', flexWrap: 'wrap' }}>
         <span className="faint">서버 적용 규칙</span>
         <span className="badge">{server ? `${MODE_LABEL[server.mode]}${server.source ? ` · ${server.source}` : ''}` : '—'}</span>
         {check && <span className="faint" title="측정 배치에서 모델 DSU MHz vs 측정 평균 — 가정 확인용">측정 평균 {fmt(check.measured_mean_mhz, 0)} MHz · 모델 {check.model_mhz ?? '—'} MHz</span>}
@@ -104,7 +104,7 @@ export function DsuPanel({ params: p, server, measured, check, evalPolicy, candi
         <button className="btn tb-mini" disabled={!exp} onClick={() => setSaved((s) => ({ ...s, A: exp! }))}>A로 저장</button>
         <button className="btn tb-mini" disabled={!exp} onClick={() => setSaved((s) => ({ ...s, B: exp! }))}>B로 저장</button>
         <span className="grow" />
-        {applied && <span className="faint" style={{ fontSize: 12 }}>서버 계산에 실험 규칙 적용 중</span>}
+        {applied && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>서버 계산에 실험 규칙 적용 중</span>}
         <button className="btn tb-mini" disabled={same(exp, applied)} onClick={() => onApply(exp)}
           title="반환된 후보 재정렬이 아니라 전체 조합을 이 규칙으로 다시 sweep">{exp ? '이 규칙으로 다시 계산' : '서버 기본(auto)으로 다시 계산'}</button>
       </div>

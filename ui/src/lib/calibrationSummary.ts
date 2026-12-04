@@ -2,6 +2,7 @@
 // One representative capture per variant; category bias over all compared variants.
 import { getJson } from './api'
 import type { MeasDetail } from './calibration'
+import { num } from './format'
 
 export type BiasCat = 'total' | 'cpu' | 'ip' | 'bw'
 export type BiasVerdict = 'ok' | 'model_common' | 'bias' | 'scenario' | 'insufficient'
@@ -126,5 +127,5 @@ export function waterfall(d: Pick<MeasDetail, 'total' | 'measured' | 'prediction
   return { steps, gapAbs, offsetShare: gapAbs > 0 ? Math.max(0, 1 - diff / gapAbs) : 0 }
 }
 
-export const signed = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`)
+export const signed = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : '−'}${num(Math.abs(v), d)}`)
 export const pctS = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${signed(v)}%`)

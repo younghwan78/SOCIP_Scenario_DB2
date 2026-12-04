@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from 'react'
+import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
 import { experimentHref } from '../lib/experimentContext'
@@ -10,7 +11,7 @@ import {
   DEFAULT_RUN, IQ_COLOR, METRIC_COLOR, archApi, caseGroups, bestOption, caseCount, caseDelta, coverageOf, levels, promoteTargets, runBody, short, variantKey,
   type DistKey, type ExpCase, type RunDetail, type RunOptions, type VariantResult,
 } from '../lib/archExplore'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { AxisSpread, BufferSavings, CompositionBars, DomainLevels, IpModes, RangeBoxes, SplitBar, SplitLegend } from '../components/ArchCharts'
 import { DataTable, type Column } from '../components/DataTable'
 import { OPTION_NOTE, OptionResults, signed } from '../components/PowerOptions'
@@ -26,8 +27,9 @@ import { ProfileSelect } from '../components/ProfileSelect'
 import { useSimProfiles } from '../lib/simProfile'
 import { notify } from '../lib/status'
 import { Hint } from '../components/Hint'
-import { Busy } from '../components/StatusViews'
+import { Busy, ErrorState } from '../components/StatusViews'
 import { pressRow } from '../lib/pressable'
+import { num } from '../lib/format'
 
 const METRICS: [DistKey, string, string][] = [['total_mw', 'Total', 'mW'], ['cpu_mw', 'CPU', 'mW'], ['bw_cpu_mw', 'CPU BW', 'mW'], ['hw_mw', 'IP', 'mW'], ['bw_ip_mw', 'IP BW', 'mW'], ['bw_mbs', 'BW MB/s', 'MB/s']]
 const SCALES = [1.0, 1.1, 1.2, 1.3, 1.5]
@@ -64,7 +66,7 @@ export function ExplorePage({ ctx }: { ctx: Ctx }) {
       <div className="workflow-note"><b>탐색 범위</b><span>SW · 압축 · DVFS 조합을 탐색합니다. 크기 · fps · 센서 · IP mode · LLC 같은 조건은 범위 탐색의 축이 아니므로 한 조건 바꿔보기에서 하나씩 확인합니다.</span><a className="btn" href={experimentHref('whatif', { project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant })}>이 variant로 한 조건 바꿔보기 →</a></div>
       <CandidateReview scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} />
       <div className="toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
-        <span className="muted" style={{ fontSize: 13 }}>탐색 run</span>
+        <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>탐색 run</span>
         <select className="input" value={runId ?? ''} onChange={(e) => pick(e.target.value || undefined)} aria-label="탐색 run" style={{ minWidth: 360 }}
           disabled={runsQ.loading && !runsQ.data}>
           <option value="">{runsQ.loading && !runsQ.data ? '조회 중…' : runsQ.error ? '조회 실패' : runs.length ? '— 선택 —' : '탐색 run 없음'}</option>
@@ -79,7 +81,7 @@ export function ExplorePage({ ctx }: { ctx: Ctx }) {
         <a className="btn" href="#/reports">검토 보고서 →</a>
       </div>
       {showForm && <RunForm ctx={ctx} onDone={(r) => { setTick((t) => t + 1); setShowForm(false); pick(r.id) }} />}
-      {runQ.error && <div className="err">{runQ.error}</div>}
+      {runQ.error && <ErrorState error={runQ.error} retry={runQ.retry} />}
       {runQ.loading && runId && <Busy label="조합 탐색 run 불러오는 중" subject={runId} skeleton="table" />}
       {runQ.data && <RunView key={runQ.data.id} run={runQ.data} ctx={ctx} />}
       {!runId && !showForm && <div className="empty">탐색 run을 선택하거나 새 탐색을 실행하세요.</div>}
@@ -118,7 +120,7 @@ function RunForm({ ctx, onDone }: { ctx: Ctx; onDone: (r: RunDetail) => void }) 
     } catch (e) { notify({ kind: 'error', text: e instanceof Error ? e.message : String(e) }) } finally { setBusy(false) }
   }
   const byCat = useMemo(() => {
-    const g: Record<string, typeof ctx.catalog> = {}
+    const g: Record<string, Ctx['catalog']> = {}
     ctx.catalog.forEach((c) => { const k = c.category[0] ?? 'etc'; (g[k] ??= []).push(c) })
     return g
   }, [ctx.catalog])
@@ -148,7 +150,7 @@ function RunForm({ ctx, onDone }: { ctx: Ctx; onDone: (r: RunDetail) => void }) 
           <div className="ax-row"><span className="ax-label">SW 통계 (range)</span>
             {(['mean', 'max'] as Statistic[]).map((s) => <label key={s} className="ax-check"><input type="checkbox" checked={o.statistics.includes(s)} onChange={() => set('statistics', toggle(o.statistics, s))} />{s}</label>)}</div>
           <div className="ax-row"><span className="ax-label">차기 SW 증가</span>
-            {SCALES.map((s) => <label key={s} className="ax-check"><input type="checkbox" checked={o.runtime_scales.includes(s)} onChange={() => set('runtime_scales', toggle(o.runtime_scales, s))} />×{s.toFixed(1)}</label>)}</div>
+            {SCALES.map((s) => <label key={s} className="ax-check"><input type="checkbox" checked={o.runtime_scales.includes(s)} onChange={() => set('runtime_scales', toggle(o.runtime_scales, s))} />×{num(s, 1)}</label>)}</div>
           <div className="ax-row"><span className="ax-label">DVFS headroom</span>
             <div className="seg sm">{[0, 1, 2].map((k) => <button key={k} className={o.dvfs_headroom_levels === k ? 'on' : ''} onClick={() => set('dvfs_headroom_levels', k)}>+{k} level</button>)}</div></div>
           <div className="ax-row"><span className="ax-label">Compression</span>
@@ -157,38 +159,38 @@ function RunForm({ ctx, onDone }: { ctx: Ctx; onDone: (r: RunDetail) => void }) 
               return <label key={m} className="ax-check" title={locked ? '프로젝트 정책 iq_keep: 화질 유지(lossless SBWC) 조합이 등록 기준이라 항상 탐색' : undefined}>
                 <input type="checkbox" checked={eff.modes.includes(m)} disabled={locked} onChange={() => set('modes', toggle(o.modes, m))} />{m}</label>
             })}
-            <span className="faint" style={{ fontSize: 12 }}>buffer ≤</span>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>buffer ≤</span>
             <input className="input" type="number" min={0} max={12} value={o.max_buffers} style={{ width: 64 }} onChange={(e) => set('max_buffers', Math.max(0, Math.min(12, Number(e.target.value) || 0)))} />
             <label className="ax-check"><input type="checkbox" checked={o.allow_lossy} onChange={() => set('allow_lossy', !o.allow_lossy)} />lossy 추천 허용</label>
             <label className="ax-check" title="체크 = variant의 측정 CPU profile을 EAS + schedutil로 재현해 SW 증가 축마다 cluster OPP·DSU·leakage와 CPU BW(측정 bus bytes)를 계산. profile이 없는 variant는 기존 가정 모델 유지 (결과의 CPU power 근거에 표시)"><input type="checkbox" checked={o.cpu_model === 'profile'} onChange={() => set('cpu_model', o.cpu_model === 'profile' ? 'flat' : 'profile')} />CPU: 측정 profile (EAS)</label>
             <label className="ax-check" title="해제하면 IP catalog에 압축 지원이 기재되지 않은 DMA도 탐색 (지원 여부 확인 전 잠재 절감 확인용)"><input type="checkbox" checked={o.require_declared} onChange={() => set('require_declared', !o.require_declared)} />지원 DMA만 (catalog 선언)</label></div>
           <div className="ax-row"><span className="ax-label">고객 budget</span>
-            <span className="faint" style={{ fontSize: 12 }}>power ≤</span>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>power ≤</span>
             <input className="input" type="number" min={0} placeholder="없음" value={o.power_budget_mw ?? ''} style={{ width: 80 }} aria-label="power budget mW"
-              onChange={(e) => set('power_budget_mw', Number(e.target.value) > 0 ? Number(e.target.value) : null)} /><span className="faint" style={{ fontSize: 12 }}>mW · BW ≤</span>
+              onChange={(e) => set('power_budget_mw', Number(e.target.value) > 0 ? Number(e.target.value) : null)} /><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>mW · BW ≤</span>
             <input className="input" type="number" min={0} placeholder="없음" value={o.bw_budget_mbs ?? ''} style={{ width: 90 }} aria-label="BW budget MB/s"
-              onChange={(e) => set('bw_budget_mbs', Number(e.target.value) > 0 ? Number(e.target.value) : null)} /><span className="faint" style={{ fontSize: 12 }}>MB/s</span>
+              onChange={(e) => set('bw_budget_mbs', Number(e.target.value) > 0 ? Number(e.target.value) : null)} /><span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>MB/s</span>
             <label className="ax-check" title="variant마다 전과제 기준(review_policy power_reference) × (1 + 허용 %)를 power 상한으로 — 위 입력값과 함께 있으면 더 낮은 값. 기준이 없는 variant는 위 입력값만"><input type="checkbox" checked={!!o.budget_from_reference} onChange={() => set('budget_from_reference', !o.budget_from_reference)} />전과제 기준을 상한으로</label>
-            <span className="faint" style={{ fontSize: 12 }}>넘는 조합은 추천 제외 · 미모델 IP가 있으면 판정 불가(unknown)</span></div>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>넘는 조합은 추천 제외 · 미모델 IP가 있으면 판정 불가(unknown)</span></div>
           <div className="ax-row"><span className="ax-label">추천 기준</span>
             <div className="seg sm">{(['max', 'mean'] as Statistic[]).map((s) => <button key={s} className={o.objective_statistic === s ? 'on' : ''} onClick={() => set('objective_statistic', s)}>SW {s}</button>)}</div>
-            <span className="faint" style={{ fontSize: 12 }}>× 증가</span>
-            <div className="seg sm">{[1.0, 1.1, 1.2].map((s) => <button key={s} className={o.objective_scale === s ? 'on' : ''} onClick={() => set('objective_scale', s)}>×{s.toFixed(1)}</button>)}</div>
-            <span className="faint" style={{ fontSize: 12 }}>= eligible 중 최저 total power</span></div>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>× 증가</span>
+            <div className="seg sm">{[1.0, 1.1, 1.2].map((s) => <button key={s} className={o.objective_scale === s ? 'on' : ''} onClick={() => set('objective_scale', s)}>×{num(s, 1)}</button>)}</div>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>= eligible 중 최저 total power</span></div>
           <div className="ax-row"><span className="ax-label">Power option</span>
             <label className="ax-check"><input type="checkbox" checked={o.options.knobs} onChange={() => set('options', { ...o.options, knobs: !o.options.knobs })} />arch knob (bcrop, L0 skip …)</label>
             <label className="ax-check" title="IP catalog sim.modes 중 현재 mode를 대체(substitutes)할 수 있는 mode를 unit power·ppc로 재시뮬레이션"><input type="checkbox" checked={o.options.modes} onChange={() => set('options', { ...o.options, modes: !o.options.modes })} />IP mode (대체 가능 mode · unit power별)</label>
-            <span className="faint" style={{ fontSize: 12 }}>조합 ≤</span>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>조합 ≤</span>
             <input className="input" type="number" min={1} max={256} value={o.options.max_sets} style={{ width: 70 }} aria-label="option 조합 상한"
               onChange={(e) => set('options', { ...o.options, max_sets: Math.max(1, Math.min(256, Number(e.target.value) || 1)) })} />
-            <span className="faint" style={{ fontSize: 12 }}>full factorial · 조합별 재시뮬레이션 · variant 아님 (IQ 평가 대상)</span></div>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>full factorial · 조합별 재시뮬레이션 · variant 아님 (IQ 평가 대상)</span></div>
           </div>
           </details>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <span className="chip" title="catalog 전체 variant 수 기준 상한 · 실행 시 파생(-explored-/-timing-) variant 제외">variant ≤{variants} × 최대 {cases.toLocaleString()} 조합 · 예상 최대 약 {estimate}</span>
-        <span className="faint" style={{ fontSize: 12 }}>SW 통계·증가 = timeline sim · DVFS·compression = analytic · 추천 조합은 재시뮬레이션 검증</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>SW 통계·증가 = timeline sim · DVFS·compression = analytic · 추천 조합은 재시뮬레이션 검증</span>
         <span className="grow" />
         {sp.error && <span className="err" style={{ margin: 0 }}>{sp.error}</span>}
         <button className="btn primary" disabled={busy || !sp.ready || !scenarios.length || !o.statistics.length || !o.runtime_scales.length || cases > 200000} onClick={run}>
@@ -278,7 +280,7 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
   ]
   return <>
     <section className="tb-kpis" aria-label="run 요약">
-      {kpis.map(([l, v, n]) => <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint t-caption">{n}</div></div>)}
+      {kpis.map(([l, v, n]) => <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{l}</div><div className="mono" style={{ fontSize: 'var(--fs-kpi)', fontWeight: 600 }}>{v}</div><div className="faint t-caption">{n}</div></div>)}
     </section>
     <div className="toolbar" style={{ gap: 10, flexWrap: 'wrap' }} aria-label="run 범위">
       <span className={`chip ${foreign ? 'mode-warn' : ''}`} title="이 run의 과제(project)">Project {run.project_ref ?? '—'}</span>
@@ -295,7 +297,7 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
     {foreign && <div className="err" role="status">이 run은 다른 과제({run.project_ref ?? '—'})의 결과입니다 — 비교 보기 전용이며, 현재 과제({ctx.project})의 예측으로 등록할 수 없습니다.</div>}
     {confirm && !foreign && <section className="panel" style={{ padding: 12, display: 'grid', gap: 8 }} aria-label="등록 대상 확인">
       <div><b>Project {run.project_ref}</b> · {targets.length}개 variant의 current 예측을 최저 power 조합으로 교체합니다. spec 미달 {run.variants.length - targets.length}개는 건너뜀.</div>
-      <div className="faint mono" style={{ fontSize: 12, maxHeight: 120, overflow: 'auto' }}>{targets.map((v) => `${short(v.variant_id)} ${fmt(v.recommended?.total_mw, 1)} mW${coverageOf(v) === 'partial' ? ' (부분 모델)' : ''}`).join(' · ')}</div>
+      <div className="faint mono" style={{ fontSize: 'var(--fs-caption)', maxHeight: 120, overflow: 'auto' }}>{targets.map((v) => `${short(v.variant_id)} ${fmt(v.recommended?.total_mw, 1)} mW${coverageOf(v) === 'partial' ? ' (부분 모델)' : ''}`).join(' · ')}</div>
       <div style={{ display: 'flex', gap: 8 }}>
         <RegistrationBasis guard={guard} />
         <button className="btn primary" disabled={busy || !guard.ready} onClick={promoteAll}>{busy ? '등록 중…' : `${targets.length}개 등록`}</button>
@@ -317,7 +319,7 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
       <Card id="ax-comp-bars" title="추천 조합 Power 구성" note="CPU · CPU BW · IP · IP BW (mW) · range 카드와 같은 순서" defaultWide>
         <CompositionBars selected={ctx.params.v} onPick={choose} rows={ranked.map((v) => ({ id: variantKey(v), label: short(v.variant_id), p: v.recommended }))} />
       </Card>
-      <Card id="ax-table" title="Variant 표" note="header 클릭 = 정렬 · 행 클릭 = 조합 상세" defaultWide minHeight={260}>
+      <Card id="ax-table" title="Variant 표" note="header 클릭 = 정렬 · 행 클릭 = 조합 상세" defaultWide minHeight={260} actions={refs?.policy.power_reference ? <UiCalcBadge rule="judgePower" /> : undefined}>
         <SplitLegend />
         <div className="table-x">
           <DataTable id="arch.variants" columns={cols} rows={rows} rowKey={variantKey} onRowClick={(r) => choose(variantKey(r))} defaultSort={{ key: 'tot', dir: -1 }}
@@ -406,17 +408,17 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
         reg={{ runId: run.id, scenarioId: v.scenario_id, variantId: v.variant_id, projectRef: run.project_ref, readOnly }} />
     </Card>
     <Card id="ax-cases" title={`${short(v.variant_id)} — 추천 · 대안 조합`} note={`${v.counts.cases.toLocaleString()} 조합 · eligible ${v.counts.eligible.toLocaleString()} · ${fmt(v.fps, 0)} fps${v.eis_on ? ' · EIS' : ''} · 판정 ${v.throughput_model === 'pipelined' ? 'pipeline buffering' : 'stage 1 frame'}${keepRow.length ? ' · 기본 등록 = 화질 유지 최적 (과제 기준)' : ''}`} defaultWide>
-      {(v.ip_modes ?? []).length > 0 && <div className="faint" style={{ fontSize: 12, marginBottom: 6 }}>
+      {(v.ip_modes ?? []).length > 0 && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 6 }}>
         IP mode (모든 조합 공통): {(v.ip_modes ?? []).map((m) => `${m.node.toUpperCase()} ${m.mode}${m.unit_power_mw_mp !== null ? ` ${fmt(m.unit_power_mw_mp, 2)}` : ''}`).join(' · ')} <span className="mono">mW/MP</span>
         {(v.ip_modes ?? []).some((m) => m.alternatives.some((a) => a.explorable)) && <> · 대체 mode 결과는 아래 Power option / IP mode 카드</>}</div>}
-      {v.power_budget?.mw && <div className="faint" style={{ fontSize: 12, marginBottom: 4 }}>power budget ≤ <b className="mono">{v.power_budget.mw.toFixed(0)}</b> mW ({v.power_budget.source}{v.power_budget.reference_mw ? ` · 기준 ${v.power_budget.reference_mw.toFixed(0)} mW` : ''})
+      {v.power_budget?.mw && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>power budget ≤ <b className="mono">{num(v.power_budget.mw, 0)}</b> mW ({v.power_budget.source}{v.power_budget.reference_mw ? ` · 기준 ${num(v.power_budget.reference_mw, 0)} mW` : ''})
         {v.status?.power_budget_status && <span className={`badge ${v.status.power_budget_status === 'pass' ? 'v-ok' : v.status.power_budget_status === 'fail' ? 'v-fail' : 'v-info'}`} style={{ marginLeft: 6 }}>{v.status.power_budget_status}</span>}</div>}
-      {!v.spec_ok && <div className="err" style={{ fontSize: 12 }}>{v.spec_reasons.slice(0, 3).map((x) => <div key={x}>{x}</div>)}</div>}
-      {coverageOf(v) === 'partial' && <div className="faint" style={{ fontSize: 12, marginBottom: 6 }}>
+      {!v.spec_ok && <div className="err" style={{ fontSize: 'var(--fs-caption)' }}>{v.spec_reasons.slice(0, 3).map((x) => <div key={x}>{x}</div>)}</div>}
+      {coverageOf(v) === 'partial' && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 6 }}>
         <span className="badge v-warn">부분 모델</span> 전력 미모델 IP {(v.coverage?.zero_power_ips ?? []).join(', ')} — Total은 모델된 IP 합계(하한)
         {v.status?.power_budget_status === 'unknown' ? ' · power budget 판정 불가' : ''}</div>}
-      {groups && <label className="ax-check" style={{ fontSize: 12 }} title="DVFS를 해석 level보다 올린 조합 — power는 늘고 성능 여유만 늘어남"><input type="checkbox" checked={withRaise} onChange={() => setWithRaise(!withRaise)} />DVFS 여유(+level) 조합 포함</label>}
-      <div className="faint" style={{ fontSize: 12, marginBottom: 4 }}>이 표 = variant 자체의 compression · DVFS 조합만 (power option 미포함) · 행에 마우스 = 조합 상세{leverMin !== null && rec && leverMin < rec.total_mw - 0.05 ? <> · Lever 분석 최저 <b className="mono">{fmt(leverMin, 1)}</b> mW는 IQ 평가 option(L0 skip · bcrop · IP mode) 포함</> : null}</div>
+      {groups && <label className="ax-check" style={{ fontSize: 'var(--fs-caption)' }} title="DVFS를 해석 level보다 올린 조합 — power는 늘고 성능 여유만 늘어남"><input type="checkbox" checked={withRaise} onChange={() => setWithRaise(!withRaise)} />DVFS 여유(+level) 조합 포함</label>}
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>이 표 = variant 자체의 compression · DVFS 조합만 (power option 미포함) · 행에 마우스 = 조합 상세{leverMin !== null && rec && leverMin < rec.total_mw - 0.05 ? <> · Lever 분석 최저 <b className="mono">{fmt(leverMin, 1)}</b> mW는 IQ 평가 option(L0 skip · bcrop · IP mode) 포함</> : null}</div>
       <table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th /><th>순위</th><th>Total mW</th><th title="CPU / CPU BW / IP / IP BW">CPU / CPU BW / IP / IP BW</th><th>BW MB/s</th><th>{groups ? 'Δ baseline' : 'Δ 추천 대비'}</th><th>SW</th><th>Compression</th><th>DVFS</th></tr></thead>
         <tbody>{(groups ? grouped : candRows.map((x) => ({ ...x, group: null as 'keep' | 'trade' | null }))).map(({ rank, c, group }, i, arr) => {
@@ -454,11 +456,11 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
       <TiersView v={v} battery={battery} /></Card>
  {v.power_options && <Card id="ax-options" title="Power option 조합 (IQ 평가 대상)" note={`${OPTION_NOTE}${(v.power_options.fixed ?? []).length ? ' · 고정 대비 = 항상 이득인 option을 고정했을 때 나머지 option의 추가 효과' : ''}`} defaultWide>
       <div style={{ display: 'grid', gap: 8 }}>
-        <div className="faint" style={{ fontSize: 12 }}>
+        <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>
           {v.power_options.dimensions.map((d) => `${d.label}: ${d.current} → ${d.items.map((i) => i.value).join(' / ')}`).join(' · ') || '적용 가능한 option 없음'}
           {v.power_options.status === 'ok' ? ` · ${v.power_options.sets} 조합` : ''}</div>
-        {v.power_options.notes.length > 0 && <ul className="faint" style={{ margin: 0, paddingLeft: 18, fontSize: 12 }}>{v.power_options.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-        {v.power_options.errors.length > 0 && <div className="err" style={{ fontSize: 12 }}>{v.power_options.errors.map((e) => `${e.key}: ${e.error}`).join(' · ')}</div>}
+        {v.power_options.notes.length > 0 && <ul className="faint" style={{ margin: 0, paddingLeft: 18, fontSize: 'var(--fs-caption)' }}>{v.power_options.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        {v.power_options.errors.length > 0 && <div className="err" style={{ fontSize: 'var(--fs-caption)' }}>{v.power_options.errors.map((e) => `${e.key}: ${e.error}`).join(' · ')}</div>}
         {v.power_options.status === 'ok' && <OptionResults results={v.power_options.results} best={v.power_options.best} />}
         <div className="faint t-caption">예측으로 등록하면 이 결과가 예측 현황에 함께 저장되고, 거기서 IQ 평가 상태를 관리합니다.</div>
       </div>
@@ -472,10 +474,10 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
           <td className="mono">{fmt(s.sw_share_pct, 0)}%</td><td className="mono">{s.bottleneck} {fmt(s.bottleneck_ms, 1)} ms{s.binding === 'cpu_group' ? ' (같은 CPU 합)' : ''}</td>
           {s.basis === 'pipelined' ? <td className="mono">{fmt(s.chain_ms, 1)} ms ({s.in_flight ?? 1})</td> : <td className="mono">{fmt(s.latency_share_pct, 0)}%</td>}</tr>)}</tbody>
       </table>
-      <div className="faint" style={{ fontSize: 12, margin: '6px 0' }}>
+      <div className="faint" style={{ fontSize: 'var(--fs-caption)', margin: '6px 0' }}>
         SW 증가 허용 — DVFS 재선택 {m.growth_tolerance ? `×${fmt(m.growth_tolerance, 1)}` : '—'} · <b>추천 DVFS 고정 {m.growth_tolerance_fixed ? `×${fmt(m.growth_tolerance_fixed, 1)}` : '—'}</b> (탐색 최대 ×{fmt(m.growth_tested_max, 1)}) · max–mean 편차 {fmt(m.stat_spread_ms, 1)} ms
         {(m.growth_fixed_rows ?? []).some((r) => !r.ok && r.short_domains.length) && <> · 고정 시 부족 domain: {(m.growth_fixed_rows ?? []).filter((r) => !r.ok).map((r) => `×${fmt(r.runtime_scale, 1)} ${r.short_domains.join('/') || 'timing'}`).join(', ')}</>}</div>
-      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>{m.recommendations.map((r) => <li key={r}>{r}</li>)}</ul>
+      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 'var(--fs-body)' }}>{m.recommendations.map((r) => <li key={r}>{r}</li>)}</ul>
     </Card>
     <Card id="ax-modes" title="IP mode · unit power" note="IP별 현재 mode와 대안 mode · mode마다 unit power가 다름" defaultWide>
       <IpModes rows={v.ip_modes ?? []} results={v.power_options?.results} /></Card>

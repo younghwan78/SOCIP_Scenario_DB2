@@ -6,9 +6,10 @@ import { archApi, type BoardRow } from '../lib/archExplore'
 import { batteryNote, maText, useBattery, type Battery } from '../lib/battery'
 import { useAsync } from '../lib/route'
 import { fmt, verdictChip } from '../lib/timingBudget'
+import { num } from '../lib/format'
 
 const CATS: Category[] = ['cpu', 'ip', 'bw', 'other']
-const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`)
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${num(v, 1)}%`)
 const day = (s: string | null | undefined) => (s ? s.replace('T', ' ').slice(0, 16) : '—')
 
 function usePopDismiss(ref: RefObject<HTMLDivElement | null>, onClose: () => void) {

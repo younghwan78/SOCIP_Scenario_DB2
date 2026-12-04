@@ -1,0 +1,22 @@
+/* D-10 print: the page as a document — no navigation or tools, cards one after another at full width, tables that
+ * repeat their header on every sheet and do not split a row. Print only: the screen is unchanged (not a meeting
+ * mode), and the diagrams print exactly as drawn. */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body, #root, .app, .main { height: auto !important; overflow: visible !important; display: block !important; }
+  body { background: #fff; }
+  .sidebar, .side-resizer, .skip-link, .experiment-context, .status-toasts, .topbar .btn, .topbar .seg, .topbar .chip,
+  .card-export, .tb-fold, .help-q, .wide-toggle, .tb-card-head .btn.tb-mini, .dt-tools, .hint-trigger, .secnav { display: none !important; }
+  .topbar { position: static !important; height: auto; padding: 0 0 6px; border: 0; }
+  .page { overflow: visible !important; padding: 0 !important; display: block !important; }
+  .page > * + * { margin-top: 10px; }
+  .tb-grid { display: block !important; }
+  .tb-grid > * + * { margin-top: 10px; }
+  .tb-card { resize: none !important; height: auto !important; min-height: 0 !important; overflow: visible !important; box-shadow: none !important;
+    break-inside: avoid-page; }
+  .tb-card-head { position: static !important; }
+  .tb-card-body, .table-x { overflow: visible !important; }
+  thead { display: table-header-group; }
+  tr, svg { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

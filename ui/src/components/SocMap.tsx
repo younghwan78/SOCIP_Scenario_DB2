@@ -4,6 +4,7 @@ import {
   BLOCKS, BREATH, KIND_COLOR, KIND_LABEL, MAP_DOMAIN_LABEL, RIPPLE, TILT, cometKeyframes, dustPlan, fitStage, flowSummary,
   hexA, hoverInfo, mapSvg, overlayPlan, type BlockId, type MapDomain, type OverlayKind,
 } from '../lib/socmap'
+import { num } from '../lib/format'
 
 const FADE_MS = 1200 // type switch and tier change: slow crossfade, never a cut
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string) => { const e = document.createElement(tag); e.className = cls; return e }
@@ -36,7 +37,7 @@ export function createSocMap(scene: HTMLElement, domain0: MapDomain, tier0: Moti
 
   function fitLayer(L: Layer) {
     const f = fitStage(W, H)
-    L.fit.style.left = `${f.left.toFixed(1)}px`; L.fit.style.top = `${f.top.toFixed(1)}px`; L.fit.style.transform = `scale(${f.scale.toFixed(4)})`
+    L.fit.style.left = `${num(f.left, 1)}px`; L.fit.style.top = `${num(f.top, 1)}px`; L.fit.style.transform = `scale(${num(f.scale, 4)})`
   }
 
   function buildOverlay(L: Layer, kind: OverlayKind): Overlay {
@@ -107,11 +108,11 @@ export function createSocMap(scene: HTMLElement, domain0: MapDomain, tier0: Moti
     dust.forEach((a) => a.cancel()); dustBox.textContent = ''
     dust = dustPlan(W, H).map((m) => {
       const d = el('i', 'sm-mote')
-      Object.assign(d.style, { width: `${m.sz.toFixed(1)}px`, height: `${m.sz.toFixed(1)}px`, background: `radial-gradient(circle, rgba(${m.rgb},.95), rgba(${m.rgb},0) 70%)`, boxShadow: `0 0 ${(m.sz * 1.6).toFixed(0)}px rgba(${m.rgb},.45)` })
+      Object.assign(d.style, { width: `${num(m.sz, 1)}px`, height: `${num(m.sz, 1)}px`, background: `radial-gradient(circle, rgba(${m.rgb},.95), rgba(${m.rgb},0) 70%)`, boxShadow: `0 0 ${num(m.sz * 1.6, 0)}px rgba(${m.rgb},.45)` })
       dustBox.appendChild(d)
       const a = d.animate([
-        { transform: `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px)`, opacity: 0 }, { opacity: 0.75, offset: 0.2 }, { opacity: 0.5, offset: 0.75 },
-        { transform: `translate(${(m.x + m.dx).toFixed(1)}px, ${(m.y - m.dy).toFixed(1)}px)`, opacity: 0 },
+        { transform: `translate(${num(m.x, 1)}px, ${num(m.y, 1)}px)`, opacity: 0 }, { opacity: 0.75, offset: 0.2 }, { opacity: 0.5, offset: 0.75 },
+        { transform: `translate(${num(m.x + m.dx, 1)}px, ${num(m.y - m.dy, 1)}px)`, opacity: 0 },
       ], { duration: m.dur, delay: -m.phase * m.dur, iterations: Infinity })
       if (tier !== 'high') a.pause()
       return a
@@ -157,11 +158,11 @@ export function createSocMap(scene: HTMLElement, domain0: MapDomain, tier0: Moti
     setHover(g && layer.fit.contains(g) ? (g.getAttribute('data-id') as BlockId) : null)
     if (hoverId) {
       const x = Math.max(0, Math.min(r.width - 300, ev.clientX - r.left + 18)), y = Math.max(0, Math.min(r.height - 150, ev.clientY - r.top + 18))
-      hover.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`
+      hover.style.transform = `translate(${num(x, 0)}px, ${num(y, 0)}px)`
     }
     if (tier === 'high' && r.width && r.height) { // parallax ±2.5°: the CSS transition (1.4 s) eases it on the compositor
       const dx = ((ev.clientX - r.left) / r.width) * 2 - 1, dy = ((ev.clientY - r.top) / r.height) * 2 - 1
-      layer.tilt.style.transform = `perspective(${TILT.d}px) rotateX(${(TILT.rx + dy * 2.5).toFixed(2)}deg) rotateZ(${(TILT.rz + dx * 2.5).toFixed(2)}deg)`
+      layer.tilt.style.transform = `perspective(${TILT.d}px) rotateX(${num(TILT.rx + dy * 2.5, 2)}deg) rotateZ(${num(TILT.rz + dx * 2.5, 2)}deg)`
     }
   }
   const onMove = (e: PointerEvent) => { lastEv = e; if (!rafP) rafP = requestAnimationFrame(onFrame) }

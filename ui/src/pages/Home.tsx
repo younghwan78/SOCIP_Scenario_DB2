@@ -65,7 +65,7 @@ export function HomePage({ ctx }: { ctx: Ctx }) {
       <section className="home-card" aria-label="시작">
         <div className="home-intro">
           <div className="home-kicker">SoC MULTIMEDIA · SCENARIO DB</div>
-          <h2>조건을 바꾸고 차이를 확인하세요</h2>
+          <h1>조건을 바꾸고 차이를 확인하세요</h1>
           <p>기준 scenario를 고정해 IP mode, 처리 크기, 센서를 바꾸고 성능·전력·근거를 비교합니다.</p>
         </div>
         <div className="home-go">
