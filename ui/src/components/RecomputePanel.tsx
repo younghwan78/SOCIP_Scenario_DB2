@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { archApi, type BoardRow, type RecomputeResult } from '../lib/archExplore'
 import type { PowerParamsVersion } from '../lib/calibration'
 import { fmt } from '../lib/timingBudget'
+import { Hint } from './Hint'
 
 type Item = RecomputeResult & { error?: string }
 
@@ -62,7 +63,7 @@ export function RecomputePanel({ rows, staleIds, params, initialParams, onDone, 
           <td className="mono">{x.variant_id}</td><td>{x.status === 'recomputed' ? <span className="badge v-ok">재등록</span> : <span className="badge v-warn">건너뜀</span>}</td>
           <td className="mono" style={{ textAlign: 'right' }}>{fmt(x.old_total_mw ?? null, 0)}</td><td className="mono" style={{ textAlign: 'right' }}>{fmt(x.new_total_mw ?? null, 0)}</td>
           <td className="mono" style={{ textAlign: 'right' }}>{x.delta_mw === null || x.delta_mw === undefined ? '—' : `${x.delta_mw >= 0 ? '+' : ''}${fmt(x.delta_mw, 0)}`}</td>
-          <td className="faint" title={x.error ?? x.reason}>{(x.error ?? x.reason ?? '').slice(0, 90)}</td></tr>)}</tbody></table></div>
+          <td className="faint"><Hint label="사유 전체" text={(x.error ?? x.reason ?? '').length > 90 ? x.error ?? x.reason : null}>{(x.error ?? x.reason ?? '').slice(0, 90)}</Hint></td></tr>)}</tbody></table></div>
     </>}
   </section>
 }

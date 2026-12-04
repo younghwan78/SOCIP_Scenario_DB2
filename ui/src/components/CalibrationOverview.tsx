@@ -11,6 +11,7 @@ import {
   BIAS_CATS, GROUPS, absGapMw, band, groupOf, pctS, signed, sortRows, waterfall,
   type BiasCat, type CalSummary, type MatrixSort, type SummaryRow,
 } from '../lib/calibrationSummary'
+import { Hint } from './Hint'
 
 const fmt1 = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toFixed(1))
 const BADGE = { ok: 'v-ok', warn: 'v-warn', fail: 'v-fail', '': '' } as const
@@ -33,7 +34,7 @@ export function SummaryTiles({ s }: { s: CalSummary }) {
     <section className="tb-kpis" aria-label="예측 정확도 요약">
       <div className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>모델 신뢰도</div>
         <div className={`mono cal-grade g-${s.confidence.grade}`} style={{ fontSize: 20, fontWeight: 700 }}>{s.confidence.grade}</div>
-        <div className="faint" style={{ fontSize: 11 }} title={s.confidence.reasons.join('\n')}>{s.confidence.reasons[0] ?? s.confidence.meaning}</div></div>
+        <div className="faint" style={{ fontSize: 11 }}><Hint label="신뢰도 근거" text={s.confidence.reasons.length > 1 ? s.confidence.reasons.join('\n') : null}>{s.confidence.reasons[0] ?? s.confidence.meaning}</Hint></div></div>
       {tile('비교 variant', `${s.coverage.compared}`, `등록 예측 ${s.coverage.with_prediction} · 실측 ${s.coverage.with_measurement} / ${s.coverage.variants} variant · 출처 실측 ${o.physical_capture ?? 0} · 합성 ${o.synthetic ?? 0}${o.unknown ? ` · 미기록 ${o.unknown}` : ''}`)}
       {tile('Total |Δ| ≤ 10%', `${t.within10} / ${t.n}`, `${s.offsetting ? `상쇄 ${s.offsetting}건 포함 · ` : ''}≤ 25%: ${t.within25} · median ${pctS(t.median)}`, s.offsetting && s.offsetting >= t.within10 / 2 ? 'cal-t-warn' : '')}
       {catTile('cpu')}{catTile('ip')}{catTile('bw')}

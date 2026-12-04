@@ -12,6 +12,7 @@ import { ProvBadge } from '../components/Provenance'
 import { ProfileSelect } from '../components/ProfileSelect'
 import { useSimProfiles } from '../lib/simProfile'
 import { ISSUE_LABEL, ISSUE_ORDER, issueCounts, verdictIssues, type IssueCode } from '../lib/provenance'
+import { Busy } from '../components/StatusViews'
 
 type Filter = 'all' | 'ok' | 'clock_up' | 'fail'
 
@@ -84,7 +85,7 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
         {q.data && <span className="chip">DVFS {q.data.dvfs_table_ref ?? '미연결'}</span>}
       </div>
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
-      {q.loading && !sp.error && <div className="empty">{ctx.scenario} 전체 variant 계산 중…</div>}
+      {q.loading && !sp.error && <Busy label="전체 variant Timing 계산 중" subject={ctx.scenario} skeleton="table" />}
       {q.data && <VariantFailures errors={q.data.errors} />}
       {q.data && <SectionNav />}
       {q.data && <div className="tb-grid">
@@ -94,7 +95,7 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
         </Card>
         <Card id="fleet-table" title="Scenario 표" note="header 클릭 = 정렬 · 행 클릭 = 상세" defaultWide minHeight={300}>
           <div className="table-x">
-            <DataTable id="timing.fleet" columns={cols} rows={shown} rowKey={(r) => r.variant_id} onRowClick={(r) => open(r.variant_id)} defaultSort={{ key: 'nrtclk', dir: -1 }} />
+            <DataTable id="timing.fleet" tools columns={cols} rows={shown} rowKey={(r) => r.variant_id} onRowClick={(r) => open(r.variant_id)} defaultSort={{ key: 'nrtclk', dir: -1 }} />
           </div>
         </Card>
       </div>}

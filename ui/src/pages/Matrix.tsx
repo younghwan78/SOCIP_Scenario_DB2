@@ -16,6 +16,7 @@ import { canonicalOf, formatItems } from '../lib/projects'
 import { archApi, type BoardRow, type FreshRow } from '../lib/archExplore'
 import { calibrationApi } from '../lib/calibration'
 import { fmt, verdictChip } from '../lib/timingBudget'
+import { Busy } from '../components/StatusViews'
 
 /** MAT-02: per variant — registered prediction, its timing verdict and how trustworthy it is (measured / stale). */
 export interface PredCell { row: BoardRow | null; fresh: FreshRow | null; measured: number | null }
@@ -95,7 +96,8 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
         title: (r) => { const p = predOf(r)?.row; return p ? `CPU ${fmt(p.power.cpu_mw, 0)} · IP ${fmt(p.power.hw_mw, 0)} · BW ${fmt(p.power.bw_mw, 0)} mW · ${p.case_key}` : '' },
         render: (r) => { const p = predOf(r)?.row; return p ? <span className="mono">{fmt(p.power.total_mw, 0)}</span> : <span className="faint">—</span> } },
       { key: 'pred_verdict', label: '판정', width: 78, sort: (r) => predOf(r)?.row?.verdict ?? null,
-        render: (r) => { const p = predOf(r)?.row; if (!p) return null; const v = verdictChip(p.verdict as never); return <span className={`badge ${v.cls}`} title={p.verdict_detail?.reasons?.join('\n')}>{v.label}</span> } },
+        hint: (r) => predOf(r)?.row?.verdict_detail?.reasons?.join('\n'),
+        render: (r) => { const p = predOf(r)?.row; if (!p) return null; const v = verdictChip(p.verdict as never); return <span className={`badge ${v.cls}`}>{v.label}</span> } },
       { key: 'pred_src', label: '근거', width: 92, sort: (r) => provenanceText(predOf(r)).text,
         render: (r) => { if (!predQ.data) return null; const t = provenanceText(predOf(r)); return <span className={`badge ${t.cls}`} title={t.tip}>{t.text}</span> } },
     ] as Column<VariantRow>[] : []),
@@ -144,7 +146,7 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
           rowClass={(r) => (r.variant_id === refs.get(r.scenario_id)?.id ? 'sel' : '')} pinTop={(r) => r.variant_id === refs.get(r.scenario_id)?.id} />
           : <DataTable id="matrix.flat" columns={flatCols} rows={flatRows} rowKey={(r) => `${r.scenario_id}::${r.variant_id}`}
             rowClass={(r) => (r.variant_id === refs.get(r.scenario_id)?.id ? 'sel' : '')} />}
-        {q.loading && <div className="empty">불러오는 중…</div>}
+        {q.loading && <Busy label="전체 Matrix 불러오는 중" skeleton="table" />}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, flexShrink: 0 }} className="muted">
         <span>{grouped ? '헤더 클릭 = 각 scenario 그룹 안에서 정렬 (전체 정렬은 “전체 한 표”)' : '헤더 클릭 = 전체 정렬'} · 헤더 경계 drag = 폭 · 노란 셀 = scenario 안 대표 variant(음영 행)와 다른 값 · — = 해당 없음/미등록 · 열은 scenario 공통 축으로 정규화</span>

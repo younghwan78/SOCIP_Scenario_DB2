@@ -29,6 +29,7 @@ import { CpuRunStatus } from '../components/CpuRunStatus'
 import { CpuScopeSelect } from '../components/CpuScope'
 import { RtChainCard } from '../components/RtChain'
 import { SLACK_TIER_LABEL, schedText, slackVerdict, slackVerdictNote, type TaskSched } from '../lib/rebalance'
+import { CpuRunError, useProfileFps } from '../components/CpuRunError'
 
 type TaskEdit = { sweep: string[] | null; threads: string; budget: string; growth: string }
 type Adv = { freqMargin: string; fitsMargin: string; utilModel: '' | 'util_est' | 'pelt_avg'; halflife: string; boost: '' | 'on' | 'off'; emStatic: '' | 'on' | 'off' }
@@ -94,6 +95,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
   })
 
   const prof = inputs.data?.profiles.find((p) => p.id === profile)
+  const profFps = useProfileFps(prof, setFps) // V-17: fps starts at the profile variant's fps (the Timing coupling checks it)
   const topo = inputs.data?.topologies.find((t) => t.id === target)
   const clusterNames = useMemo(() => sortClusters(result?.range.clusters.map((c) => c.name) ?? topo?.clusters ?? []), [result, topo])
   const cpuKeys = clusterNames.map((c) => `cpu.${c}`)
@@ -166,6 +168,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
   }
   // first look: EAS reproduction + automatic range as soon as the inputs are chosen
   useEffect(() => {
+    if (profile && profFps.ready !== profile) { analysis.reset({ keepRebalance: false }); return } // V-17: wait for the variant fps
     const selection = JSON.stringify([profile, target, base])
     const changed = inputSelection.current !== selection
     inputSelection.current = selection
@@ -177,7 +180,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
       else void run(req)
     }
     return () => analysis.cancel()
-  }, [profile, target, base, mode === 'sweep' ? reference : '', mode, cmpTarget]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [profile, target, base, mode === 'sweep' ? reference : '', mode, cmpTarget, profFps.ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleCell = (task: string, cl: string) => {
     const auto = result?.range.tasks.find((t) => t.task === task)
@@ -473,7 +476,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
       <CpuPurpose rb={rb} cmp={cmpRb} runs={runs} growth={growth} bwScale={bwScale} onClear={analysis.clearHistory}
         onRebalance={() => { setMode('rebalance'); setPendingRun(true) }}
         onPreset={(p) => { setMode('rebalance'); if (p.growth !== undefined) setGrowth(p.growth); if (p.bwScale !== undefined) setBwScale(p.bwScale); setPendingRun(true) }} />
-      {error && <div className="err">{error}</div>}
+      {error && <CpuRunError error={error} fps={fps} variantFps={profFps.fps} onMatchFps={() => { if (profFps.fps) setFps(profFps.fps); setPendingRun(true) }} onNoTiming={() => { setTimingMode('off'); setPendingRun(true) }} />}
       {mode === 'rebalance' && rb && <div className="tb-grid">
         {cmpTarget && <CrossSocCompare a={rb} b={cmpRb ? applyDsuRebalance(cmpRb, dsuExp) : null} aName={topo?.soc_ref ?? target} bName={inputs.data?.topologies.find((t) => t.id === cmpTarget)?.soc_ref ?? cmpTarget} error={cmpErr} busy={busy} />}
         <RebalanceWhy r={rb} mode={timingMode} onMode={(m) => { setTimingMode(m); setPendingRun(true) }} />
@@ -520,7 +523,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
           <RtChainCard coupling={result.timing_coupling} sched={sweepSched} rtPlacement={result.scheduler.rt_placement} />
           <Card id="cpu-others" title="나머지 조합" note="전력 증가 또는 조건 미충족 · 정렬 가능" defaultWide minHeight={120} help={CPU_HELP.others}>
             <details><summary className="faint" style={{ fontSize: 12 }}>{result.other_count}개 중 {result.others.length}개 펼치기</summary>
-              <div className="table-x"><DataTable id="cpu.others" columns={otherCols} rows={result.others} rowKey={(c) => caseLabel(c) + c.total_mw}
+              <div className="table-x"><DataTable id="cpu.others" tools columns={otherCols} rows={result.others} rowKey={(c) => caseLabel(c) + c.total_mw}
                 onRowClick={(c) => setSel(`o${result.others.indexOf(c)}`)} rowClass={(c) => (sel === `o${result.others.indexOf(c)}` ? 'selected' : '')} /></div></details>
           </Card>
         </div>

@@ -25,6 +25,9 @@ import { VariantFailures } from '../components/VariantFailures'
 import { ProfileSelect } from '../components/ProfileSelect'
 import { useSimProfiles } from '../lib/simProfile'
 import { notify } from '../lib/status'
+import { Hint } from '../components/Hint'
+import { Busy } from '../components/StatusViews'
+import { pressRow } from '../lib/pressable'
 
 const METRICS: [DistKey, string, string][] = [['total_mw', 'Total', 'mW'], ['cpu_mw', 'CPU', 'mW'], ['bw_cpu_mw', 'CPU BW', 'mW'], ['hw_mw', 'IP', 'mW'], ['bw_ip_mw', 'IP BW', 'mW'], ['bw_mbs', 'BW MB/s', 'MB/s']]
 const SCALES = [1.0, 1.1, 1.2, 1.3, 1.5]
@@ -77,7 +80,7 @@ export function ExplorePage({ ctx }: { ctx: Ctx }) {
       </div>
       {showForm && <RunForm ctx={ctx} onDone={(r) => { setTick((t) => t + 1); setShowForm(false); pick(r.id) }} />}
       {runQ.error && <div className="err">{runQ.error}</div>}
-      {runQ.loading && runId && <div className="empty">run 불러오는 중…</div>}
+      {runQ.loading && runId && <Busy label="조합 탐색 run 불러오는 중" subject={runId} skeleton="table" />}
       {runQ.data && <RunView key={runQ.data.id} run={runQ.data} ctx={ctx} />}
       {!runId && !showForm && <div className="empty">탐색 run을 선택하거나 새 탐색을 실행하세요.</div>}
     </div>
@@ -240,9 +243,14 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
   const cols: Column<VariantResult>[] = [
     { key: 'v', label: 'Variant', width: 210, sticky: true, sort: (r) => r.variant_id, render: (r) => <span className="mono">{short(r.variant_id)}</span> },
     { key: 'fps', label: 'fps', width: 52, align: 'right', firstDir: -1, sort: (r) => r.fps, render: (r) => fmt(r.fps, 0) },
-    { key: 'spec', label: 'spec', width: 96, sort: (r) => (r.spec_ok ? 1 : 0), title: (r) => [...r.spec_reasons, ...(coverageOf(r) === 'partial' ? [`전력 미모델 IP: ${(r.coverage?.zero_power_ips ?? []).join(', ')} — power는 모델된 IP 합계`] : [])].join('\n'),
-      render: (r) => <span style={{ display: 'inline-flex', gap: 4 }}><span className={`badge ${r.spec_ok ? 'v-ok' : 'v-fail'}`}>{r.spec_ok ? 'OK' : 'Fail'}</span>
-        {coverageOf(r) === 'partial' && <span className="badge v-warn">부분</span>}</span> },
+    // U-05: the verdict reason is on the row (first line), the rest behind a focusable hint — not hover-only
+    { key: 'spec', label: 'spec', width: 180, sort: (r) => (r.spec_ok ? 1 : 0),
+      text: (r) => [r.baseline.verdict === 'not_applicable' ? '해당 없음' : r.spec_ok ? 'OK' : 'Fail', coverageOf(r) === 'partial' ? '부분' : '', r.spec_ok ? '' : (r.spec_reasons[0] ?? '')].filter(Boolean).join(' · '),
+      render: (r) => { const notes = specNotes(r)
+        return <span className="stack-1" style={{ minWidth: 0 }}><span className="row-1"><span className={`badge ${r.spec_ok ? 'v-ok' : 'v-fail'}`}>{r.spec_ok ? 'OK' : 'Fail'}</span>
+          {coverageOf(r) === 'partial' && <span className="badge v-warn">부분</span>}
+          <Hint label={`${short(r.variant_id)} 판정 근거`} text={notes.length ? notes.join('\n') : null} /></span>
+          {!r.spec_ok && r.spec_reasons[0] && <span className="reason-line">{r.spec_reasons[0]}</span>}</span> } },
     { key: 'tot', label: '추천 mW', width: 160, align: 'right', firstDir: -1, sort: (r) => r.recommended?.total_mw ?? -1, render: (r) => r.recommended ? <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><SplitBar p={r.recommended} width={70} /><b className="mono">{fmt(r.recommended.total_mw, 1)}</b></span> : '—' },
     { key: 'cpu', label: 'CPU', width: 64, align: 'right', firstDir: -1, sort: (r) => r.recommended?.cpu_mw ?? -1, render: (r) => fmt(r.recommended?.cpu_mw, 0) },
     { key: 'hw', label: 'HW', width: 64, align: 'right', firstDir: -1, sort: (r) => r.recommended?.hw_mw ?? -1, render: (r) => fmt(r.recommended?.hw_mw, 0) },
@@ -264,7 +272,9 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
     { key: 'margin', label: 'SW margin', width: 90, align: 'right', firstDir: 1, sort: (r) => r.sw_margin.worst?.margin_pct ?? 999, title: (r) => r.sw_margin.recommendations.join('\n'), render: (r) => <span className="mono" style={{ color: (r.sw_margin.worst?.margin_pct ?? 1) < 0 ? 'var(--del-text)' : undefined }}>{fmt(r.sw_margin.worst?.margin_pct, 1)}%</span> },
     { key: 'grow', label: 'SW 증가 허용', width: 110, align: 'right', firstDir: -1, sort: (r) => r.sw_margin.growth_tolerance_fixed ?? r.sw_margin.growth_tolerance ?? 0,
       title: () => '추천 DVFS 고정 / DVFS 재선택', render: (r) => `${r.sw_margin.growth_tolerance_fixed ? `×${fmt(r.sw_margin.growth_tolerance_fixed, 1)}` : '—'} / ${r.sw_margin.growth_tolerance ? `×${fmt(r.sw_margin.growth_tolerance, 1)}` : '—'}` },
-    { key: 'ver', label: '검증', width: 70, align: 'right', sort: (r) => Math.abs(r.recommended?.verified?.delta_pct ?? 99), render: (r) => { const v = r.recommended?.verified; return v ? <span title={[`sim ${fmt(v.sim_total_mw, 2)} / analytic ${fmt(v.analytic_total_mw, 2)} mW`, ...(v.sim_bw_mbs !== undefined ? [`BW sim ${fmt(v.sim_bw_mbs, 0)} / analytic ${fmt(v.analytic_bw_mbs, 0)} MB/s`] : []), ...(v.reasons ?? [])].join('\n')} style={{ color: v.ok ? 'var(--primary-strong)' : 'var(--del-text)' }}>{v.ok ? '✓' : '✗'} {fmt(v.delta_pct, 2)}%</span> : '—' } },
+    { key: 'ver', label: '검증', width: 96, align: 'right', text: (r) => { const v = r.recommended?.verified; return v ? `${v.ok ? 'ok' : 'fail'} ${fmt(v.delta_pct, 2)}%` : '' }, sort: (r) => Math.abs(r.recommended?.verified?.delta_pct ?? 99), render: (r) => { const v = r.recommended?.verified
+      return v ? <Hint label={`${short(r.variant_id)} 검증 수치`} text={[`sim ${fmt(v.sim_total_mw, 2)} / analytic ${fmt(v.analytic_total_mw, 2)} mW`, ...(v.sim_bw_mbs !== undefined ? [`BW sim ${fmt(v.sim_bw_mbs, 0)} / analytic ${fmt(v.analytic_bw_mbs, 0)} MB/s`] : []), ...(v.reasons ?? [])].join('\n')}>
+        <span style={{ color: v.ok ? 'var(--primary-strong)' : 'var(--del-text)' }}>{v.ok ? '✓' : '✗'} {fmt(v.delta_pct, 2)}%</span></Hint> : '—' } },
   ]
   return <>
     <section className="tb-kpis" aria-label="run 요약">
@@ -311,7 +321,7 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
         <SplitLegend />
         <div className="table-x">
           <DataTable id="arch.variants" columns={cols} rows={rows} rowKey={variantKey} onRowClick={(r) => choose(variantKey(r))} defaultSort={{ key: 'tot', dir: -1 }}
-            rowClass={(r) => (variantKey(r) === ctx.params.v ? 'selected' : '')} />
+            rowClass={(r) => (variantKey(r) === ctx.params.v ? 'selected' : '')} tools={{ presets: VARIANT_PRESETS, filename: `explore-${run.id ?? 'run'}` }} />
         </div>
       </Card>
     </div>
@@ -326,7 +336,7 @@ function VariantDetail({ v, run, readOnly }: { v: VariantResult; run: RunDetail;
   const fullQ = useAsync(() => (v.detail === false ? archApi.runVariant(run.id, v.scenario_id, v.variant_id) : Promise.resolve(v)),
     [run.id, v.scenario_id, v.variant_id])
   if (fullQ.error) return <div className="err" style={{ gridColumn: '1 / -1' }}>{short(v.variant_id)} 상세 조회 실패: {fullQ.error}</div>
-  if (!fullQ.data) return <div className="empty" style={{ gridColumn: '1 / -1' }}>{short(v.variant_id)} 상세 불러오는 중…</div>
+  if (!fullQ.data) return <div style={{ gridColumn: '1 / -1' }}><Busy label="variant 상세 불러오는 중" subject={short(v.variant_id)} skeleton="cards" rows={2} /></div>
   return <VariantDetailBody key={JSON.stringify([run.id, v.scenario_id, v.variant_id, readOnly])} v={fullQ.data} run={run} readOnly={readOnly} battery={battery} iqKeep={refs?.policy.register_baseline === 'iq_keep'} />
 }
 
@@ -417,7 +427,7 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
           return (<Fragment key={c.key}>
             {head && <tr className="case-group"><td colSpan={9} style={{ color: group === 'keep' ? IQ_COLOR.neutral : IQ_COLOR.trade }}>
               {group === 'keep' ? '화질 유지 — 무압축 · lossless' : '화질 trade — lossy 포함 (IQ 평가 · 사유 필요)'} <span className="faint">· {total}개 · 낮은 power 순</span></td></tr>}
-            <tr key={c.key} className={pick === c.key ? 'selected' : ''} onClick={() => setPick(c.key)} style={{ cursor: 'pointer' }} {...tip(() => caseTip(c, v))}>
+            <tr key={c.key} className={pick === c.key ? 'selected' : ''} {...pressRow(() => setPick(c.key))} style={{ cursor: 'pointer' }} {...tip(() => caseTip(c, v))}>
               <td><input type="radio" checked={pick === c.key} onChange={() => setPick(c.key)} aria-label={`${rank} 선택`} /></td>
               <td>{rank}{groups && tagOf(c).map((x) => <span key={x} className="badge v-info" style={{ marginLeft: 4 }}>{x}</span>)}{!groups && c.lossy && c.compression.length ? <span className="badge v-warn" style={{ marginLeft: 4 }}>lossy</span> : null}{c.assumed_ratio && c.compression.length ? <span className="badge v-warn" style={{ marginLeft: 4 }} title="catalog에 없는 ratio 사용">가정</span> : null}</td>
               <td className="mono"><b>{fmt(c.total_mw, 1)}</b></td>
@@ -472,4 +482,16 @@ function VariantDetailBody({ v, run, readOnly, battery, iqKeep = false }: { v: V
     <Card id="ax-comp" title="Compression BW 절감 (buffer별)" note="지원 DMA만 탐색 · 단독 적용 시 Δ · 합산 가능(port 독립)"><BufferSavings buffers={v.buffers} selected={rec?.compression ?? []} /></Card>
     <Card id="ax-dvfs" title="DVFS domain level" note="scenario별 level · +level은 전압↑ → power↑"><DomainLevels domains={v.domains} chosen={rec?.dvfs ?? {}} /></Card>
   </>
+}
+
+/** U-09 column bundles of the variant table (18 columns otherwise need a horizontal scroll). */
+export const VARIANT_PRESETS = [
+  { id: 'power', label: 'Power', keys: ['tot', 'cpu', 'hw', 'bwip', 'bwcpu', 'bw', 'ref', 'save', 'opt', 'range', 'comp'] },
+  { id: 'timing', label: 'Timing', keys: ['fps', 'spec', 'dvfs', 'margin', 'grow', 'tot'] },
+  { id: 'verify', label: '검증', keys: ['spec', 'ver', 'tot', 'range'] },
+]
+
+/** Every reason behind a variant's spec verdict (spec reasons + the partial-model note). */
+export function specNotes(r: VariantResult): string[] {
+  return [...r.spec_reasons, ...(coverageOf(r) === 'partial' ? [`전력 미모델 IP: ${(r.coverage?.zero_power_ips ?? []).join(', ')} — power는 모델된 IP 합계`] : [])]
 }

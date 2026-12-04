@@ -5,6 +5,7 @@ import {
   CAT_COLOR, REVIEW, REVIEW_ORDER, archApi,
   type BoardRow, type OptionItem, type OptionResult, type ReviewStatus,
 } from '../lib/archExplore'
+import { Hint } from './Hint'
 
 const KIND: Record<string, string> = { knob: 'arch knob', ip_mode: 'IP mode' }
 
@@ -46,7 +47,7 @@ export function OptionResults({ results, best }: { results: OptionResult[]; best
             <td className="mono">{signed(r.delta_bw_mbs, 0)}</td>
             {fixedCol && <td className="mono">{r.effect_given_fixed == null ? <span className="faint">—</span> : signed(r.effect_given_fixed)}</td>}
             <td><Causes by={r.attribution.by_category} /></td>
-            <td title={r.spec_reasons.join('\n')}><span className={`badge ${r.spec_ok ? 'v-ok' : 'v-fail'}`}>{r.spec_ok ? 'OK' : 'Fail'}</span></td>
+            <td><Hint label="spec 판정 사유" text={r.spec_reasons.join('\n')}><span className={`badge ${r.spec_ok ? 'v-ok' : 'v-fail'}`}>{r.spec_ok ? 'OK' : 'Fail'}</span></Hint></td>
             <td>{r.review_status ? <ReviewBadge status={r.review_status} /> : <span className="faint" style={{ fontSize: 11 }}>{r.iq_eval === 'required' ? '평가 필요' : '—'}</span>}</td>
           </tr>))}</tbody>
       </table>

@@ -2,6 +2,7 @@
 import { Fragment, useState } from 'react'
 import { fmt, verdictChip, STAGE_COLOR, type DvfsComboRow, type DvfsWhatIf, type StageId } from '../lib/timingBudget'
 import { maText, type Battery } from '../lib/battery'
+import { Hint } from './Hint'
 
 const STAGE_SHORT: Record<StageId, string> = { rt: 'RT', nrt: 'NRT', post: 'Post', output: 'Out' }
 const signed = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`)
@@ -52,10 +53,10 @@ export function DvfsWhatIfTable({ data, battery }: { data: DvfsWhatIf; battery: 
                 <td>{r.boundary ? <span className="badge v-info" title="DVFS table 경계 — 더 내릴/올릴 level 없음">{r.boundary}</span> : <span className="mono">{r.level !== null ? `L${r.level}` : '—'}</span>}</td>
                 <td colSpan={11} className="faint">{r.error}</td></tr>
               const v = verdictChip(r.verdict ?? 'fail')
-              return <tr key={`${d.domain}${r.shift}`} className={r.verdict === 'fail' ? 'dvfs-fail' : ''} title={(r.reasons ?? []).join('\n')}>
+              return <tr key={`${d.domain}${r.shift}`} className={r.verdict === 'fail' ? 'dvfs-fail' : ''}>
                 <td className="faint" style={{ fontSize: 11 }}>{r.shift > 0 ? `${r.shift}단계 올림 ▲` : `${-r.shift}단계 내림 ▼`}</td>
                 <td className="mono">L{r.level}</td><td className="mono" style={{ textAlign: 'right' }}>{fmt(r.mhz, 0)}</td>
-                <td><span className={`badge ${v.cls}`}>{v.label}</span></td>
+                <td><Hint label="판정 사유" text={(r.reasons ?? []).join('\n')}><span className={`badge ${v.cls}`}>{v.label}</span></Hint></td>
                 <td className={`mono ${(r.delta_mw ?? 0) < 0 ? 'pm-down' : 'pm-up'}`} style={{ textAlign: 'right' }}>{signed(r.delta_mw, 1)}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{maText(r.delta_mw, battery, true)}</td>
                 <td className="mono faint" style={{ textAlign: 'right' }}>{signed(r.delta_hw_mw, 0)} · {signed(r.delta_bw_mw, 0)}</td>
@@ -95,8 +96,8 @@ function ComboTable({ data, battery }: { data: DvfsWhatIf; battery: Battery }) {
           const name = comboLabel(c, data.domains.length)
           if (c.error) return <tr key={i} className="dvfs-bound"><td>{name}</td><td>{c.boundary ? <span className="badge v-info">{c.boundary}</span> : <span className="badge v-fail">오류</span>}</td><td colSpan={9} className="faint">{c.error}</td></tr>
           const v = verdictChip(c.verdict ?? 'fail')
-          return <tr key={i} className={c.verdict === 'fail' ? 'dvfs-fail' : ''} title={(c.reasons ?? []).join('\n')}>
-            <td style={{ fontSize: 12 }}>{name}</td><td><span className={`badge ${v.cls}`}>{v.label}</span></td>
+          return <tr key={i} className={c.verdict === 'fail' ? 'dvfs-fail' : ''}>
+            <td style={{ fontSize: 12 }}>{name}</td><td><Hint label="판정 사유" text={(c.reasons ?? []).join('\n')}><span className={`badge ${v.cls}`}>{v.label}</span></Hint></td>
             <td className={`mono ${(c.delta_mw ?? 0) < 0 ? 'pm-down' : 'pm-up'}`} style={{ textAlign: 'right' }}>{signed(c.delta_mw, 1)}</td>
             <td className="mono" style={{ textAlign: 'right' }}>{maText(c.delta_mw, battery, true)}</td>
             <td className="mono faint" style={{ textAlign: 'right' }}>{signed(c.delta_hw_mw, 0)} · {signed(c.delta_bw_mw, 0)}</td>

@@ -15,6 +15,7 @@ import { BiasDiagnosis, BiasStrip, CorrectionPreview, ErrorMatrix, ErrorWaterfal
 import { summaryApi, type MatrixSort } from '../lib/calibrationSummary'
 import { usePref } from '../components/Layout'
 import { ClockLatency, RailBiasTable, RailDrill, SwCompare } from '../components/CalibrationDrill'
+import { EmptyState } from '../components/StatusViews'
 
 const CATS: Category[] = ['cpu', 'ip', 'bw', 'other']
 type Prov = Parameters<typeof ProvBadge>[0]['prov']
@@ -120,7 +121,7 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
           note={allCaptures ? '행 클릭 = 상세' : `대표 = total 있음 > 실측 > 합성 아님 > 최신 · 행 클릭 = 상세${hiddenCaptures > 0 ? ` · 나머지 ${hiddenCaptures}건 숨김` : ''}`}
           actions={summary.data ? <button className="btn tb-mini" onClick={() => ctx.navigate(undefined, { caps: allCaptures ? undefined : '1' }, true)}>{allCaptures ? '대표만' : '모든 capture'}</button> : undefined}>
           <div className="table-x">
-            <DataTable id="cal.list" columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => pick(r.id)}
+            <DataTable id="cal.list" tools columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => pick(r.id)}
               rowClass={(r) => (r.id === selId ? 'selected' : '')} defaultSort={{ key: 'at', dir: -1 }} />
           </div>
         </Card>
@@ -194,7 +195,8 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
       {d.drilldown?.sw?.rows.length ? <SwCompare d={d.drilldown} /> : d.sw_tasks.length ? <table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th>task</th><th>mean ms</th><th>p95 ms</th><th>max ms</th><th>cluster</th></tr></thead>
         <tbody>{d.sw_tasks.map((t) => <tr key={t.task}><td className="mono">{t.task}</td><td className="mono">{fmt(t.mean_ms, 2)}</td><td className="mono">{fmt(t.p95_ms, 2)}</td><td className="mono">{fmt(t.max_ms, 2)}</td><td className="faint">{t.cluster ?? '—'}</td></tr>)}</tbody>
-      </table> : <div className="empty">SW task 실측 없음</div>}
+      </table> : <EmptyState title="이 측정에는 SW task 실측이 없습니다" reason="measurement evidence에 Perfetto SW task 요약이 없어 Timing Budget의 SW 가정과 비교할 수 없습니다. 아래에서 가정 값은 볼 수 있습니다."
+        action={<>실측 넣는 방법: <code>docs/guides/measurement/measurement-import-guide-ko.md</code> · 4.4 Perfetto digest</>} />}
       <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
         <a className="btn" href={`#/timing?scenario=${encodeURIComponent(d.scenario_id)}&variant=${encodeURIComponent(d.variant_id)}`}>Timing Budget →</a>
         <a className="btn" href={`#/library?tab=sw&scenario=${encodeURIComponent(d.scenario_id)}`}>SW timing 가정 →</a>

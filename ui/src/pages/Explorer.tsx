@@ -21,6 +21,7 @@ import { calibrationApi, freshnessOf, measCellKey, measTooltip, predictionToolti
 import { batteryNote, maText, useBattery } from '../lib/battery'
 import { DEFAULT_CANONICAL, canonicalOf } from '../lib/projects'
 import { idleColumns } from '../lib/columnPolicy'
+import { Busy } from '../components/StatusViews'
 
 type FacetKey = 'resolution' | 'fps' | 'stab' | 'hdr' | 'camera'
 const FACET_LABEL: Record<FacetKey, string> = { resolution: 'Res', fps: 'fps', stab: 'Stab', hdr: 'HDR', camera: 'Camera' }
@@ -315,7 +316,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
             <DataTable id="explorer.variants" columns={shownColumns} rows={visible} rowKey={(r) => r.variant_id}
               rowClass={(r) => (r.variant_id === reference ? 'sel' : '')} stickyTop={isRef} />
             {!variantsQ.loading && !visible.length && <div className="empty">조건에 맞는 variant가 없습니다.</div>}
-            {variantsQ.loading && <div className="empty">불러오는 중…</div>}
+            {variantsQ.loading && <Busy label="variant 목록 불러오는 중" skeleton="table" rows={5} />}
           </div>
           {measAt && <MeasurePopover measId={measAt.id} at={measAt} project={ctx.project} onClose={() => setMeasAt(null)}
             onEvidence={() => { const m = measAt; setMeasAt(null); ctx.navigate('calibration', { scenario: m.scenario, m: m.id }) }} />}

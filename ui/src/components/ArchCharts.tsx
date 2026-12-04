@@ -2,6 +2,8 @@ import { useWidth } from './Charts'
 import { useTip } from './ChartTip'
 import { fmt, niceMax } from '../lib/timingBudget'
 import { CAT_COLOR, PCOL, powerParts, waterfall, type Attribution, type BufferRow, type DomainRow, type IpModeRow, type Power, type Quant } from '../lib/archExplore'
+import { EmptyState } from './StatusViews'
+import { pressButton } from '../lib/pressable'
 
 // ---------------------------------------------------------------- range boxes (one row per scenario, no overlap)
 export interface RangeRow { id: string; label: string; dist: Quant | null | undefined; marker?: number | null; base?: number | null; ok: boolean }
@@ -17,13 +19,13 @@ export function RangeBoxes({ rows, unit, onPick, selected, color = PCOL.total }:
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * hi)
   return (
     <div ref={ref} style={{ width: '100%' }}>
-      <svg width={labelW + plotW + valW} height={rows.length * rh + 22} role="img" aria-label={`range ${unit}`}>
+      <svg width={labelW + plotW + valW} height={rows.length * rh + 22} role={onPick ? 'group' : 'img'} aria-label={`range ${unit}`}>
         {ticks.map((t) => <g key={t}><line x1={labelW + t * k} x2={labelW + t * k} y1={0} y2={rows.length * rh + 4} stroke="#EFEAE1" />
           <text x={labelW + t * k} y={rows.length * rh + 16} fontSize={10} fill="#8A8274" textAnchor="middle">{fmt(t, 0)}</text></g>)}
         {rows.map((r, i) => {
           const y = i * rh + 2, d = r.dist, col = r.ok ? color : '#9B1C1C'
           return (
-            <g key={r.id} transform={`translate(0,${y})`} style={{ cursor: onPick ? 'pointer' : undefined }} onClick={() => onPick?.(r.id)}>
+            <g key={r.id} transform={`translate(0,${y})`} style={{ cursor: onPick ? 'pointer' : undefined }} {...(onPick ? pressButton(() => onPick(r.id), `${r.label} 선택`, selected === r.id) : {})}>
               <rect x={0} y={0} width={labelW + plotW + valW} height={rh - 2} fill={selected === r.id ? '#F3EFE8' : 'transparent'} />
               <title>{`${r.label}${d ? ` · min ${fmt(d.min, 0)} · p25 ${fmt(d.p25, 0)} · med ${fmt(d.median, 0)} · p75 ${fmt(d.p75, 0)} · max ${fmt(d.max, 0)} ${unit}` : ''}${r.marker != null ? ` · 추천 ${fmt(r.marker, 1)}` : ''}${r.base != null ? ` · baseline ${fmt(r.base, 1)}` : ''}`}</title>
               <text x={labelW - 6} y={13} fontSize={11} textAnchor="end" fill="#3B3F4A" className="mono">{r.label.length > 26 ? `${r.label.slice(0, 25)}…` : r.label}</text>
@@ -77,7 +79,7 @@ export function CompositionBars({ rows, onPick, selected }: { rows: { id: string
   return (
     <div ref={ref} style={{ width: '100%' }}>
       <SplitLegend />
-      <svg width={labelW + plotW + valW} height={rows.length * rh + 22} role="img" aria-label="power composition">
+      <svg width={labelW + plotW + valW} height={rows.length * rh + 22} role={onPick ? 'group' : 'img'} aria-label="power composition">
         {[0, 0.25, 0.5, 0.75, 1].map((t) => <g key={t}><line x1={labelW + t * hi * k} x2={labelW + t * hi * k} y1={0} y2={rows.length * rh + 4} stroke="#EFEAE1" />
           <text x={labelW + t * hi * k} y={rows.length * rh + 16} fontSize={10} fill="#8A8274" textAnchor="middle">{fmt(t * hi, 0)}</text></g>)}
         {rows.map((r, i) => {
@@ -85,7 +87,7 @@ export function CompositionBars({ rows, onPick, selected }: { rows: { id: string
           let x = labelW
           const parts = p ? powerParts(p) : []
           return (
-            <g key={r.id} transform={`translate(0,${i * rh + 2})`} style={{ cursor: onPick ? 'pointer' : undefined }} onClick={() => onPick?.(r.id)}>
+            <g key={r.id} transform={`translate(0,${i * rh + 2})`} style={{ cursor: onPick ? 'pointer' : undefined }} {...(onPick ? pressButton(() => onPick(r.id), `${r.label} 선택`, selected === r.id) : {})}>
               <rect x={0} y={0} width={labelW + plotW + valW} height={rh - 2} fill={selected === r.id ? '#F3EFE8' : 'transparent'} />
               <title>{p ? `${r.label} · ${parts.map((q) => `${q.label} ${fmt(q.mw, 1)}`).join(' · ')} · total ${fmt(p.total_mw, 1)} mW` : r.label}</title>
               <text x={labelW - 6} y={13} fontSize={11} textAnchor="end" fill="#3B3F4A" className="mono">{r.label.length > 26 ? `${r.label.slice(0, 25)}…` : r.label}</text>
@@ -224,7 +226,9 @@ export function IpModes({ rows, results }: { rows: IpModeRow[]; results?: { item
 
 // ---------------------------------------------------------------- DVFS domain options
 export function DomainLevels({ domains, chosen }: { domains: DomainRow[]; chosen: Record<string, number> }) {
-  if (!domains.length) return <div className="empty">DVFS table 미연결</div>
+  if (!domains.length) return <EmptyState title="DVFS level 후보가 없습니다"
+    reason="이 variant의 IP 중 DVFS table에 연결된 domain(설정 level 포함)이 없어 domain별 level · 전압 후보를 만들 수 없습니다. SoC의 DVFS table이 DB에 없거나 IP의 DVFS group · level이 비어 있는 경우입니다."
+    action={<a className="btn tb-mini" href="#/library?tab=dvfs">Library의 DVFS table 보기 →</a>} />
   return (
     <table className="tb-mini-table">
       <thead><tr><th>Domain</th><th>필요 max</th><th>level 후보 (MHz · mV · ΔmW)</th></tr></thead>

@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Ctx } from '../src/App'
+import { api } from '../src/lib/api'
 import { cpuApi, type CpuSweep, type CpuSweepRequest } from '../src/lib/cpu'
 import { CpuWhatIfPage } from '../src/pages/CpuWhatIf'
 import { ChartTipProvider } from '../src/components/ChartTip'
@@ -82,4 +83,31 @@ it('resets task edits on selection and ignores late responses, including referen
     expect(host.textContent).not.toContain('old profile')
     expect(host.textContent).not.toContain('old reference')
   } finally { act(() => root.unmount()); inputs.mockRestore(); sweep.mockRestore() }
+})
+
+it('sends the first run at the profile variant fps, and turns an fps refusal into the two fixes', async () => {
+  localStorage.setItem('sdb.cpu.mode', JSON.stringify('sweep'))
+  const FPS = '422 Unprocessable Entity — /cpu/sweep · timing coupling: CPU fps does not match the scenario variant'
+  const inputs = vi.spyOn(cpuApi, 'inputs').mockResolvedValue({
+    profiles: [{ id: 'p60', scenario_ref: 'uc-cam', variant_ref: 'uhd60', project_ref: null }],
+    topologies: [{ id: 'target', version: 1, soc_ref: 'soc-x', clusters: ['BIG'] }],
+  })
+  let answer: (detail: unknown) => void = () => {}
+  const variant = vi.spyOn(api, 'variant').mockImplementation(() => new Promise((resolve) => { answer = resolve }) as never)
+  const pending: { request: CpuSweepRequest; reject: (reason: Error) => void }[] = []
+  const sweep = vi.spyOn(cpuApi, 'sweep').mockImplementation((request) => new Promise((_, reject) => { pending.push({ request, reject }) }))
+  const host = document.createElement('div'), root = createRoot(host)
+  const button = (text: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.startsWith(text))
+  try {
+    await act(async () => root.render(<CpuWhatIfPage ctx={{} as Ctx} />))
+    expect(variant).toHaveBeenCalledWith('uc-cam', 'uhd60')
+    expect(pending).toHaveLength(0) // no run at the 30 fps default before the variant answers
+    await act(async () => answer({ design_conditions: { fps: 60 } }))
+    expect(pending.map((p) => p.request.fps)).toEqual([60])
+    await act(async () => pending[0].reject(new Error(FPS)))
+    expect(host.querySelector('[role=alert] b')?.textContent).toBe('fps가 CPU profile의 variant와 다릅니다')
+    expect(button('fps를 variant 값')).toBeUndefined() // already at the variant fps: only the timing-free run is offered
+    await act(async () => button('Timing 연동 없이 계산')!.click())
+    expect(pending.map((p) => [p.request.fps, p.request.timing_coupling])).toEqual([[60, 'stage_slack'], [60, 'off']])
+  } finally { act(() => root.unmount()); inputs.mockRestore(); variant.mockRestore(); sweep.mockRestore(); localStorage.clear() }
 })

@@ -11,6 +11,7 @@ import { ProfileSelect } from '../components/ProfileSelect'
 import { DEFAULT_POWER_MODEL, defaultPowerParams, effectiveProfile, useSimProfiles } from '../lib/simProfile'
 import { TimingInputsHelp } from '../components/TimingInputsHelp'
 import { maText, useBattery, batteryNote, type Battery } from '../lib/battery'
+import { Busy, StaleView, useKept } from '../components/StatusViews'
 import { DvfsWhatIfTable } from '../components/DvfsWhatIf'
 import { useReferences } from '../lib/review'
 import { usePref } from '../components/Layout'
@@ -79,6 +80,7 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
   const distQ = useAsync<IntervalDistribution | null>(() => (variant && distOn && mainReady && !dq.loading && !wq.loading && !q.loading ? timingApi.distribution(scenario, variant, baseOpts, cfg, config) : Promise.resolve(null)),
     [scenario, variant, distOn, mainReady, dq.loading, wq.loading, q.loading, cfg, margin, statistic, eis, scale, cpuModel, tpParam, warmup, condKey])
   const r = q.data?.report
+  const shown = useKept(r ? q.data : undefined, q.loading) // V-15: the last result stays, dimmed and inert, while a changed condition recomputes
   const guard = useRegistrationGuard([{ scenario_id: scenario, variant_id: variant }], ctx.project, r?.condition_hash ?? '')
   const whatif = wq.data?.report.whatif ?? []
   const effTp = tpParam ?? (r?.stages?.find((x) => x.id === 'nrt')?.throughput === 'pipelined' ? 'pipelined' : r ? 'stage' : policyTp)
@@ -166,11 +168,11 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
         <button className="btn tb-mini" disabled={!r || !!experimentBlocked} title={experimentBlocked ?? '현재 SW·DVFS·power 설정을 한 조건 바꿔보기의 기준으로 전달'} onClick={startExperiment}>이 조건으로 한 조건 바꿔보기 →</button>
       </div>
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
-      {q.loading && !r && !sp.error && <div className="empty">계산 중…</div>}
-      {r && <Body r={r} cfg={q.data?.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: r.eis.on, scale }} margin={r.sw_margin?.rt ?? margin}
+      {q.loading && !sp.error && <Busy label="Timing Budget 계산 중" subject={variant} skeleton={shown.value ? undefined : 'cards'} />}
+      {shown.value && <StaleView stale={shown.stale}><Body r={shown.value.report} cfg={shown.value.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: shown.value.report.eis.on, scale }} margin={shown.value.report.sw_margin?.rt ?? margin}
         frames={frames} setFrames={(n) => set('frames', n === 20 ? undefined : String(n))} warmup={warmup} setWarmup={(n) => set('warmup', n ? String(n) : undefined)}
         overrides={overrides} setOverrides={(o) => set('dvo', formatOverrides(o))}
-        dist={distQ.data ?? null} distLoading={distQ.loading} distError={distQ.error ?? null} distOn={distOn} setDistOn={setDistOn} />}
+        dist={distQ.data ?? null} distLoading={distQ.loading} distError={distQ.error ?? null} distOn={distOn} setDistOn={setDistOn} /></StaleView>}
     </div>
   )
 }
@@ -240,12 +242,12 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
       <Card id="interval" title="⑤ 출력 frame 간격 · pipeline latency" defaultWide note="합격 기준 = 간격 · latency는 참고 · jitter · drop · SW 편차 분포는 참고 지표"
         actions={<div className="seg sm" role="group" aria-label="warm-up 제외" title="앞쪽 출력 간격 N개를 판정에서 제외 (pipeline fill · AE/AWB 안정화). 0 = 모두 판정">{[0, 1, 2, 4].map((n) => <button key={n} className={warmup === n ? 'on' : ''} onClick={() => setWarmup(n)}>{n ? `warm-up ${n}` : 'warm-up 없음'}</button>)}</div>}><Intervals report={r} />
         <label className="faint" style={{ fontSize: 12, display: 'inline-flex', gap: 4, marginTop: 6 }}><input type="checkbox" checked={distOn} onChange={(e) => setDistOn(e.target.checked)} />SW 편차 box plot</label>
-        {distOn && (distError ? <div className="err">{distError}</div> : dist ? <IntervalBoxes data={dist} /> : distLoading ? <div className="faint" style={{ fontSize: 12 }}>SW 편차 분포 계산 중…</div> : null)}</Card>
+        {distOn && (distError ? <div className="err">{distError}</div> : dist ? <IntervalBoxes data={dist} /> : distLoading ? <Busy label="SW 편차 분포 계산 중" /> : null)}</Card>
       <Card id="whatif" title="⑥ 차기 SW 증가 → NRT 필요 clock" note="NRT 예산 = period − SW(runtime+latency) · DVFS domain별 (CAM / INTCAM …)">
-        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 SW 증가 조건을 비교합니다.</div> : whatLoading && !whatif.length ? <div className="empty">what-if 계산 중…</div> : <WhatIf rows={whatif} current={current} margin={margin} />}
+        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 SW 증가 조건을 비교합니다.</div> : whatLoading && !whatif.length ? <Busy label="SW 증가 what-if 계산 중" skeleton="table" rows={4} /> : <WhatIf rows={whatif} current={current} margin={margin} />}
       </Card>
       <Card id="dvfs" title="⑦ IP clock level ±1 / ±2 → SW 여유 · Power · BW" note={`DVFS domain (RT / NRT / M2M) 하나를 L±1·L±2로 고정, 나머지는 현재 그대로 · ${batteryNote(battery)}`} defaultWide>
-        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 DVFS 조합을 비교합니다.</div> : dvfsError ? <div className="err">{dvfsError}</div> : !dvfs ? <div className="empty">{dvfsLoading ? 'level what-if 계산 중…' : '—'}</div> : <DvfsWhatIfTable data={dvfs} battery={battery} />}
+        {!extrasOn ? <div className="empty">위의 보조 탐색 계산을 켜면 DVFS 조합을 비교합니다.</div> : dvfsError ? <div className="err">{dvfsError}</div> : !dvfs ? (dvfsLoading ? <Busy label="IP clock level what-if 계산 중" skeleton="table" rows={4} /> : <div className="empty">—</div>) : <DvfsWhatIfTable data={dvfs} battery={battery} />}
       </Card>
     </div>
     {r.warnings.length > 0 && <details id="tb-warnings" className="panel" style={{ padding: '8px 12px', fontSize: 12 }}><summary>경고 {r.warnings.length}</summary>{r.warnings.map((w) => <div key={w} className="faint">{w}</div>)}</details>}

@@ -32,6 +32,7 @@ import { SectionNav } from '../components/SectionNav'
 import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
+import { Busy } from '../components/StatusViews'
 
 /** A column whose trace detail failed (deleted evidence, 404): shown as that column's error. */
 type TraceFailure = { id: string; failed: string }
@@ -376,8 +377,8 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     <div className="panel table-x fit cmp-table">
       {orient === 'items'
         ? <DataTable id={`compare.items.${ids.length}`} columns={itemCols} groups={groups} rowKey={(it) => it.id} />
-        : <DataTable id="compare.variants" columns={varCols} rows={vrows} rowKey={(r) => r.id} rowClass={(r) => (r.i === 0 ? 'sel' : '')} />}
-      {viewsQ.loading && <div className="empty">view 불러오는 중…</div>}
+        : <DataTable id="compare.variants" tools columns={varCols} rows={vrows} rowKey={(r) => r.id} rowClass={(r) => (r.i === 0 ? 'sel' : '')} />}
+      {viewsQ.loading && <Busy label="비교 항목 view 불러오는 중" />}
     </div>
   )
   const plots = (
@@ -438,7 +439,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       {missing.length > 0 && <div className="err">DB에 없는 항목: {missing.join(', ')}</div>}
       {analysis}
       {[viewsQ.error, detailsQ.error, evQ.error, traceQ.error, ...traceErrors].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
-      {(evQ.loading || traceQ.loading) && <div className="empty">Evidence 불러오는 중…</div>}
+      {(evQ.loading || traceQ.loading) && <Busy label="Evidence 불러오는 중" />}
       {show !== 'table' && plots}
       {show !== 'plot' && table}
       </>}

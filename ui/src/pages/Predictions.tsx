@@ -24,6 +24,9 @@ import type { Ctx as AppCtx } from '../App'
 import { RecomputePanel } from '../components/RecomputePanel'
 import { BasisPanel } from '../components/BasisPanel'
 import { PredictionCollaboration } from '../components/PredictionCollaboration'
+import { Busy } from '../components/StatusViews'
+import { Hint } from '../components/Hint'
+import { pressRow } from '../lib/pressable'
 
 const regProv = (r: BoardRow): Prov => ({
   kind: 'registered', engine: r.condition?.source === 'timing-budget' ? 'Timing Budget 조건' : 'Arch exploration', scope: powerScope({ cpu: r.power.cpu_mw, hw: r.power.hw_mw, bw: r.power.bw_mw }),
@@ -90,7 +93,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
     { key: 'bw', label: 'BW MB/s', width: 84, align: 'right', firstDir: -1, sort: (r) => r.bw_mbs, render: (r) => fmt(r.bw_mbs, 0) },
     { key: 'd', label: 'Δ 직전', width: 116, align: 'right', firstDir: -1, sort: (r) => Math.abs(r.previous?.delta_mw ?? 0), render: (r) => isReRegistration(r.previous) ? <span className="faint" title={`변경 기준(|Δ| ${SAME_VALUE_MW} mW) 미만 재등록`}>재등록 <span className="mono">{r.previous!.delta_mw >= 0 ? '+' : ''}{r.previous!.delta_mw.toFixed(3)}</span></span> : r.previous ? <span className="mono" style={{ color: r.previous.delta_mw > 0 ? 'var(--del-text)' : 'var(--primary-strong)' }}>{r.previous.delta_mw >= 0 ? '+' : ''}{fmt(r.previous.delta_mw, 1)}</span> : <span className="faint" title="직전 등록 예측 없음 (첫 등록)">—</span> },
     { key: 'opt', label: '절감 option (IQ)', width: 190, align: 'right', firstDir: 1, sort: (r) => r.power_options?.best?.delta_mw ?? 0,
-      title: (r) => r.power_options?.best ? `${r.power_options.best.labels.join(' + ')}\n${r.power_options.results.length}개 조합 · ${OPTION_NOTE}` : (r.power_options?.notes ?? []).join('\n'),
+      hint: (r) => r.power_options?.best ? `${r.power_options.best.labels.join(' + ')}\n${r.power_options.results.length}개 조합 · ${OPTION_NOTE}` : (r.power_options?.notes ?? []).join('\n'),
       render: (r) => { const po = r.power_options; const b = po?.best
         if (b) return <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><b className="mono" style={{ color: 'var(--primary-strong)' }}>{signed(b.delta_mw)}</b><span className="faint mono" style={{ fontSize: 11 }}>{signed(b.delta_pct)}%</span><ReviewBadge status={b.review_status} /></span>
         if (!po || po.status === 'not_explored') return <span className="faint" title="power option 미탐색 — 상단 안내 참고">·</span>
@@ -131,7 +134,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
       {ctx.params.rc && <RecomputePanel key={`${ctx.project}:${sf ?? ''}:${ctx.params.pp ?? ''}`} rows={rows} staleIds={new Set(stale.keys())} params={ppQ.data ?? []} initialParams={ctx.params.pp}
         onDone={() => setTick((t) => t + 1)} onClose={() => ctx.navigate(undefined, { rc: undefined, pp: undefined }, true)} />}
       {q.error && <div className="err">{q.error}</div>}
-      {q.loading && <div className="empty">불러오는 중…</div>}
+      {q.loading && <Busy label="예측 현황 불러오는 중" skeleton="table" />}
       {q.data && !rows.length && <div className="empty">등록된 예측이 없습니다. Timing Budget에서 조건을 정해 “예측으로 등록”하거나 조합 탐색에서 “최저 power 조합 전체 등록”을 실행하세요.</div>}
       {rows.length > 0 && (notExplored > 0 || firstReg === rows.length) && <div className="lib-note warn">
         {notExplored > 0 && <>등록 예측 {rows.length}건 중 <b>{notExplored}건</b>은 power option(bcrop · L0 skip · IP mode)을 탐색하지 않은 run에서 등록됐습니다. 조합 탐색에서 “Power option”을 켜고 다시 실행하면 절감 후보가 채워집니다. </>}
@@ -158,13 +161,13 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
             coverage={{ targets: varsQ.data?.length ?? null, unregistered, stale: stale.size, freshChecked: !!freshQ.data }} />
           {watch && <Card id="pr-thermal" title="② 발열 대응 — power 감소 요청 대비 (thermal watch)" defaultWide minHeight={160}
             note="고객 board 발열로 power 감소 요청이 오는 scenario · 기준 = 화질·fps 유지 최적 · lever별 절감 mW/mA와 희생 · −10/−20% 요청 충족 여부">
-            {twQ.error ? <div className="err">{twQ.error}</div> : !twQ.data ? <div className="empty">계산 중… (IP clock level what-if 포함)</div>
+            {twQ.error ? <div className="err">{twQ.error}</div> : !twQ.data ? <Busy label="발열 대응 lever 계산 중 (IP clock level what-if 포함)" skeleton="table" rows={4} />
               : <ThermalWatchView data={twQ.data} battery={battery} onOpen={(sc, v) => ctx.navigate('timing', { scenario: sc, variant: v })} />}
           </Card>}
           <Card id="pr-table" title="예측 현황 (current)" note="header 클릭 = 정렬 · 행 클릭 = 변경 원인" defaultWide minHeight={260}>
             <SplitLegend />
             <div className="table-x">
-              <DataTable id="arch.board" columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => choose(r.id)} defaultSort={{ key: 'tot', dir: -1 }}
+              <DataTable id="arch.board" tools columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => choose(r.id)} defaultSort={{ key: 'tot', dir: -1 }}
                 rowClass={(r) => (r.id === ctx.params.v ? 'selected' : '')} />
             </div>
           </Card>
@@ -212,12 +215,12 @@ function ChangeCard({ row }: { row: BoardRow }) {
       <table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th /><th>등록</th><th>작성자</th><th>상태</th><th>Power mW</th><th>규칙</th><th>run</th></tr></thead>
         <tbody>{history.map((x: HistoryRow) => (
-          <tr key={x.id} className={x.id === oldId ? 'selected' : ''} onClick={() => x.id !== row.id && setOldId(x.id)} style={{ cursor: x.id === row.id ? 'default' : 'pointer' }}>
+          <tr key={x.id} className={x.id === oldId ? 'selected' : ''} {...(x.id !== row.id ? pressRow(() => setOldId(x.id)) : {})} style={{ cursor: x.id === row.id ? 'default' : 'pointer' }}>
             <td>{x.id !== row.id && <input type="radio" checked={x.id === oldId} onChange={() => setOldId(x.id)} aria-label="비교 기준" />}</td>
             <td className="mono faint">{x.created_at?.slice(0, 16).replace('T', ' ')}</td>
             <td>{x.selected_by_user ?? '—'}</td>
             <td><span className={`badge ${x.status === 'current' ? 'v-ok' : ''}`}>{x.status}</span></td>
-            <td className="mono">{fmt(x.total_mw, 1)}</td><td title={x.reason ?? ''}>{x.selection_rule}</td><td className="mono faint" style={{ fontSize: 11 }}>{x.run_id}</td>
+            <td className="mono">{fmt(x.total_mw, 1)}</td><td><Hint label="등록 사유" text={x.reason}>{x.selection_rule}</Hint></td><td className="mono faint" style={{ fontSize: 11 }}>{x.run_id}</td>
           </tr>))}</tbody>
       </table>
     </Card>
@@ -284,7 +287,7 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
       <div className="table-x"><table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th>Risk</th><th>Variant</th><th style={{ textAlign: 'right' }}>Power</th><th style={{ textAlign: 'right' }}>{pr ? '전과제 대비' : '목표 대비'}</th><th style={{ textAlign: 'right' }}>BW</th><th>최대 비중</th><th>위험 요인</th><th>먼저 볼 것 (focus)</th></tr></thead>
         <tbody>{shown.map((x) => (
-          <tr key={x.row.id} onClick={() => onPick(x.row.id)} style={{ cursor: 'pointer' }}>
+          <tr key={x.row.id} {...pressRow(() => onPick(x.row.id))} style={{ cursor: 'pointer' }}>
             <td><span className={`badge ${RISK_CLASS[x.level]}`}>{RISK_LABEL[x.level]}</span></td>
             <td className="mono" style={{ fontSize: 12 }}>{short(x.row.variant_id)}<div className="faint" style={{ fontSize: 10.5 }}>{x.row.scenario_id} · {fmt(x.row.fps, 0)} fps</div></td>
             <td className="mono" style={{ textAlign: 'right' }}>{fmt(x.row.power.total_mw, 0)} mW<div className="faint" style={{ fontSize: 10.5 }}>{maText(x.row.power.total_mw, battery)}</div></td>
