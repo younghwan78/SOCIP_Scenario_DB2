@@ -1,8 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { api, type CatalogItem } from './lib/api'
 import { useAsync, useRoute, type Page } from './lib/route'
-import { CommandPalette } from './components/CommandPalette'
-import { ShortcutHelp } from './components/ShortcutHelp'
 import { rememberPage } from './lib/views'
 import { PAGE_PURPOSE } from './lib/strings'
 import { Hint } from './components/Hint'
@@ -37,6 +35,9 @@ const LibraryPage = lazy(() => import('./pages/Library').then((m) => ({ default:
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })))
 // dev only: import.meta.env.DEV is false in a build, so the catalog chunk is not emitted
 const DesignPage = import.meta.env.DEV ? lazy(() => import('./pages/Design').then((m) => ({ default: m.DesignPage }))) : null
+// D-5 / D-11 dialogs load on first open (they bring the report / IP list APIs; the entry chunk stays under budget)
+const CommandPalette = lazy(() => import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })))
+const ShortcutHelp = lazy(() => import('./components/ShortcutHelp').then((m) => ({ default: m.ShortcutHelp })))
 const ScenarioWhatIfPage = lazy(() => import('./pages/ScenarioWhatIf').then((m) => ({ default: m.ScenarioWhatIfPage })))
 
 type NavItem = { page: Page; label: string; icon: string; also?: Page[] }
@@ -298,11 +299,11 @@ export default function App() {
         </ErrorBoundary>
         </Suspense>
       </main>
-      <CommandPalette open={palette} onClose={() => setPalette(false)} pages={PALETTE_PAGES} link={link}
+      {palette && <Suspense fallback={null}><CommandPalette open={palette} onClose={() => setPalette(false)} pages={PALETTE_PAGES} link={link}
         variantHash={(s, v) => `#/${pickerTarget(route.page)}?${new URLSearchParams({ project: catalog.find((c) => c.scenario_id === s)?.project_id ?? project, scenario: s, variant: v }).toString()}`}
         catalog={scopedCatalog} scenario={scenario} variant={variant} currentLabel={viewLabel(route.page, route.page === 'compare' ? '' : variant, scenario)}
-        onPicker={() => setPicker('open')} onCompareAdd={variant ? () => toCompare(scenario, variant) : undefined} onToggleSidebar={() => setSideOpen((o) => !o)} onHelp={() => setHelp(true)} />
-      <ShortcutHelp open={help} onClose={() => setHelp(false)} />
+        onPicker={() => setPicker('open')} onCompareAdd={variant ? () => toCompare(scenario, variant) : undefined} onToggleSidebar={() => setSideOpen((o) => !o)} onHelp={() => setHelp(true)} /></Suspense>}
+      {help && <Suspense fallback={null}><ShortcutHelp open={help} onClose={() => setHelp(false)} /></Suspense>}
       <Picker open={picker !== null} onClose={() => setPicker(null)} catalog={catalog} projects={projects} scenarioId={scenario}
         onPick={(s, v) => (picker === 'compare' || route.page === 'compare' ? toCompare(s, v)
           : navigate(pickerTarget(route.page), { scenario: s, variant: v }))}
