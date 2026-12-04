@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Ctx } from '../App'
 import { api, ApiError } from '../lib/api'
 import { projectText } from '../lib/projects'
-import { useCredentialKeyId } from '../lib/auth'
+import { useActorIdentity } from '../lib/auth'
+import { RecorderLine } from '../components/Recorder'
 import { useAsync } from '../lib/route'
 import { fmt } from '../lib/timingBudget'
 import { LEVER_GROUPS, clockExplanation, defaultChange, describeChange, evidenceLabel, geometryError, groupOf, kindsOf, shrink, suggestedLevers, upsertChange, validChange, whatIfApi, type AskKind, type AskRequest, type AskResponse, type ChangeKindMeta, type CombineMode, type CombineResult, type ExperimentDraft, type FocusMetric, type LeverOption, type PreviewRequest, type WhatIfChange, type WhatIfResult, type WhatIfScope, type WhatIfTargets, type WhatIfSettings } from '../lib/scenarioWhatIf'
@@ -43,7 +44,7 @@ const date = (value: string) => new Date(value).toLocaleString('ko-KR')
 const textError = (error: unknown) => error instanceof ApiError && error.status === 409 ? '기준 입력이 변경되었습니다. 기준 갱신 후 다시 계산하세요.' : error instanceof Error ? error.message : String(error)
 
 export function ScenarioWhatIfPage({ ctx }: { ctx: Ctx }) {
-  const credential = useCredentialKeyId()
+  const credential = useActorIdentity()
   const ready = !!(ctx.project && ctx.scenario && ctx.variant)
   // A saved-record link can change while staying on this page and the same scope.
   // Remount the editor for that entry so an older load/calculation cannot update the new draft.
@@ -80,7 +81,7 @@ function ScopePicker({ ctx }: { ctx: Ctx }) {
   </section>
 }
 function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string, string> }) {
-  const credential = useCredentialKeyId()
+  const credential = useActorIdentity()
   const [restored] = useState(() => readExperimentContext(scope))
   const [tick, setTick] = useState(0)
   const [offset, setOffset] = useState(0)
@@ -266,14 +267,15 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
       }} />}
       {resp?.result && request && <Card id="wi-save" title="실험 기록 저장" note="작성자와 계산 근거를 함께 기록합니다." defaultWide>
         <div className="collab-form">{([{ key: 'title', label: '실험 제목', max: 200 }, { key: 'purpose', label: '검토 목적', max: 4000 }, { key: 'description', label: '실험 상세 설명', max: 12000 }, { key: 'assumptions', label: '실험 가정 · 제약', max: 6000 }, { key: 'conclusion', label: '실험 결론', max: 6000 }] as const).map(({ key, label, max }) => <label key={key}>{label}<textarea className="input" aria-label={label} rows={key === 'description' ? 3 : 1} maxLength={max} value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} /></label>)}
-          <label>공개 범위<select aria-label="실험 공개 범위" value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as 'private' | 'shared' })}><option value="private">개인 · 인증 사용자 본인</option><option value="shared">공유 · 인증된 사용자 열람</option></select></label>
-          <p className="faint">개인 구분은 서버 사용자 인증이 활성화된 환경에서 적용됩니다.</p>
+          <label>공개 범위<select aria-label="실험 공개 범위" value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as 'private' | 'shared' })}><option value="private">개인 · 기록자 본인</option><option value="shared">공유 · 모든 사용자 열람</option></select></label>
+          <RecorderLine />
+          <p className="faint">개인 실험은 기록자 ID(API 키를 연결하면 Key ID) 기준으로 구분됩니다. SSO 연동 전에는 본인 확인을 하지 않습니다.</p>
           <div><button className="btn primary" disabled={busy || !draft.title.trim()} onClick={save}>실험 저장</button></div>
         </div>
       </Card>}
       <Card id="wi-list" title="내 실험 · 공유 실험" note="저장된 조건을 불러와 현재 입력으로 다시 계산할 수 있습니다." defaultWide>
         <p className="faint">개인 구분은 서버 사용자 인증이 활성화된 환경에서 적용됩니다. 공유 실험은 인증된 사용자가 열람할 수 있습니다.</p>
-        {savedQ.error && <div className="err">{savedQ.error} · 작성자 확인이 필요하면 설정에서 API 키를 연결하세요.</div>}
+        {savedQ.error && <div className="err">{savedQ.error} · 기록자 ID는 상단 바의 기록자 chip이나 설정에서 바꿀 수 있습니다.</div>}
         {savedQ.loading ? <div className="faint">실험 불러오는 중…</div> : savedQ.data && <>
           <table className="tb-mini-table" style={{ width: '100%' }}><thead><tr><th>실험</th><th>공개</th><th>작성자 · 저장 시각</th><th /></tr></thead><tbody>{savedQ.data.items.map((experiment) => <tr key={experiment.id}><td>{experiment.title}<div className="faint">{experiment.purpose}</div></td><td>{experiment.visibility === 'private' ? '개인' : '공유'}</td><td>{experiment.created_by} · {date(experiment.created_at)}</td><td><button className="btn tb-mini" disabled={busy} onClick={() => reopen(experiment.id)}>조건 불러오기</button></td></tr>)}</tbody></table>
           {!savedQ.data.items.length && <p className="faint">아직 저장된 실험이 없습니다.</p>}

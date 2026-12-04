@@ -198,3 +198,48 @@ def test_staging_actor_is_derived_from_authenticated_principal(monkeypatch):
     assert result["batch_id"] == "batch-1"
     assert captured["db"] is db
     assert captured["request"].actor == "architect@example.com"
+
+
+def test_local_bypass_records_self_declared_recorder_id(monkeypatch):
+    client = _client(monkeypatch, _settings(disabled=True))
+
+    response = client.post("/mutation", headers={"X-ScenarioDB-User": " hong.gildong "})
+
+    assert response.status_code == 200
+    assert response.json() == {"subject": "hong.gildong"}
+    assert client.post("/mutation", headers={"X-ScenarioDB-User": "  "}).json() == {"subject": "local-auth-disabled"}
+
+
+@pytest.mark.parametrize("recorder", ["local-auth-disabled", ".leading-dot", "has space", "x" * 65, "semi;colon"])
+def test_invalid_recorder_id_is_rejected(monkeypatch, recorder):
+    response = _client(monkeypatch, _settings(disabled=True)).post("/mutation", headers={"X-ScenarioDB-User": recorder})
+
+    assert response.status_code == 422
+    assert "X-ScenarioDB-User" in response.json()["detail"]
+
+
+def test_api_key_identity_wins_over_declared_recorder_id(monkeypatch):
+    response = _client(monkeypatch, _settings(keys={"architect@example.com": "top-secret"})).post(
+        "/mutation",
+        headers={
+            "X-ScenarioDB-Key-Id": "architect@example.com",
+            "X-ScenarioDB-API-Key": "top-secret",
+            "X-ScenarioDB-User": "someone.else",
+        },
+    )
+
+    assert response.json() == {"subject": "architect@example.com"}
+
+
+def test_whoami_reports_subject_source_and_roles(monkeypatch):
+    monkeypatch.setattr(auth, "get_settings", lambda: _settings(disabled=True))
+    app = FastAPI()
+    app.include_router(auth.router, prefix="/api/v1")
+    client = TestClient(app)
+
+    local = client.get("/api/v1/auth/whoami").json()
+    declared = client.get("/api/v1/auth/whoami", headers={"X-ScenarioDB-User": "kim_01"}).json()
+
+    assert local == {"subject": "local-auth-disabled", "source": "local", "roles": sorted(auth.ALL_ROLES)}
+    assert declared["subject"] == "kim_01" and declared["source"] == "declared"
+    assert auth.audit_user(ApiPrincipal("kim_01", source="declared")) == "kim_01"

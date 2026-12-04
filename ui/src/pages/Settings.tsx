@@ -5,6 +5,7 @@ import { API_BASE, api } from '../lib/api'
 import { useAsync } from '../lib/route'
 import { Card } from '../components/TimingCharts'
 import { setApiCredential, useCredentialKeyId } from '../lib/auth'
+import { RecorderForm, useWhoAmI, WhoAmIText } from '../components/Recorder'
 
 const STREAMLIT: string = (import.meta.env.VITE_STREAMLIT_BASE as string | undefined) ?? 'http://localhost:18502'
 /** Streamlit pages kept until their React replacement ships (then retired). */
@@ -23,6 +24,7 @@ export const LEGACY_TOOLS: { page: string; label: string; react: string | null; 
 
 export function SettingsPage({ ctx }: { ctx?: Ctx }) {
   const activeKey = useCredentialKeyId()
+  const who = useWhoAmI()
   const [keyId, setKeyId] = useState(activeKey)
   const [secret, setSecret] = useState('')
   const health = useAsync(() => api.health().then(() => 'ok').catch((e: unknown) => (e instanceof Error ? e.message : String(e))), [])
@@ -43,8 +45,8 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
       <div className="tb-grid">
         <Card id="set-scope" title="연결된 작업 범위" note="페이지 이동 시 유지되는 기준" defaultWide>
           <div className="workflow-note"><b>{ctx?.project || '과제 미선택'}</b><span>{ctx?.scenario || 'Scenario 미선택'} / {ctx?.variant || 'Variant 미선택'}</span>
-            <span>브라우저 실험 초안 {listExperimentContexts().filter((item) => !ctx || item.scope.project_ref === ctx.project).length}개 범위 · API 키별로 분리 · 이 탭의 sessionStorage에만 보관</span></div>
-          <p className="faint">서버에 저장한 실험·검토 이력과 브라우저 초안은 별도입니다. API 연결 키를 변경하면 해당 키의 초안만 표시합니다.</p>
+            <span>브라우저 실험 초안 {listExperimentContexts().filter((item) => !ctx || item.scope.project_ref === ctx.project).length}개 범위 · API 키 / 기록자 ID별로 분리 · 이 탭의 sessionStorage에만 보관</span></div>
+          <p className="faint">서버에 저장한 실험·검토 이력과 브라우저 초안은 별도입니다. API 키나 기록자 ID를 바꾸면 그 이름의 초안만 표시합니다.</p>
         </Card>
         <Card id="set-legacy" title="기존 도구 (Streamlit)" note="React 대체 전까지 유지 · 대체되면 은퇴" defaultWide>
           <table className="tb-mini-table" style={{ width: '100%' }}>
@@ -57,13 +59,17 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
           </table>
           <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>Streamlit 주소: <span className="mono">{STREAMLIT}</span> (빌드 시 <span className="mono">VITE_STREAMLIT_BASE</span>로 변경)</div>
         </Card>
+        <Card id="set-recorder" title="기록자 ID" note="사내 SSO 연동 전 임시">
+          <RecorderForm />
+          <p className="faint">서버가 기록하는 이름: {who.error ? '확인 실패' : <WhoAmIText who={who.data} />}</p>
+        </Card>
         <Card id="set-api" title="API 연결">
           <table className="tb-mini-table" style={{ width: '100%' }}><tbody>
             <tr><td>API base</td><td className="mono">{API_BASE}</td></tr>
             <tr><td>상태</td><td>{health.loading ? '확인 중…' : health.data === 'ok' ? <span className="badge v-ok">연결됨</span> : <span className="badge v-fail">{health.data}</span>}</td></tr>
             <tr><td>인증</td><td>{activeKey ? `연결 키: ${activeKey}` : 'API 키 없음'}</td></tr>
           </tbody></table>
-          <p className="faint">등록·설명·댓글·개인 실험의 작성자는 서버가 API 키로 확인합니다. 키는 현재 창의 메모리에만 보관되며 새로고침하면 지워집니다.</p>
+          <p className="faint">API 키를 연결하면 등록·설명·댓글·개인 실험의 작성자를 서버가 Key ID로 확인합니다(기록자 ID보다 우선). 키는 현재 창의 메모리에만 보관되며 새로고침하면 지워집니다.</p>
           <form className="collab-form" onSubmit={(e) => { e.preventDefault(); setApiCredential({ keyId, secret }); setSecret('') }}>
             <label>Key ID<input className="input" aria-label="API Key ID" autoComplete="off" value={keyId} onChange={(e) => setKeyId(e.target.value)} /></label>
             <label>API Key<input className="input" type="password" aria-label="API Key" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} /></label>

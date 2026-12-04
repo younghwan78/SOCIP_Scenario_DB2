@@ -2,7 +2,7 @@
 // active 기준 · draft 만들기 (profile / power params / DVFS) · 시험 계산 (등록 안 함, 하나씩 진행) · Δ 확인 · 승격 (일괄 등록 + active).
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
-import { useCredentialKeyId } from '../lib/auth'
+import { useActorIdentity } from '../lib/auth'
 import { useAsync } from '../lib/route'
 import { basisApi, FIELD_LABEL, type ModelBasis, type Trial, type TrialItem } from '../lib/basis'
 import { calibrationApi } from '../lib/calibration'
@@ -15,7 +15,7 @@ const STATUS: Record<ModelBasis['status'], string> = { active: 'v-ok', draft: 'v
 
 type Props = { project: string; socRef?: string | null; onDone: () => void; onClose: () => void }
 export function BasisPanel(props: Props) {
-  const actor = useCredentialKeyId()
+  const actor = useActorIdentity()
   return <BasisBody key={JSON.stringify([props.project, actor])} {...props} />
 }
 function BasisBody({ project, socRef, onDone, onClose }: Props) {

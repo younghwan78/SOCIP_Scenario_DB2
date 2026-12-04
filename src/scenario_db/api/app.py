@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import create_engine
 
+from scenario_db.api.auth import router as auth_router
 from scenario_db.api.cache import RuleCache
 from scenario_db.api.performance import PerformanceMiddleware, install_sql_observers
 from scenario_db.api.services.cpu import shutdown_cpu_pool
@@ -130,6 +131,7 @@ def create_app() -> FastAPI:
         scenario_whatif_router.router,
         view_router.router,
         write.router,
+        auth_router,
     ]
     # Internal ops router stays off unless explicitly enabled (VPN-only tool).
     if settings.admin_endpoints_enabled:

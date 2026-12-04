@@ -5,6 +5,7 @@ import { Icon } from './components/Icons'
 import { Resizer, usePref, useResizable } from './components/Layout'
 import { Picker } from './components/Picker'
 import { ModelStatusChip } from './components/ModelStatusChip'
+import { RecorderChip } from './components/Recorder'
 import { useMediaQuery } from './lib/motion'
 import { ExperimentContextBar } from './components/ExperimentContext'
 import { ExperimentWorkspaceBar, experimentTab, isExperimentPage } from './components/ExperimentWorkspace'
@@ -228,6 +229,7 @@ export default function App() {
           <button className="find-btn" onClick={() => setPicker('open')}>
             <Icon name="search" size={15} /><span style={{ flexGrow: 1, textAlign: 'left' }}>Variant 찾기</span><span className="kbd">Ctrl K</span>
           </button>
+          {route.page !== 'settings' && <RecorderChip />}
           {!catalogQ.error && route.page !== 'settings' && <ModelStatusChip ctx={ctx} />}
         </header>}
         {!catalogQ.error && isExperimentPage(route.page) && <ExperimentWorkspaceBar page={route.page} project={project} scenario={scenario} variant={variant} experiment={route.params.experiment} />}

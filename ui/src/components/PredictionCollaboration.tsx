@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../lib/api'
-import { useCredentialKeyId } from '../lib/auth'
+import { useActorIdentity } from '../lib/auth'
+import { RecorderLine } from './Recorder'
 import { useAsync } from '../lib/route'
 import { collaborationApi, type NotesDraft, type PredictionNotes } from '../lib/predictionCollaboration'
 import { Card } from './TimingCharts'
@@ -12,7 +13,7 @@ const errorText = (error: unknown) => error instanceof Error ? error.message : S
 
 /** The keyed boundary resets all drafts when selecting a different prediction. */
 export function PredictionCollaboration({ predictionId }: { predictionId: string }) {
-  const actor = useCredentialKeyId()
+  const actor = useActorIdentity()
   return <CollaborationBody key={JSON.stringify([predictionId, actor])} predictionId={predictionId} />
 }
 function CollaborationBody({ predictionId }: { predictionId: string }) {
@@ -52,6 +53,7 @@ function CollaborationBody({ predictionId }: { predictionId: string }) {
   }
   return <Card id="pr-collaboration" title="실험 기록 · 검토 의견" note={`예측 ${predictionId} · 계산 결과에 연결된 설명과 댓글`} defaultWide>
     {(notesQ.error || commentsQ.error) && <div className="err">{notesQ.error || commentsQ.error}</div>}
+    <RecorderLine />
     {notesQ.data && <p className="faint collab-meta">작성 {notesQ.data.created_by ?? '미작성'} · {date(notesQ.data.created_at)} / 수정 {notesQ.data.updated_by ?? '—'} · {date(notesQ.data.updated_at)} · revision {notesQ.data.revision}</p>}
     {conflict && notesQ.data && <div className="collab-conflict">
       <b>최신 저장 내용</b>
