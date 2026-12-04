@@ -4,6 +4,7 @@ import { ExperimentEntry } from '../components/CandidateReview'
 import { useAsync } from '../lib/route'
 import { fmt, marginOf, marginOpts, nrtFactor, pct0, timingApi, verdictChip, DEFAULT_STATISTIC, STAT_TIP, statParam, type CpuModel, type FleetRow, type Statistic, type ThroughputModel } from '../lib/timingBudget'
 import { Card, FleetRank } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { DataTable, type Column } from '../components/DataTable'
 import { SW_COLOR } from '../lib/timingBudget'
 import { VariantFailures } from '../components/VariantFailures'
@@ -85,6 +86,7 @@ export function TimingFleetPage({ ctx }: { ctx: Ctx }) {
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
       {q.loading && !sp.error && <div className="empty">{ctx.scenario} 전체 variant 계산 중…</div>}
       {q.data && <VariantFailures errors={q.data.errors} />}
+      {q.data && <SectionNav />}
       {q.data && <div className="tb-grid">
         <Card id="fleet-rank" title={`NRT 필요 clock 배율 순위 (${pct0(margin)} rule 대비)`} note="행 = variant · 겹침 없음 · SW 비중 막대" defaultWide
           actions={<button className="btn tb-mini" onClick={() => setShowAll((s) => !s)}>{showAll ? '상위 25' : `전체 ${shown.length}`}</button>}>

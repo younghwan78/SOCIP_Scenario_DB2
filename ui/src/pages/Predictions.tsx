@@ -7,6 +7,7 @@ import { api } from '../lib/api'
 import { fmt } from '../lib/timingBudget'
 import { archApi, conditionParams, conditionText, levels, short, variantKey, type BoardRow, type HistoryRow } from '../lib/archExplore'
 import { Card } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { CompositionBars, RangeBoxes, SplitBar, SplitLegend, Waterfall } from '../components/ArchCharts'
 import { DataTable, type Column } from '../components/DataTable'
 import { OPTION_NOTE, OptionResults, OptionReviewPanel, ReviewBadge, signed } from '../components/PowerOptions'
@@ -148,6 +149,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
             ['Power option', `${withOpt.length}`, withOpt.length ? `최대 절감 ${fmt(Math.min(...optBest), 1)} ~ ${fmt(Math.max(...optBest), 1)} mW · IQ 평가 대상` : 'variant 아님 · IQ 평가 대상']].map(([l, v, n]) =>
             <div key={l} className="panel tb-kpi"><div className="faint" style={{ fontSize: 12 }}>{l}</div><div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div><div className="faint" style={{ fontSize: 11 }}>{n}</div></div>)}
         </section>
+        <SectionNav />
         <div className="tb-grid">
           {sel && <PredictionCollaboration predictionId={sel.id} />}
           {sel && <ChangeCard key={sel.id} row={sel} />}

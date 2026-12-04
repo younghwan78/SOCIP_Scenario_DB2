@@ -28,6 +28,7 @@ import { runPreview } from '../lib/simRun'
 import { useSimRuns } from '../lib/useSimRuns'
 import { SimSaveLine } from '../components/SimSave'
 import { Card } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
@@ -380,7 +381,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     </div>
   )
   const plots = (
-    <div className="tb-page"><div className="tb-grid">
+    <div className="tb-page"><SectionNav /><div className="tb-grid">
       <Card id="cmp.kpi" title="KPI · 기준(점선) 대비" note="evidence KPI · 없으면 즉석 예측">
         {kpiRows.length ? kpiRows.map((r) => (
           <div key={r.field} className="kpi-mini"><div className="faint" style={{ fontSize: 11.5 }}>{r.label} ({r.unit})</div>

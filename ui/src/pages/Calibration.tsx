@@ -4,6 +4,7 @@ import { fmt } from '../lib/timingBudget'
 import { CAT_COLOR, CAT_LABEL, CONDITION_LABEL, calibrationApi, errClass, type Category, type Conditions, type MeasDetail, type MeasRow, type PredictionCmp, type Rail } from '../lib/calibration'
 import { short } from '../lib/archExplore'
 import { Card } from '../components/TimingCharts'
+import { SectionNav } from '../components/SectionNav'
 import { useWidth } from '../components/Charts'
 import { DataTable, type Column } from '../components/DataTable'
 import { ProvBadge } from '../components/Provenance'
@@ -85,6 +86,7 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
       {list.data && !rows.length && <div className="empty">{realOnly && (synthCount || unknownCount) ? '실제 측정 evidence가 없습니다 (합성·출처 미상 근거는 전체 보기에서 확인).' : '실측 evidence가 없습니다. 측정 결과를 import하면 여기에 나타납니다.'}</div>}
       {summary.error && <div className="err">{summary.error}</div>}
       {summary.data && summary.data.coverage.compared > 0 && <SummaryTiles s={summary.data} />}
+      {rows.length > 0 && <SectionNav />}
       {rows.length > 0 && <div className="tb-grid">
         {summary.data && summary.data.coverage.compared > 0 && <>
           <Card id="cal-bias" title="구성별 체계 오차" defaultWide minHeight={140}
