@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // D-2 quality gate without a browser: every route renders from recorded API responses (no ErrorBoundary, no
-// console error, no unrecorded request), and the frozen diagrams (IP sequence / DMA graph / IP internal / simulation
+// console error, no unrecorded request, one <h1>, no duplicate id, every button named), and the frozen diagrams (IP sequence / DMA graph / IP internal / simulation
 // timeline / Behavior timeline · flow / ④ Gantt) keep their DOM fingerprint. After a deliberate diagram change, update
 // the baselines with `npx vitest run tests/routes.smoke.test.tsx -u` and review the diff. Re-record the fixture as
 // described in tests/fixtures/README.md when the API changes.
@@ -60,6 +60,12 @@ describe('route smoke + frozen diagram fingerprints (recorded API)', () => {
         expect(r.misses, 'requests missing from the fixture').toEqual([])
         expect(r.errors, 'console.error').toEqual([])
         expect(r.host.querySelector('main, [role="main"]'), '<main> landmark').not.toBeNull()
+        expect(r.host.querySelectorAll('h1').length, 'one <h1> per page').toBe(1)
+        const ids = [...r.host.querySelectorAll('[id]')].map((e) => e.id)
+        // TimelineView (frozen) defines its SVG fill patterns per instance; two timelines on Pipeline repeat identical defs
+        const FROZEN_SHARED_IDS = new Set(['tl-pat-m2m', 'tl-pat-sw'])
+        expect(ids.filter((id, i) => ids.indexOf(id) !== i && !FROZEN_SHARED_IDS.has(id)), 'duplicate ids').toEqual([])
+        expect([...r.host.querySelectorAll('button')].filter((b) => !(b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.getAttribute('title') || b.textContent?.trim())).map((b) => b.outerHTML.slice(0, 120)), 'buttons without a name').toEqual([])
         if (DIAGRAM_ROUTES.has(name)) {
           const roots = [...r.host.querySelectorAll(FROZEN)]
           expect(roots.length, 'frozen diagram root').toBeGreaterThan(0)

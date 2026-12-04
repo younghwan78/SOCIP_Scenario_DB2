@@ -62,6 +62,12 @@ const NEXT: Partial<Record<Page, { page: Page; label: string }>> = {
   explore: { page: 'reports', label: '검토 보고서' }, cpu: { page: 'explore', label: '실험: 범위 탐색' },
 }
 
+/** Browser tab title: "{page} · {variant} — ScenarioDB"; Home is just the product name. */
+export function pageTitle(page: Page, variant: string): string {
+  if (page === 'home') return 'ScenarioDB'
+  return `${TITLES[page]}${variant ? ` · ${variant}` : ''} — ScenarioDB`
+}
+
 const TITLES: Record<Page, string> = {
   home: 'Home', explorer: 'Scenario', matrix: 'Scenario', pipeline: 'Pipeline', behavior: 'Behavior · full-stack', compare: 'Compare', timing: 'Timing Budget', 'timing-fleet': 'Timing Budget', // the Variant · 전체 variant switch is on the same line
   explore: '실험 · 범위 탐색 (조합 탐색)', predictions: '예측 현황', reports: 'Architecture 검토 보고서', calibration: '예측 ↔ 실측', cpu: '실험 · CPU 배치 · 주파수 (CPU what-if)', whatif: '실험 · 한 조건 바꿔보기 (What-if)', library: 'Library', settings: '설정',
@@ -106,6 +112,8 @@ export default function App() {
   const scenarioItem = catalog.find((c) => c.scenario_id === scenario)
   const variant = route.params.variant ?? (scenarioItem?.variant_count ? scenarioItem.default_variant_id ?? PREFERRED_REFERENCE[canonicalOf(scenarioItem)] ?? '' : '')
   useEffect(() => { if (project && project !== lastProject && known(project)) setLastProject(project) }, [project]) // eslint-disable-line react-hooks/exhaustive-deps
+  // D-4: each tab, history entry and bookmark names its page and target (it was always "ScenarioDB")
+  useEffect(() => { document.title = pageTitle(route.page, route.page === 'compare' ? '' : variant) }, [route.page, variant])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -157,6 +165,8 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* WCAG 2.4.1: the first Tab stop skips the menu (hash routing: a button, not href="#main") */}
+      <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>본문으로 건너뛰기</button>
       <nav className={`sidebar ${sideOpen ? '' : 'rail'}`} aria-label="주 메뉴" style={sideOpen ? { width: side.size } : undefined}>
         <a className="brand" href="#/" title="Home" aria-label="ScenarioDB Home" aria-current={route.page === 'home' ? 'page' : undefined}>
           <span className="brand-icon"><Icon name="db" size={22} /></span>
@@ -192,7 +202,7 @@ export default function App() {
         </div>
       </nav>
       {sideOpen && <Resizer axis="x" label="사이드바 폭" {...side.bind} onReset={side.reset} className="side-resizer" />}
-      <main className="main" id="main">
+      <main className="main" id="main" tabIndex={-1}>
         {route.page !== 'home' && <header className="topbar">
           <h1>{TITLES[route.page]}</h1>
           <span className="vsep" />
