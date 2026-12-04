@@ -75,7 +75,7 @@ export function PowerFitCard({ project, cfgParam, onOpenTiming, onOpenPrediction
     <fieldset disabled={!!busy} style={{ border: 0, padding: 0, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 'var(--fs-caption)' }}>
       <ProfileSelect profiles={sp.profiles} value={profile} onChange={setProfile} />
       <label>기준 params <select value={base} onChange={(e) => setBase(e.target.value)} aria-label="기준 params">
-        <option value="">profile 기본</option>{(paramsQ.data ?? []).map((p) => <option key={p.ref} value={p.ref}>{p.ref}{p.calibrated ? ' (보정)' : ''} · {p.status}</option>)}</select></label>
+        <option value="">profile 기본</option>{paramsQ.loading && <option disabled>목록 불러오는 중…</option>}{paramsQ.error && <option disabled>목록을 불러오지 못했습니다</option>}{(paramsQ.data ?? []).map((p) => <option key={p.ref} value={p.ref}>{p.ref}{p.calibrated ? ' (보정)' : ''} · {p.status}</option>)}</select></label>
       <label title="측정과 같은 조건을 맞추려면 mean 권장">SW 통계 <select value={statistic} onChange={(e) => setStatistic(e.target.value as 'mean' | 'max')}><option value="mean">mean</option><option value="max">max</option></select></label>
       <label title="측정에 SW task timing이 있으면 SW 가정 대신 사용 — 남는 오차를 계수 쪽으로 좁힘"><input type="checkbox" checked={measuredSw} onChange={(e) => setMeasuredSw(e.target.checked)} /> 실측 SW 입력</label>
       <label title="합성 fixture는 흐름 검증용 — 실제 계수 근거 아님"><input type="checkbox" checked={synthetic} onChange={(e) => setSynthetic(e.target.checked)} /> 합성 포함</label>

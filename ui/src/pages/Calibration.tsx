@@ -15,7 +15,7 @@ import { BiasDiagnosis, BiasStrip, CorrectionPreview, ErrorMatrix, ErrorWaterfal
 import { summaryApi, type MatrixSort } from '../lib/calibrationSummary'
 import { usePref } from '../components/Layout'
 import { ClockLatency, RailBiasTable, RailDrill, SwCompare } from '../components/CalibrationDrill'
-import { EmptyState } from '../components/StatusViews'
+import { Busy, EmptyState, ErrorState } from '../components/StatusViews'
 import { num } from '../lib/format'
 
 const CATS: Category[] = ['cpu', 'ip', 'bw', 'other']
@@ -82,11 +82,13 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
         </div>}
         <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>실측 rail을 CPU · IP · BW(MIF·DRAM) · 기타로 묶어 예측과 비교합니다. 색 = total이 아닌 <b>구성(CPU·IP·BW) 최대 |Δ|</b> 기준 · ≤10% 녹색 · ≤25% 주황 · 그 이상 빨강 · “상쇄” = total은 맞지만 구성 오차가 서로 상쇄</span>
       </div>
-      {list.error && <div className="err">{list.error}</div>}
+      {list.error && <ErrorState error={list.error} retry={list.retry} />}
+      {list.loading && <Busy label="실측 목록 불러오는 중" skeleton="table" rows={3} />}
       {list.data && <div className="workflow-note" role="status"><b>실제 측정 {physicalCount}건 · 합성 fixture {synthCount}건 · 출처 미상 {unknownCount}건</b>
         <span>{realOnly ? '아래 오차·신뢰도는 실제 측정만 사용합니다.' : '전체 근거 보기: 아래 오차·신뢰도에는 합성 또는 출처 미상 근거가 포함될 수 있습니다. Silicon 검증 결과로 사용할 수 없습니다.'}</span></div>}
       {list.data && !rows.length && <div className="empty">{realOnly && (synthCount || unknownCount) ? '실제 측정 evidence가 없습니다 (합성·출처 미상 근거는 전체 보기에서 확인).' : '실측 evidence가 없습니다. 측정 결과를 import하면 여기에 나타납니다.'}</div>}
-      {summary.error && <div className="err">{summary.error}</div>}
+      {summary.error && <ErrorState error={summary.error} retry={summary.retry} />}
+      {summary.loading && <Busy label="예측 대비 요약 불러오는 중" skeleton="table" rows={3} />}
       {summary.data && summary.data.coverage.compared > 0 && <SummaryTiles s={summary.data} />}
       {rows.length > 0 && <SectionNav />}
       {rows.length > 0 && <div className="tb-grid">
@@ -108,7 +110,8 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
             {sumRows.some((r) => !r.pred) && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>등록 예측 없는 실측 {sumRows.filter((r) => !r.pred).length} variant는 matrix에서 제외 (아래 capture 목록에 있음)</div>}
           </Card>
         </>}
-        {detail.error && <div className="err" style={{ gridColumn: '1 / -1' }}>{detail.error}</div>}
+        {detail.error && <ErrorState error={detail.error} retry={detail.retry} style={{ gridColumn: '1 / -1' }} />}
+        {selId && detail.loading && <Busy label="실측 상세 불러오는 중" subject={selId} />}
         {detail.data && <Detail d={detail.data} ctx={ctx} />}
         {summary.data && summary.data.coverage.compared > 0 && <>
           <Card id="cal-correct" title="보정 preview" note="구성별 median(실측/예측)을 단일 계수로 적용했을 때 total 오차" minHeight={120}>

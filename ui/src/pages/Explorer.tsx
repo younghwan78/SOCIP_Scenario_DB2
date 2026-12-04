@@ -21,7 +21,7 @@ import { calibrationApi, freshnessOf, measCellKey, measTooltip, predictionToolti
 import { batteryNote, maText, useBattery } from '../lib/battery'
 import { DEFAULT_CANONICAL, canonicalOf } from '../lib/projects'
 import { idleColumns } from '../lib/columnPolicy'
-import { Busy } from '../components/StatusViews'
+import { Busy, ErrorState } from '../components/StatusViews'
 import { num } from '../lib/format'
 
 type FacetKey = 'resolution' | 'fps' | 'stab' | 'hdr' | 'camera'
@@ -314,7 +314,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
             </div>
           </div>}
           <div className="table-scroll" style={{ flexGrow: 1 }}>
-            {variantsQ.error && <div className="err" style={{ margin: 12 }}>{variantsQ.error}</div>}
+            {variantsQ.error && <ErrorState error={variantsQ.error} retry={variantsQ.retry} style={{ margin: 12 }} />}
             <DataTable id="explorer.variants" columns={shownColumns} rows={visible} rowKey={(r) => r.variant_id}
               rowClass={(r) => (r.variant_id === reference ? 'sel' : '')} stickyTop={isRef} />
             {!variantsQ.loading && !visible.length && <div className="empty">조건에 맞는 variant가 없습니다.</div>}

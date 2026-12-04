@@ -5,6 +5,7 @@ import { CAMERA_LABEL, KPI_SET, MODE_LABEL, cameraOf, kpiLabel, recordingMode, s
 import { Icon } from './Icons'
 import { useAsync } from '../lib/route'
 import { canonicalOf, projectText, type ProjectInfo } from '../lib/projects'
+import { ErrorState } from './StatusViews'
 
 const PIN_KEY = 'sdb.pinned'
 const RECENT_KEY = 'sdb.recent'
@@ -183,7 +184,7 @@ export function Picker({ open, onClose, catalog: allCatalog, projects = [], scen
         </div>
         <div style={{ overflowY: 'auto', flexGrow: 1 }}>
           {variantsQ.loading && <div className="empty">불러오는 중…</div>}
-          {variantsQ.error && <div className="err">{variantsQ.error}</div>}
+          {variantsQ.error && <ErrorState error={variantsQ.error} retry={variantsQ.retry} />}
           {quick.length > 0 && <div className="section-label">PINNED · 최근</div>}
           {quick.map((r, i) => <Row key={`q-${r.variant_id}`} r={r} active={i === active} pinned={pins.includes(`${scenario}::${r.variant_id}`)} onPin={pinToggle} onPick={pick} />)}
           <div className="section-label">

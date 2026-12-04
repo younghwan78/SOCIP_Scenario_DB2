@@ -7,6 +7,7 @@ import { Card } from './ui/Card'
 import { Hint } from './Hint'
 import { pressRow } from '../lib/pressable'
 import { num } from '../lib/format'
+import { ErrorState } from './StatusViews'
 
 /** Time share stacked by frequency (colour = fraction of fmax: light low → dark near fmax). */
 export function ResidencyStrip({ bins, fmax, width = 220, height = 12 }: { bins: ResBin[]; fmax?: number | null; width?: number; height?: number }) {
@@ -147,7 +148,8 @@ export function ClockResidencyCard({ view, cpuLink }: { view: ClockView; cpuLink
 export function ClockCompareCard({ scenarioId, selectedId, onPick }: { scenarioId?: string; selectedId?: string; onPick: (id: string) => void }) {
   const rows = useAsync(() => clockApi.rows(scenarioId), [scenarioId])
   const data = rows.data ?? []
-  if (rows.error) return <div className="err">{rows.error}</div>
+  if (rows.error) return <ErrorState error={rows.error} retry={rows.retry} what="Clock residency" />
+  // optional card: nothing while loading or empty (no flash of a busy line for scenarios without clock captures)
   if (data.length < 1) return null
   const domains: { key: string; label: string; fmax: number | null }[] = []
   for (const r of data) for (const d of r.domains) {

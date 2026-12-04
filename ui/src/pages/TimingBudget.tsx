@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Kpi, KpiRow } from '../components/ui/Kpi'
+import { UndoBar } from '../components/ui/UndoBar'
+import { useUndoStack } from '../lib/undo'
 import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { UiRule } from '../lib/uiRules'
 import type { Ctx } from '../App'
@@ -30,6 +32,9 @@ import { num } from '../lib/format'
 
 const SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
 
+/** URL params that are model conditions (frames is only the timeline view) */
+const COND_KEYS = ['stat', 'eis', 'scale', 'cpu', 'tp', 'margin', 'warmup', 'cfg', 'dvo', 'mref', 'min', 'pp']
+
 export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
   const { scenario, variant } = ctx
   const statistic = statisticOf(ctx.params.stat)
@@ -47,6 +52,9 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
   const frames = [6, 12, 20].includes(Number(ctx.params.frames)) ? Number(ctx.params.frames) : 20
   const warmup = [0, 1, 2, 4].includes(Number(ctx.params.warmup)) ? Number(ctx.params.warmup) : 0
   const set = (k: string, v: string | undefined) => ctx.navigate(undefined, { [k]: v }, true)
+  // D-7: the model conditions kept in the URL (replace, so the browser back button does not step through them) can be undone
+  const urlCond = Object.fromEntries(COND_KEYS.map((k) => [k, ctx.params[k]]))
+  const condUndo = useUndoStack(urlCond, (v) => ctx.navigate(undefined, v, true))
   const sp = useSimProfiles(ctx.project, ctx.params.cfg)
   const cfg = sp.ref
   const prof = effectiveProfile(sp.profiles, cfg, sp.basis)
@@ -122,6 +130,7 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
           onOpenPredictions={() => ctx.navigate('predictions', { sf: scenario })} />
           : <span className="faint cond-empty">예측 조건</span>}>
       <div className="toolbar" style={{ flexWrap: 'wrap', gap: 14 }}>
+        <UndoBar {...condUndo} what="조건 변경" />
         <span title={STAT_TIP}><Seg label="SW 통계" value={statistic} options={[['mean', 'mean (기본)'], ['max', 'max']]} onPick={(v) => set('stat', v === DEFAULT_STATISTIC ? undefined : v)} /></span>
         <Seg label="EIS" value={eis} options={[['auto', `auto${r ? (r.eis.auto ? ' (ON)' : ' (OFF)') : ''}`], ['on', 'ON'], ['off', 'OFF']]} onPick={(v) => set('eis', v === 'auto' ? undefined : v)} />
         <Seg label="차기 SW 증가" value={String(scale)} options={[...new Set([...SCALES, scale])].sort((a, b) => a - b).map((s) => [String(s), `×${Number.isInteger(s) ? num(s, 1) : s}`])} onPick={(v) => set('scale', v === '1' ? undefined : v)} />

@@ -8,6 +8,7 @@ import { ipSummary, libraryApi, range, type IpRow, type SensorCatalogRow, type S
 import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/DataTable'
 import { num } from '../lib/format'
+import { Busy, ErrorState } from '../components/StatusViews'
 
 const TABS = [['ip', 'IP'], ['dvfs', 'DVFS'], ['comp', 'Compression'], ['sensor', 'Sensor'], ['sw', 'SW timing']] as const
 type Tab = (typeof TABS)[number][0]
@@ -46,7 +47,8 @@ function IpTab({ ctx }: { ctx: Ctx }) {
     { key: 'src', label: '출처', width: 140, sort: (r) => ipSummary(r).source, render: (r) => <span className="badge">{ipSummary(r).source}</span> },
   ]
   return <div className="tb-grid">
-    {q.error && <div className="err">{q.error}</div>}
+    {q.error && <ErrorState error={q.error} retry={q.retry} />}
+    {q.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     <Card id="lib-ip" title={`IP catalog (${rows.length})`} note="행 클릭 = 상세" defaultWide minHeight={200}>
       <div className="table-x"><DataTable id="lib.ip" tools columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => ctx.navigate(undefined, { sel: r.id }, true)} rowClass={(r) => (r.id === sel?.id ? 'selected' : '')} defaultSort={{ key: 'cat', dir: 1 }} /></div>
     </Card>
@@ -68,7 +70,8 @@ function DvfsTab({ ctx }: { ctx: Ctx }) {
   const asvs = useMemo(() => [...new Set(levels.flatMap((l) => Object.keys(l.voltages)))].sort((a, b) => Number(a) - Number(b)), [levels])
   const note = t?.source && typeof t.source === 'object' ? String((t.source as Record<string, unknown>).note ?? '') : ''
   return <div className="tb-grid">
-    {q.error && <div className="err">{q.error}</div>}
+    {q.error && <ErrorState error={q.error} retry={q.retry} />}
+    {q.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     {!tables.length && q.data && <div className="empty">DVFS table 없음</div>}
     {t && <Card id="lib-dvfs" title="DVFS table" note={`${t.soc_ref} · v${t.dvfs_version}${t.evt_hint ? ` · ${t.evt_hint}` : ''}`} defaultWide
       actions={<select className="input" value={t.id} onChange={(e) => ctx.navigate(undefined, { sel: e.target.value, dom: undefined }, true)} aria-label="DVFS table">{tables.map((x) => <option key={x.id} value={x.id}>{x.id}</option>)}</select>}>
@@ -87,7 +90,8 @@ function DvfsTab({ ctx }: { ctx: Ctx }) {
 function CompTab() {
   const q = useAsync(() => libraryApi.socs(), [])
   return <div className="tb-grid">
-    {q.error && <div className="err">{q.error}</div>}
+    {q.error && <ErrorState error={q.error} retry={q.retry} />}
+    {q.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     {(q.data?.items ?? []).map((s) => (
       <Card key={s.id} id={`lib-comp-${s.id}`} title={`${s.id} compression modes`} note={`${s.process_node ?? ''} · ${s.memory_type ?? ''}`}>
         <table className="tb-mini-table" style={{ width: '100%' }}>
@@ -111,7 +115,8 @@ function SensorTab({ ctx }: { ctx: Ctx }) {
     { key: 'experiment', label: '현재 scenario 실험', width: 180, render: (r) => <a href={`${experimentHref('whatif', { project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant })}&whatif_target=sensor_mode&whatif_catalog=${encodeURIComponent(r.id)}`}>센서 교체 지원 확인 →</a> },
   ]
   return <div className="tb-grid">
-    {c.error && <div className="err">{c.error}</div>}
+    {c.error && <ErrorState error={c.error} retry={c.retry} />}
+    {c.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     <Card id="lib-sensor" title={`Sensor catalog (${c.data?.total ?? 0})`} note="board별 DT mode set">
       <div className="table-x"><DataTable id="lib.sensor" tools columns={cols} rows={c.data?.items ?? []} rowKey={(r) => r.id} defaultSort={{ key: 'sensor', dir: 1 }} /></div>
     </Card>
@@ -159,7 +164,8 @@ function SwTab({ ctx }: { ctx: Ctx }) {
       <button className={!all ? 'on' : ''} onClick={() => ctx.navigate(undefined, { all: undefined }, true)}>현재 scenario</button>
       <button className={all ? 'on' : ''} onClick={() => ctx.navigate(undefined, { all: '1' }, true)}>전체</button>
     </div>
-    {q.error && <div className="err">{q.error}</div>}
+    {q.error && <ErrorState error={q.error} retry={q.retry} />}
+    {q.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     <Card id="lib-sw" title={`SW timing 가정 (${q.data?.tasks.length ?? 0})`} note="variant 간 범위 · Timing Budget·조합 탐색 입력" defaultWide>
       <div className="table-x"><DataTable id="lib.sw" tools columns={cols} rows={q.data?.tasks ?? []} rowKey={(r) => `${r.scenario_id}:${r.task}`} defaultSort={{ key: 'max', dir: -1 }} /></div>
     </Card>
@@ -180,7 +186,8 @@ function SwSetsCard({ scenario, variant }: { scenario: string; variant: string }
   const f = (x?: number | null) => (x == null ? '—' : num(x, 2))
   return <Card id="lib-sw-sets" title={`SW timing set 비교 · ${variant}`} defaultWide
     note="정의값(assumed)은 사용 값의 hash로, 실측은 SW build · SoC별로 구분 (SW profile 이름만으로는 timing이 같다는 보장 없음) · Δ = 정의 mean 대비">
-    {q.error && <div className="err">{q.error}</div>}
+    {q.error && <ErrorState error={q.error} retry={q.retry} />}
+    {q.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     {q.data && !q.data.tasks.length && <div className="empty">이 variant에는 SW timing 정의 · 실측이 없습니다.</div>}
     {q.data && q.data.tasks.length > 0 && <div className="table-x"><table className="tb-mini-table" style={{ width: '100%' }}>
       <thead><tr><th>task</th>{sets.map((s) => <th key={s.id} title={[s.sw_ref ?? '정의값', s.value_source?.join(', '), s.evidence ? `evidence ${s.evidence}` : null, s.latest ? `최근 ${s.latest}` : null].filter(Boolean).join(' · ')}>

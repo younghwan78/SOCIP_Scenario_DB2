@@ -25,7 +25,7 @@ import type { Ctx as AppCtx } from '../App'
 import { RecomputePanel } from '../components/RecomputePanel'
 import { BasisPanel } from '../components/BasisPanel'
 import { PredictionCollaboration } from '../components/PredictionCollaboration'
-import { Busy } from '../components/StatusViews'
+import { Busy, ErrorState } from '../components/StatusViews'
 import { Hint } from '../components/Hint'
 import { pressRow } from '../lib/pressable'
 import { num } from '../lib/format'
@@ -135,7 +135,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
         onDone={() => setTick((t) => t + 1)} onClose={() => ctx.navigate(undefined, { bp: undefined }, true)} />}
       {ctx.params.rc && <RecomputePanel key={`${ctx.project}:${sf ?? ''}:${ctx.params.pp ?? ''}`} rows={rows} staleIds={new Set(stale.keys())} params={ppQ.data ?? []} initialParams={ctx.params.pp}
         onDone={() => setTick((t) => t + 1)} onClose={() => ctx.navigate(undefined, { rc: undefined, pp: undefined }, true)} />}
-      {q.error && <div className="err">{q.error}</div>}
+      {q.error && <ErrorState error={q.error} retry={q.retry} />}
       {q.loading && <Busy label="예측 현황 불러오는 중" skeleton="table" />}
       {q.data && !rows.length && <div className="empty">등록된 예측이 없습니다. Timing Budget에서 조건을 정해 “예측으로 등록”하거나 조합 탐색에서 “최저 power 조합 전체 등록”을 실행하세요.</div>}
       {rows.length > 0 && (notExplored > 0 || firstReg === rows.length) && <div className="lib-note warn">
@@ -198,7 +198,7 @@ function ChangeCard({ row }: { row: BoardRow }) {
   return <>
     <Card id="pr-change" title={`${short(row.variant_id)} — 변경 원인`} note="CPU(SW) · IP workload/DVFS 전압(LMDI) · BW traffic · compression" defaultWide>
       {!oldId && <div className="empty">비교할 이전 등록이 없습니다 (첫 등록).</div>}
-      {c.error && <div className="err">{c.error}</div>}
+      {c.error && <ErrorState error={c.error} retry={c.retry} />}
       {a && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(240px,1fr)', gap: 16 }}>
         <Waterfall a={a} />
         <div style={{ display: 'grid', gap: 8, alignContent: 'start', fontSize: 'var(--fs-body)' }}>

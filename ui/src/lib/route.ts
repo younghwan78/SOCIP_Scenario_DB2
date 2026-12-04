@@ -63,18 +63,24 @@ export function useRoute(): [Route, (next: NavTarget, replace?: boolean) => void
   return [route, navigate]
 }
 
-export function useAsync<T>(fn: (signal: AbortSignal) => Promise<T>, deps: unknown[]): { data: T | undefined; error: string | undefined; loading: boolean } {
-  const pending = { data: undefined, error: undefined, loading: true }
-  const [state, setState] = useState<{ data: T | undefined; error: string | undefined; loading: boolean; deps: unknown[] }>({ ...pending, deps })
+export interface AsyncState<T> { data: T | undefined; error: string | undefined; loading: boolean; retry: () => void }
+
+/** An async read tied to `deps`. `retry` runs it again with the same deps (the error state's "다시 시도", D-7). */
+export function useAsync<T>(fn: (signal: AbortSignal) => Promise<T>, deps: unknown[]): AsyncState<T> {
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => setAttempt((n) => n + 1), [])
+  const key = [...deps, attempt]
+  const [state, setState] = useState<{ data: T | undefined; error: string | undefined; loading: boolean; deps: unknown[]; retry: () => void }>(
+    { data: undefined, error: undefined, loading: true, deps: key, retry })
   useEffect(() => {
     let alive = true
     const controller = new AbortController()
-    setState({ ...pending, deps })
-    Promise.resolve().then(() => withReadSignal(controller.signal, () => fn(controller.signal))).then((data) => { if (alive) setState({ data, error: undefined, loading: false, deps }) })
-      .catch((e: unknown) => { if (alive) setState({ data: undefined, error: e instanceof Error ? e.message : String(e), loading: false, deps }) })
+    setState({ data: undefined, error: undefined, loading: true, deps: key, retry })
+    Promise.resolve().then(() => withReadSignal(controller.signal, () => fn(controller.signal))).then((data) => { if (alive) setState({ data, error: undefined, loading: false, deps: key, retry }) })
+      .catch((e: unknown) => { if (alive) setState({ data: undefined, error: e instanceof Error ? e.message : String(e), loading: false, deps: key, retry }) })
     return () => { alive = false; controller.abort() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
+  }, key)
   // Hide the old result during the render before the new effect runs as well.
-  return deps.length === state.deps.length && deps.every((v, i) => Object.is(v, state.deps[i])) ? state : pending
+  return key.length === state.deps.length && key.every((v, i) => Object.is(v, state.deps[i])) ? state : { data: undefined, error: undefined, loading: true, retry }
 }

@@ -30,6 +30,7 @@ import { CpuScopeSelect } from '../components/CpuScope'
 import { RtChainCard } from '../components/RtChain'
 import { SLACK_TIER_LABEL, schedText, slackVerdict, slackVerdictNote, type TaskSched } from '../lib/rebalance'
 import { CpuRunError, useProfileFps } from '../components/CpuRunError'
+import { Busy, ErrorState } from '../components/StatusViews'
 
 type TaskEdit = { sweep: string[] | null; threads: string; budget: string; growth: string }
 type Adv = { freqMargin: string; fitsMargin: string; utilModel: '' | 'util_est' | 'pelt_avg'; halflife: string; boost: '' | 'on' | 'off'; emStatic: '' | 'on' | 'off' }
@@ -327,7 +328,8 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
         staleNote={groupsPending ? `조건 변경됨 · 저장된 cgroup ${currentRb!.co_move.length}개 미반영 (새 profile의 첫 계산은 cgroup 없이)` : undefined}
         canRun={!!profile && !!target && (mode === 'sweep' || pool.length >= 2)} onRun={() => void run()} onStop={analysis.stop} />
       </div>
-      {inputs.error && <div className="err">{inputs.error}</div>}
+      {inputs.error && <ErrorState error={inputs.error} retry={inputs.retry} />}
+      {inputs.loading && <Busy label="CPU 입력 (profile · topology) 불러오는 중" />}
       {inputs.data && (!inputs.data.profiles.length || !inputs.data.topologies.length) && <div className="lib-note warn">
         sweep에 필요한 입력이 없습니다 — 측정 CPU profile <b>{inputs.data.profiles.length}건</b> · CPU topology(power_model_params) <b>{inputs.data.topologies.length}건</b>.
         {!inputs.data.profiles.length && <> task별 cycle · thread를 담은 CPU profile을 측정 evidence로 import하세요 (docs/guides/measurement/cpu-profile-import-ko.md, 예시: examples/measurement-import/cpu-profile-sample/).</>}

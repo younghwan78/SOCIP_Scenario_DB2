@@ -11,6 +11,7 @@ import { ReportToc, frameDocument, readSections } from '../components/ReportToc'
 import { stripCommonPrefix } from '../lib/idLabels'
 import { pressRow } from '../lib/pressable'
 import { num } from '../lib/format'
+import { Busy, ErrorState } from '../components/StatusViews'
 
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [tick, setTick] = useState(0)
@@ -125,7 +126,8 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
         <button className="btn" onClick={() => setReview(null)}>취소</button>
       </div>}
       {cur?.review && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>최근 검토: {cur.review.status} · {cur.review.reviewer ?? cur.review.by ?? '—'} · {cur.review.at.slice(0, 16).replace('T', ' ')}{cur.review.note ? ` — ${cur.review.note}` : ''}{(cur.review_count ?? 0) > 1 ? ` (이력 ${cur.review_count}건)` : ''}</div>}
-      {list.error && <div className="err">{list.error}</div>}
+      {list.error && <ErrorState error={list.error} retry={list.retry} />}
+      {list.loading && !kept.current && <Busy label="보고서 목록 불러오는 중" skeleton="lines" />}
       {reports && !reports.length && <div className="empty">보고서가 없습니다. “과제 보고서 생성”을 누르거나 조합 탐색 run에서 “검토 보고서 생성”을 실행하세요.</div>}
       {reports && reports.length > 0 && !cur && <div className="empty">이 과제의 보고서가 없습니다{others.length ? ` (다른 과제 ${others.length}건은 목록의 “다른 과제”에서 열 수 있음)` : ''}. “과제 보고서 생성”을 누르세요.</div>}
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}

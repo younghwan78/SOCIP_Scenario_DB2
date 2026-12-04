@@ -16,7 +16,7 @@ import { canonicalOf, formatItems } from '../lib/projects'
 import { archApi, type BoardRow, type FreshRow } from '../lib/archExplore'
 import { calibrationApi } from '../lib/calibration'
 import { fmt, verdictChip } from '../lib/timingBudget'
-import { Busy } from '../components/StatusViews'
+import { Busy, ErrorState } from '../components/StatusViews'
 
 /** MAT-02: per variant — registered prediction, its timing verdict and how trustworthy it is (measured / stale). */
 export interface PredCell { row: BoardRow | null; fresh: FreshRow | null; measured: number | null }
@@ -140,7 +140,7 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
         {grouped && <><button className="btn" onClick={() => setOpen(new Set(groups.map(([g]) => g)))}>모두 펼치기</button>
         <button className="btn" onClick={() => setOpen(new Set())}>모두 접기</button></>}
       </div>} main={<>
-      {q.error && <div className="err">{q.error}</div>}
+      {q.error && <ErrorState error={q.error} retry={q.retry} />}
       <div className="panel table-scroll" style={{ flexGrow: 1 }}>
         {grouped ? <DataTable id="matrix" columns={columns} groups={tableGroups.filter((g) => g.rows.length || (!search && !load && !provFilter))} rowKey={(r) => `${r.scenario_id}::${r.variant_id}`}
           rowClass={(r) => (r.variant_id === refs.get(r.scenario_id)?.id ? 'sel' : '')} pinTop={(r) => r.variant_id === refs.get(r.scenario_id)?.id} />

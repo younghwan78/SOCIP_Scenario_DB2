@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useUndoStack } from '../lib/undo'
+import { UndoBar } from '../components/ui/UndoBar'
 import type { Ctx } from '../App'
 import { api, ApiError } from '../lib/api'
 import { projectText } from '../lib/projects'
@@ -13,6 +15,7 @@ import { readExperimentContext, updateExperimentContext } from '../lib/experimen
 import { WhatIfSweep } from '../components/WhatIfSweep'
 import { notify } from '../lib/status'
 import { num } from '../lib/format'
+import { ErrorState } from '../components/StatusViews'
 
 const ASK_FALLBACK: { ask: AskKind; label: string; description: string }[] = [
   { ask: 'what_if', label: '조건 바꿔보기', description: 'DVFS level · IP clock · 크기 · FPS를 바꾸면 timing · 전력 · BW가 어떻게 되나' },
@@ -128,6 +131,8 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
   /** Builder edits keep the last answer on screen but mark it as not matching the conditions any more. */
   const edited = () => { generation.current++; setDirty(true); setRequest(null); loadedExpected.current = null }
   const updateChanges = (next: WhatIfChange[]) => { edited(); setChanges(next); updateExperimentContext(scope, { changes: next, ...modelSettings }) }
+  // D-7: every change of the lever list (edits, loaded candidates, applied answers) can be undone; undo re-applies through updateChanges
+  const changeUndo = useUndoStack(changes, updateChanges)
   const ask = (payload: Omit<AskRequest, keyof WhatIfScope>, label: string) => run(async (active) => {
     const expected = loadedExpected.current ?? (t?.analysis_hash ? { expected_baseline_hash: t.baseline_hash, expected_analysis_hash: t.analysis_hash } : {})
     const settings = modelSettings.comparison === 'fixed_opp' && payload.ask !== 'what_if' ? { ...modelSettings, comparison: undefined } : modelSettings
@@ -198,7 +203,7 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
     {restored?.changes.length ? <p className="faint">이 탭에서 작업하던 조건을 복원했습니다. 현재 기준으로 계산한 뒤 비교하세요.</p> : null}
     <div className="tb-grid">
       <Card id="wi-build" title="② 무엇을 알고 싶나요" note="질문 종류와 조건을 고르면 Timing Budget 엔진으로 계산해 답합니다" defaultWide>
-        {targetsQ.error && <div className="err">{targetsQ.error}</div>}
+        {targetsQ.error && <ErrorState error={targetsQ.error} retry={targetsQ.retry} />}
         {llm ? <div className="wi-nl">
           <label className="collab-form">자연어 질문 <span className="badge v-na">사내 LLM{t?.llm?.model ? ` · ${t.llm.model}` : ''}</span>
             <textarea className="input" aria-label="자연어 질문" rows={2} maxLength={2000} value={query} onChange={(e) => setQuery(e.target.value)}
@@ -226,6 +231,7 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
             {suggested.length >= 2 && <button className="btn tb-mini" disabled={busy} title={suggested.map(describeChange).join('\n')} onClick={() => updateChanges(suggested)}>추천 레버 담기 ({suggested.length})</button>}
             <span className="faint">{changes.length < 2 ? '레버를 2개 이상 담으세요.' : combineMode === 'factorial' && changes.length > 5 ? '모든 조합은 레버 5개까지입니다.' : `#1~#${changes.length} 레버로 계산합니다.`}</span>
           </div>}
+          <UndoBar {...changeUndo} what="레버 목록 변경" />
           {changes.map((change, index) => <ChangeEditor key={index} index={askKind === 'combine' ? index + 1 : undefined} change={change} kinds={kinds} targets={t} disabled={busy}
             onChange={(next) => updateChanges(changes.map((row, at) => at === index ? next : row))} onRemove={() => updateChanges(changes.filter((_, at) => at !== index))} />)}
           {!changes.length && <p className="faint">{askKind === 'combine' ? '비교할 레버를 담으세요. 예: Power option(L0 skip) · Previous DMA 2 frame · DVFS −1.' : '바꿀 조건을 추가하세요. 예: + DVFS level → INTCAM → 한 단계 낮은 level.'}</p>}

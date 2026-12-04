@@ -10,6 +10,7 @@ import { libraryApi } from '../lib/library'
 import { fmt } from '../lib/timingBudget'
 import { Hint } from './Hint'
 import { pressRow } from '../lib/pressable'
+import { ErrorState } from './StatusViews'
 
 const STATUS: Record<ModelBasis['status'], string> = { active: 'v-ok', draft: 'v-warn', retired: '' }
 
@@ -64,7 +65,7 @@ function BasisBody({ project, socRef, onDone, onClose }: Props) {
       <button disabled={busy} className="btn tb-mini" onClick={onClose}>닫기</button>
     </div>
     {err && <div className="err" style={{ margin: '6px 0' }}>{err}</div>}
-    {q.error && <div className="err">{q.error}</div>}
+    {q.error && <ErrorState error={q.error} retry={q.retry} />}
     {form && <div className="lib-note" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <span className="faint">{active ? `${active.code}에서 바꿀 항목만 고르세요` : '첫 기준'}</span>
       <label>설정 profile <select className="input" value={form.cfg} onChange={(e) => setForm({ ...form, cfg: e.target.value })}>

@@ -32,7 +32,7 @@ import { SectionNav } from '../components/SectionNav'
 import { CpuDiffView } from '../components/CpuDiff'
 import { pickCpuSide, storedCpuPower } from '../lib/cpuDiff'
 import { CAT_LABEL, CONDITION_LABEL, calibrationApi, type Category, type MeasDetail } from '../lib/calibration'
-import { Busy } from '../components/StatusViews'
+import { Busy, ErrorState } from '../components/StatusViews'
 import { num as fnum } from '../lib/format'
 
 /** A column whose trace detail failed (deleted evidence, 404): shown as that column's error. */
@@ -436,7 +436,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
       </div>} main={<>
       <CandidateReview scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} />
       {ids.length < 2 && <div className="empty panel fit">비교하려면 2개 이상 추가하세요. 과제 · scenario가 달라도 됩니다 — Ctrl K에서 과제/scenario를 바꾼 뒤 Shift+Enter, 또는 Scenario Matrix에서 여러 행 선택.</div>}
-      {variantsQ.error && <div className="err">{variantsQ.error}</div>}
+      {variantsQ.error && <ErrorState error={variantsQ.error} retry={variantsQ.retry} />}
       {missing.length > 0 && <div className="err">DB에 없는 항목: {missing.join(', ')}</div>}
       {analysis}
       {[viewsQ.error, detailsQ.error, evQ.error, traceQ.error, ...traceErrors].filter(Boolean).map((error, i) => <div className="err" key={i}>{error}</div>)}
@@ -448,7 +448,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
         <div className="panel-head"><h2>예측 vs 실측 · {itemLbl[pmTarget.i]?.full}</h2>
           <span className={`badge src-${evidenceSource(pmTarget.meas!)}`}>{evidenceSource(pmTarget.meas!)}</span>
           <span className="muted" style={{ fontSize: 'var(--fs-caption)' }}>{pmTarget.sim!.id} ↔ {pmTarget.meas!.id}</span></div>
-        {pmQ.error && <div className="err">{pmQ.error}</div>}
+        {pmQ.error && <ErrorState error={pmQ.error} retry={pmQ.retry} />}
         {pmQ.data && <PredMeasGroups detail={pmQ.data} simId={pmTarget.sim!.id}
           href={`#/calibration?scenario=${encodeURIComponent(cItems[pmTarget.i].scenario)}&variant=${encodeURIComponent(cItems[pmTarget.i].variant)}&m=${encodeURIComponent(pmTarget.meas!.id)}&real=0&caps=1`} />}
       </> }] : undefined} />

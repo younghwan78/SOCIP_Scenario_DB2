@@ -27,7 +27,7 @@ import { ProfileSelect } from '../components/ProfileSelect'
 import { useSimProfiles } from '../lib/simProfile'
 import { notify } from '../lib/status'
 import { Hint } from '../components/Hint'
-import { Busy } from '../components/StatusViews'
+import { Busy, ErrorState } from '../components/StatusViews'
 import { pressRow } from '../lib/pressable'
 import { num } from '../lib/format'
 
@@ -81,7 +81,7 @@ export function ExplorePage({ ctx }: { ctx: Ctx }) {
         <a className="btn" href="#/reports">검토 보고서 →</a>
       </div>
       {showForm && <RunForm ctx={ctx} onDone={(r) => { setTick((t) => t + 1); setShowForm(false); pick(r.id) }} />}
-      {runQ.error && <div className="err">{runQ.error}</div>}
+      {runQ.error && <ErrorState error={runQ.error} retry={runQ.retry} />}
       {runQ.loading && runId && <Busy label="조합 탐색 run 불러오는 중" subject={runId} skeleton="table" />}
       {runQ.data && <RunView key={runQ.data.id} run={runQ.data} ctx={ctx} />}
       {!runId && !showForm && <div className="empty">탐색 run을 선택하거나 새 탐색을 실행하세요.</div>}
