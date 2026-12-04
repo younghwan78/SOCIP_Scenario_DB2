@@ -31,3 +31,11 @@
 .ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-2); }
 .ds-swatch { display: grid; grid-template-columns: 28px 1fr; column-gap: var(--sp-2); align-items: center; }
 .ds-swatch .ds-chip { grid-row: span 2; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); }
+
+/* D-10 card export menu (Card header, only when the body holds a table or a chart) */
+.card-export { position: relative; display: inline-block; }
+.card-export > summary { list-style: none; }
+.card-export > summary::-webkit-details-marker { display: none; }
+.card-export-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; display: grid; gap: var(--sp-1); min-width: 132px;
+  padding: var(--sp-2); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 36, 48, .14); }
+.card-export-menu .btn { text-align: left; white-space: nowrap; }

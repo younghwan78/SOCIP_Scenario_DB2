@@ -12,6 +12,7 @@ import { stripCommonPrefix } from '../lib/idLabels'
 import { pressRow } from '../lib/pressable'
 import { num } from '../lib/format'
 import { Busy, ErrorState } from '../components/StatusViews'
+import { ReportSnapshotPanel } from '../components/ReportSnapshot'
 
 export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [tick, setTick] = useState(0)
@@ -44,6 +45,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
   // U16/R14: publishing records who reviewed it and why; going back to draft is one click
   const [review, setReview] = useState<{ reviewer: string; note: string; acknowledge_gaps?: boolean } | null>(null)
   const [showStale, setShowStale] = useState(false)
+  const [showSnap, setShowSnap] = useState(false) // R-3 · R-4: loads the snapshot only when opened
   const frame = useRef<HTMLIFrameElement>(null)
   const [frameDoc, setFrameDoc] = useState<Document | null>(null)   // R-1: the loaded report, for its table of contents
   useEffect(() => { setReview(null); setMsg(undefined); setShowStale(false); setFrameDoc(null) }, [id]) // a review draft belongs to one report
@@ -105,6 +107,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
           <button className="btn" disabled={busy} onClick={() => regenerate(cur)} title={cur.scope === 'project' ? '과제의 현재 예측으로 새 snapshot 생성 (risk register 갱신)' : '같은 run과 해당 run에서 등록한 현재 예측으로 새 snapshot 생성'}>재생성</button>
           <a className="btn" href={archApi.reportXlsxUrl(cur.id)} title="보고서 표를 sheet별로 (수치 원본)">XLSX</a>
           <a className="btn" href={archApi.reportPackageUrl(cur.id)} title="고정 본문 + cover(검토 상태·검토자·이력) + manifest(입력 hash·measurement ID·생략 건수) — 오프라인 보관용">검토본 ZIP</a>
+          <button className="btn" aria-pressed={showSnap} onClick={() => setShowSnap((v) => !v)}>variant 표 · 보고서 비교</button>
           <button className="btn" onClick={printPdf} title="인쇄 대화상자에서 'PDF로 저장' 선택 · A4 가로">PDF</button>
           <a className="btn primary" href={archApi.reportHtmlUrl(cur.id)} target="_blank" rel="noreferrer">HTML 열기 / 저장</a>
         </>}
@@ -133,6 +136,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}
       {cur && cur.project_ref !== ctx.project && <div className="lib-note warn">선택한 보고서는 다른 과제({cur.project_ref ?? '미정'})의 보고서입니다.</div>}
       {cur && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
+      {cur && showSnap && <ReportSnapshotPanel report={cur} reports={reports ?? []} ctx={ctx} />}
       {cur && <section className={`panel rpt-view${withToc ? ' with-toc' : ''}`}>
         <ReportToc doc={frameDoc} />
         <iframe ref={frame} key={cur.id} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)}

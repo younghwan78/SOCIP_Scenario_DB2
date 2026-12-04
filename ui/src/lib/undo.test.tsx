@@ -8,7 +8,7 @@ import { UndoBar } from '../components/ui/UndoBar'
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 it('stacks: record clears redo, back / forward swap the current value, the history is bounded', () => {
-  let s = record({ past: [], future: [] }, 'a')
+  let s = record<string>({ past: [], future: [] }, 'a')
   s = record(s, 'b')
   const back = stepBack(s, 'c')!
   expect(back.value).toBe('b')

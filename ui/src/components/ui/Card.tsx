@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { usePref } from '../Layout'
 import { OPEN_CARD_EVENT } from '../SectionNav' // (its CSS also styles the fold control)
+import { ExportMenu, useExportable } from './ExportMenu'
+import './ui.css'
 
 /** Resizable card: drag the bottom-right corner for height, toggle full width, fold to the header row (V-11, kept
  * per card). Charts follow the body width. */
@@ -23,6 +25,9 @@ export function Card({ id, title, note, children, actions, defaultWide = false, 
   const bodyId = useId()
   const ref = useRef<HTMLElement>(null)
   const [showHelp, setShowHelp] = useState(false)
+  // D-10: table copy / CSV and chart SVG / PNG when the body holds one (never on the unfoldable ④ card or in frozen areas)
+  const body = useRef<HTMLDivElement>(null)
+  const found = useExportable(body, foldable)
   // SectionNav opens a folded card it jumps to, before it measures where to scroll
   useEffect(() => {
     const el = ref.current
@@ -49,12 +54,13 @@ export function Card({ id, title, note, children, actions, defaultWide = false, 
         {note && <span className="faint tb-note">{note}</span>}
         <span className="grow" />
         {actions}
+        <ExportMenu body={body} name={name} found={found} />
         {height !== null && !folded && <button className="btn tb-mini" onClick={resetHeight} title="높이를 기본(내용 크기)으로" aria-label="높이 초기화">↕</button>}
         <button className="btn tb-mini wide-toggle" onClick={() => setWide((w) => !w)} title={wide ? '반폭으로' : '전체 폭으로'} aria-label={wide ? '반폭으로' : '전체 폭으로'}>{wide ? '⇤⇥' : '⇔'}</button>
       </div>
       {help && showHelp && !folded && <div className="help-panel">{help}</div>}
       {/* folded: the body stays mounted (sort, selection and scroll inside it are kept), only hidden */}
-      <div id={foldable ? bodyId : undefined} className="tb-card-body" hidden={folded}>{children}</div>
+      <div ref={body} id={foldable ? bodyId : undefined} className="tb-card-body" hidden={folded}>{children}</div>
     </section>
   )
 }
