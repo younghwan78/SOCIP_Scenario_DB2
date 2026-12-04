@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { Ctx } from '../App'
 import { isReRegistration, splitChanges, SAME_VALUE_MW } from '../lib/predChange'
 import { ExperimentEntry } from '../components/CandidateReview'
@@ -120,7 +121,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
         <label className="faint" style={{ fontSize: 12, display: 'inline-flex', gap: 6, alignItems: 'center' }} title="고객 성능·발열 scenario의 power 목표 (모든 행에 같은 값). 비우면 상대 비교만. URL에 남아 공유 가능">
           {refs?.policy.power_reference ? '목표 (전과제 값 없는 variant)' : '목표 power'} <input className="input" type="number" min={0} step={10} style={{ width: 80, padding: '3px 6px' }} value={targetRaw} placeholder="mW"
             onChange={(e) => { setTargetPref(e.target.value); ctx.navigate(undefined, { target: e.target.value || undefined }, true) }} /> mW
-          {target && <span className="mono">({maText(target, battery)}@Vbat)</span>}</label>
+          {target && <span className="mono">({maText(target, battery)}@Vbat)</span>}</label>{target && <UiCalcBadge rule="batteryMa" />}
         <span className="faint" style={{ fontSize: 12 }}>등록: Timing Budget (variant 하나 · 조건 지정) 또는 조합 탐색 (일괄 · 최저 power 조합). 조건 열 클릭 = 그 조건으로 Timing Budget 열기.</span>
         <span className="grow" />
         {ctx.project && <button className="btn" onClick={() => ctx.navigate(undefined, { bp: ctx.params.bp ? undefined : '1' }, true)}
@@ -266,7 +267,7 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
   const LEVER: Record<string, string> = { option: 'Power option (IQ)', cpu: 'CPU (EMS · 분산)', ip: 'IP clock · mode', bw: 'BW (compression · LLC)', clock: 'Timing (SW · buffering)', measure: '실측 검증' }
   const go = (page: string | undefined, r: RiskRow['row']) => page && ctx.navigate(page as Parameters<AppCtx['navigate']>[0], page === 'timing' ? conditionParams(r) : { scenario: r.scenario_id, variant: r.variant_id })
   return (
-    <Card id="pr-risk" title="① Risk · Focus — 고객 성능/발열 목표 대비" defaultWide minHeight={200}
+    <Card id="pr-risk" title="① Risk · Focus — 고객 성능/발열 목표 대비" defaultWide minHeight={200} actions={<UiCalcBadge rule="risk" />}
       note={`성능 = fps 유지 (timing 판정 · ${refs?.policy.throughput_model === 'pipelined' ? 'pipeline buffering 기준' : 'stage 기준'}) · SW 여유 / 소비전류 = ${pr ? `전과제 대비 (≤ +${pr.tolerance_pct}% 유사)` : target ? `목표 ${target.toFixed(0)} mW (${maText(target, battery)})` : '목표 미설정 → 상대 비교'} / 신뢰도 = 실측 · sim 검증 · range · 발열은 열 모델·동등 실측 없이 PASS 판정하지 않음 (power = 대리 지표)`}>
       {pr?.source_note && <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginBottom: 4 }}>전과제 값: {pr.project_ref ?? '직접 지정'} · {pr.source_note}</div>}
       {coverage.targets !== null && <div className="faint" style={{ fontSize: 12, marginBottom: 4 }}>

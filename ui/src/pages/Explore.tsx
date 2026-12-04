@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from 'react'
+import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
 import { experimentHref } from '../lib/experimentContext'
@@ -317,7 +318,7 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
       <Card id="ax-comp-bars" title="추천 조합 Power 구성" note="CPU · CPU BW · IP · IP BW (mW) · range 카드와 같은 순서" defaultWide>
         <CompositionBars selected={ctx.params.v} onPick={choose} rows={ranked.map((v) => ({ id: variantKey(v), label: short(v.variant_id), p: v.recommended }))} />
       </Card>
-      <Card id="ax-table" title="Variant 표" note="header 클릭 = 정렬 · 행 클릭 = 조합 상세" defaultWide minHeight={260}>
+      <Card id="ax-table" title="Variant 표" note="header 클릭 = 정렬 · 행 클릭 = 조합 상세" defaultWide minHeight={260} actions={refs?.policy.power_reference ? <UiCalcBadge rule="judgePower" /> : undefined}>
         <SplitLegend />
         <div className="table-x">
           <DataTable id="arch.variants" columns={cols} rows={rows} rowKey={variantKey} onRowClick={(r) => choose(variantKey(r))} defaultSort={{ key: 'tot', dir: -1 }}

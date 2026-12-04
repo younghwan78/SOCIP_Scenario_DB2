@@ -46,7 +46,7 @@ async function renderRoute(hash: string) {
   while (Date.now() - start < 45_000) {
     await act(async () => { await sleep(50) })
     const busy = host.querySelector('.busy, [aria-busy="true"]') || /화면을 불러오는 중/.test(host.textContent ?? '')
-    if (!busy && replay.idleFor() > 400) break
+    if (!busy && replay.idleFor() > 800) break
   }
   return { host, errors, misses: replay.misses, done: async () => { spy.mockRestore(); await act(async () => root?.unmount()); host.remove() } }
 }

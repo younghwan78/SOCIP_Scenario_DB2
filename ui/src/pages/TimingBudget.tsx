@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { UiCalcBadge } from '../components/ui/UiCalcBadge'
+import type { UiRule } from '../lib/uiRules'
 import type { Ctx } from '../App'
 import { updateExperimentContext } from '../lib/experimentContext'
 import { useAsync } from '../lib/route'
@@ -200,7 +202,7 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
       '현재 조건으로 즉석 계산한 값 — 등록 예측(예측 현황)·Simulation evidence와 다를 수 있음',
     ],
   }
-  const kpis: { label: string; value: string; unit: string; note: string; bad: boolean; prov?: Prov; small?: boolean }[] = [
+  const kpis: { label: string; value: string; unit: string; note: string; bad: boolean; prov?: Prov; small?: boolean; rule?: UiRule }[] = [
     { label: `RT HW / ${pct0(1 - margin)} 예산`, value: `${fmt(st.rt.hw_ms, 2)}`, unit: `/ ${fmt(st.rt.budget_ms, 2)} ms`,
       note: rtReadout ? `sensor readout ${fmt(rtReadout, 2)} ms에 종속 · clock = readout 만족 최소 (margin 무관)` : `SW margin ${pct0(margin)} rule${Math.abs(margin - 0.25) > 1e-9 ? ' (기본 25%에서 변경)' : ''}`,
       bad: st.rt.hw_ms > st.rt.budget_ms },
@@ -211,15 +213,15 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
       bad: nrtDomains.some((d) => d.rule_mhz !== null && d.set_mhz > d.rule_mhz * 1.05), small: nrtDomains.length > 1 },
     { label: 'SW 여유 · 현재 clock', value: (['rt', 'nrt', 'post'] as const).map((s) => fmt(slack[s], 1)).join(' / '), unit: 'ms',
       note: `RT / NRT / Post — SW가 더 쓸 수 있는 시간${pipelined ? ' (NRT·Post = period − 최장 SW task)' : ' (NRT·Post = period − SW − HW)'}`,
-      bad: (['rt', 'nrt', 'post'] as const).some((s) => slack[s] < 0), small: true },
+      bad: (['rt', 'nrt', 'post'] as const).some((s) => slack[s] < 0), small: true, rule: 'stageSlack' },
     { label: 'Preview / Video 간격', value: `${fmt(iv.preview.max_ms, 2)} / ${fmt(iv.video.max_ms, 2)}`, unit: 'ms', note: iv.ok ? `목표 ${fmt(iv.target_ms, 2)} ±${fmt(iv.tolerance * 100, 1)}% ✓` : '목표 이탈', bad: !iv.ok },
-    { label: 'Power · BW', value: fmt(r.power.total_mw, 0), unit: `mW · ${maText(r.power.total_mw, battery)}@Vbat`, note: `CPU ${fmt(r.power.cpu_mw, 0)} · HW ${fmt(r.power.hw_mw, 0)} · BW ${fmt(r.power.bw_mw, 0)} · ${fmt(r.bw.total_mbs / 1000, 2)} GB/s`, bad: false, prov },
+    { label: 'Power · BW', value: fmt(r.power.total_mw, 0), unit: `mW · ${maText(r.power.total_mw, battery)}@Vbat`, note: `CPU ${fmt(r.power.cpu_mw, 0)} · HW ${fmt(r.power.hw_mw, 0)} · BW ${fmt(r.power.bw_mw, 0)} · ${fmt(r.bw.total_mbs / 1000, 2)} GB/s`, bad: false, prov, rule: 'batteryMa' },
   ]
   return <>
     <section className="tb-kpis" aria-label="요약">
       {kpis.map((k) => (
         <div key={k.label} className="panel tb-kpi">
-          <div className="faint" style={{ fontSize: 12 }}>{k.label}{k.prov && <> <ProvBadge prov={k.prov} compact /></>}</div>
+          <div className="faint" style={{ fontSize: 12 }}>{k.label}{k.prov && <> <ProvBadge prov={k.prov} compact /></>}{k.rule && <> <UiCalcBadge rule={k.rule} /></>}</div>
           <div><span className="mono" style={{ fontSize: k.small ? 16 : 20, fontWeight: 600, color: k.bad ? 'var(--del-text)' : 'var(--text)' }}>{k.value}</span> <span className="faint" style={{ fontSize: 12 }}>{k.unit}</span></div>
           <div className="faint t-caption">{k.note}</div>
         </div>

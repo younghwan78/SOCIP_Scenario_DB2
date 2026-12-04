@@ -21,7 +21,7 @@ export function maText(mw: number | null | undefined, b: Battery = DEFAULT_BATTE
   return `${signed && ma >= 0 ? '+' : ''}${v} mA`
 }
 
-export const batteryNote = (b: Battery) => `mA@Vbat = mW ÷ ${b.vbat} V ÷ ${b.eff} (PMIC 효율 근사) · ${b.source}`
+export const batteryNote = (b: Battery) => `mA@Vbat = mW ÷ ${b.vbat} V ÷ ${b.eff} (PMIC 효율 근사) · ${b.source} · 화면 계산 AP 전류 (보고서 지속 전류는 공통 소모를 더한 값)`
 
 interface ProfileRow { id: string; version?: number; run_config?: { vbat?: number | null; pmic_efficiency?: number | null } }
 

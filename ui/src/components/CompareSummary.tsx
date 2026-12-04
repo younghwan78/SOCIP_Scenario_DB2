@@ -1,4 +1,5 @@
 // Compare page: decision summary vs the reference (★) — Power / BW / Latency first.
+import { UiCalcBadge } from './ui/UiCalcBadge'
 import type { ReactNode } from 'react'
 import { useTip, type TipRow } from './ChartTip'
 import { DEFAULT_BATTERY, batteryNote, deltaMaText, maText, sameBattery, type Battery } from '../lib/battery'
@@ -182,7 +183,7 @@ export function CompareSummary({ items, metrics: given, battery = DEFAULT_BATTER
           )
         })}
       </table></div>
-      <div className="faint t-caption">▼ 개선 · ▲ 악화 · ＝ ±1% 이내 (fps는 높을수록 개선) · 출처 다름 = ★와 다른 모델·측정이라 Δ 생략 · 굵은 테두리 = 행별 최선 · hover = 절대값·Δ · {anyMixed ? '열마다 Vbat·효율이 다름 — 전류는 각 열의 과제 설정으로 환산, ΔI = 각 전류의 차' : batteryNote(bat(0))}</div>
+      <div className="faint t-caption">▼ 개선 · ▲ 악화 · ＝ ±1% 이내 (fps는 높을수록 개선) · 출처 다름 = ★와 다른 모델·측정이라 Δ 생략 · 굵은 테두리 = 행별 최선 · hover = 절대값·Δ · {anyMixed ? '열마다 Vbat·효율이 다름 — 전류는 각 열의 과제 설정으로 환산, ΔI = 각 전류의 차' : batteryNote(bat(0))} <UiCalcBadge rule="batteryMa" /></div>
     </div>
   )
 }

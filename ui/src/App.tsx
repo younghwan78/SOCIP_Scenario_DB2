@@ -62,6 +62,8 @@ const NEXT: Partial<Record<Page, { page: Page; label: string }>> = {
   explore: { page: 'reports', label: '검토 보고서' }, cpu: { page: 'explore', label: '실험: 범위 탐색' },
 }
 
+const ENV_LABEL = ((import.meta.env.VITE_ENV_LABEL as string | undefined) ?? '').trim()
+
 /** Browser tab title: "{page} · {variant} — ScenarioDB"; Home is just the product name. */
 export function pageTitle(page: Page, variant: string): string {
   if (page === 'home') return 'ScenarioDB'
@@ -172,6 +174,9 @@ export default function App() {
           <span className="brand-icon"><Icon name="db" size={22} /></span>
           {sideOpen && <span className="brand-name">ScenarioDB</span>}
         </a>
+        {/* D-1: which data this screen shows (build-time VITE_ENV_LABEL, e.g. offsite E2600 fixture); in the sidebar so
+            the page and diagram heights stay as they are */}
+        {ENV_LABEL && <div className={`env-band ${sideOpen ? '' : 'rail'}`} role="note" aria-label={`환경: ${ENV_LABEL}`}>{sideOpen ? ENV_LABEL : '환경'}</div>}
         {NAV.map((g) => (
           <div key={g.title} className="nav-group">
             {sideOpen ? <h6>{g.title}</h6> : <div className="nav-sep" />}

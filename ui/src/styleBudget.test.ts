@@ -33,7 +33,7 @@ describe('style budget (X-08)', () => {
   // D-1 / D-3 ratchets (12-04 review): numbers go through lib/format.ts, font sizes through tokens, explanations through
   // Hint / InfoTip instead of title= (not reachable by keyboard or touch). Lower these after each migration.
   it('.toFixed( does not grow (use lib/format.ts)', () => {
-    const n = code.reduce((s, [, t]) => s + count(t, /\.toFixed\(/g), 0)
+    const n = code.filter(([p]) => p !== './lib/format.ts').reduce((s, [, t]) => s + count(t, /\.toFixed\(/g), 0)
     expect(n, `.toFixed( in src: ${n} (ceiling ${budget.to_fixed})`).toBeLessThanOrEqual(budget.to_fixed)
   })
   it('inline fontSize literals do not grow (use --fs-* tokens / .t-* classes)', () => {

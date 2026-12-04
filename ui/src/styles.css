@@ -709,6 +709,8 @@ a.hd-row:hover span { color: #E8EEF0; }
 .prov-simulation { background: #E6EFF8; color: #1E4E8C; }
 .prov-measured { background: #E5F2EC; color: #1E6446; }
 .prov-synthetic { background: var(--warn-soft); color: var(--warn-text); border-color: #F0D29B; }
+/* D-1: computed in the browser with a copy of a server / report rule (UiCalcBadge) */
+.prov-uicalc { background: var(--surface); color: var(--text-2); border-color: var(--line); border-style: dashed; cursor: default; }
 .value-chip { display: inline-flex; align-items: baseline; gap: 2px; }
 .ms-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #9A9387; }
 .ms-dot.ok { background: var(--primary-strong); }
@@ -1182,3 +1184,8 @@ tr.wi-fail th, tr.wi-fail td { color: var(--del-text, #B91C1C); }
   background: var(--surface); color: var(--primary-strong); font: inherit; font-weight: 600; cursor: pointer; }
 .skip-link:focus { top: 8px; }
 main.main:focus { outline: none; }
+
+/* environment / data-source label under the brand (VITE_ENV_LABEL) */
+.env-band { margin: 2px 8px 8px; padding: 4px 8px; border-radius: 6px; border: 1px dashed var(--warn-line, #F0D29B); background: var(--warn-soft);
+  color: var(--warn-text); font-size: var(--fs-caption); font-weight: 600; line-height: 1.35; }
+.env-band.rail { margin: 2px 4px 8px; padding: 2px 0; text-align: center; font-size: var(--fs-mini); }
