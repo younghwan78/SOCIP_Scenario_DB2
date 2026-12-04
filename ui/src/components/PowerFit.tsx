@@ -7,7 +7,7 @@ import { calibrationApi, type FitCat, type PowerFit, type PowerParamsCreated } f
 import { fmt } from '../lib/timingBudget'
 import { useSimProfiles } from '../lib/simProfile'
 import { ProfileSelect } from './ProfileSelect'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 
 const CATS: FitCat[] = ['cpu', 'ip', 'bw']
 const CAT_LABEL: Record<FitCat, string> = { cpu: 'CPU (EM table · DSU · leakage)', ip: 'IP core (ip_power_scale *)', bw: 'BW (MIF · DRAM 계수)' }

@@ -7,7 +7,7 @@ import { shiftVote, type DsuPolicy } from '../lib/dsu'
 import { useTip } from './ChartTip'
 import { useWidth } from './Charts'
 import { DataTable, type Column } from './DataTable'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { CPU_HELP } from './CpuHelp'
 
 export type TaskState = 'auto' | 'exclude' | `pin:${string}`

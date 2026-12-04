@@ -5,7 +5,7 @@
 //   model fps holds and latency grows by buffered frames.
 import { fmt } from '../lib/timingBudget'
 import type { CpuRebalance, TimingImpact } from '../lib/rebalance'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 
 const s1 = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${fmt(v, d)}`)
 

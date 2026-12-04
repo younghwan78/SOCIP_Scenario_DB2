@@ -1,6 +1,6 @@
 // CPU-11: “검토서에 포함” — record the current sweep (server-recomputed) for the next project report.
 import { useState } from 'react'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { useAsync } from '../lib/route'
 import { cpuSnapshotApi } from '../lib/reviewCpu'
 import { fmt } from '../lib/timingBudget'

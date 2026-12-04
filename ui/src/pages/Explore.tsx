@@ -10,7 +10,7 @@ import {
   DEFAULT_RUN, IQ_COLOR, METRIC_COLOR, archApi, caseGroups, bestOption, caseCount, caseDelta, coverageOf, levels, promoteTargets, runBody, short, variantKey,
   type DistKey, type ExpCase, type RunDetail, type RunOptions, type VariantResult,
 } from '../lib/archExplore'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { AxisSpread, BufferSavings, CompositionBars, DomainLevels, IpModes, RangeBoxes, SplitBar, SplitLegend } from '../components/ArchCharts'
 import { DataTable, type Column } from '../components/DataTable'
 import { OPTION_NOTE, OptionResults, signed } from '../components/PowerOptions'

@@ -4,7 +4,7 @@ import { useActorIdentity } from '../lib/auth'
 import { RecorderLine } from './Recorder'
 import { useAsync } from '../lib/route'
 import { collaborationApi, type NotesDraft, type PredictionNotes } from '../lib/predictionCollaboration'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 
 const fields = [{ key: 'title', label: '제목', max: 200 }, { key: 'purpose', label: '검토 목적', max: 2000 }, { key: 'description', label: '상세 설명 · 변경 이유', max: 10000 }, { key: 'assumptions', label: '가정 · 제약', max: 10000 }, { key: 'conclusion', label: '결론 · 추가 검증', max: 10000 }] as const
 const draftOf = (notes: PredictionNotes): NotesDraft => ({ title: notes.title, purpose: notes.purpose, description: notes.description, assumptions: notes.assumptions, conclusion: notes.conclusion, tags: [...notes.tags] })

@@ -3,7 +3,7 @@
 // the growth × strategy heatmap and the OPP state table.
 import { useWidth } from './Charts'
 import { useTip } from './ChartTip'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { fmt } from '../lib/timingBudget'
 import { mhzClusters, spreadVsConcentrate, strategyMatrix, sweepStageTip, type GrowthSweep as Sweep, type SweepPoint } from '../lib/growthSweep'
 

@@ -5,7 +5,7 @@ import { experimentHref } from '../lib/experimentContext'
 import { useAsync } from '../lib/route'
 import { fmt } from '../lib/timingBudget'
 import { ipSummary, libraryApi, range, type IpRow, type SensorCatalogRow, type SwTaskRow } from '../lib/library'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/DataTable'
 
 const TABS = [['ip', 'IP'], ['dvfs', 'DVFS'], ['comp', 'Compression'], ['sensor', 'Sensor'], ['sw', 'SW timing']] as const

@@ -3,7 +3,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { useAsync } from '../lib/route'
 import { clockApi, freqColor, groupLabel, mhzText, oppColor, pctText, pickStats, type Basis, type ClockView, type ResBin } from '../lib/clockResidency'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { Hint } from './Hint'
 import { pressRow } from '../lib/pressable'
 

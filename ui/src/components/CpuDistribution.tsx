@@ -3,7 +3,7 @@
 // SW-growth curve on two projects' CPU topologies with one y axis.
 import { useWidth } from './Charts'
 import { useTip } from './ChartTip'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { GrowthCurve } from './GrowthSweep'
 import { fmt } from '../lib/timingBudget'
 import { firstStepUp, sweepYMax, type GrowthSweep } from '../lib/growthSweep'

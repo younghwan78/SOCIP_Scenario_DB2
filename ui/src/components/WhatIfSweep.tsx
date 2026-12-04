@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 import { PowerCoverage, ResultState } from './WhatIfWorkbench'
 import { fmt } from '../lib/timingBudget'
 import { readExperimentContext, updateExperimentContext } from '../lib/experimentContext'

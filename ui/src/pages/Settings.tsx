@@ -3,7 +3,7 @@ import type { Ctx } from '../App'
 import { listExperimentContexts } from '../lib/experimentContext'
 import { API_BASE, api } from '../lib/api'
 import { useAsync } from '../lib/route'
-import { Card } from '../components/TimingCharts'
+import { Card } from '../components/ui/Card'
 import { setApiCredential, useCredentialKeyId } from '../lib/auth'
 import { RecorderForm, useWhoAmI, WhoAmIText } from '../components/Recorder'
 

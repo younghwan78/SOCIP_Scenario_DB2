@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import { OPEN_CARD_EVENT, SectionNav, chipLabel, currentIndex, readCards } from './SectionNav'
-import { Card } from './TimingCharts'
+import { Card } from './ui/Card'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 afterEach(() => { localStorage.clear(); document.body.innerHTML = '' })
