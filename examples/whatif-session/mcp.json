@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "scenario-review": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--script", "${REVIEW_BRIDGE_PATH}"],
+      "env": {
+        "REVIEW_ORIGIN": "${REVIEW_ORIGIN}",
+        "REVIEW_SUBJECT": "${REVIEW_SUBJECT}",
+        "REVIEW_PROJECT": "${REVIEW_PROJECT}",
+        "REVIEW_SESSION_SECRET": "${REVIEW_SESSION_SECRET}"
+      }
+    }
+  }
+}

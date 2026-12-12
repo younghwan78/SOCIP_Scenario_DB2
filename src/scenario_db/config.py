@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     # Natural-language What-if: in-house OpenAI-compatible chat completions endpoint (base URL incl. /v1,
     # e.g. http://llm.internal/v1). Unset = the UI offers the condition builder only.
     whatif_llm_base_url: str | None = None
+    # Optional private conversations. Each project/subject has a separate session secret.
+    review_database_url: SecretStr | None = None
+    review_access: dict[str, dict[str, SecretStr]] = Field(default_factory=dict)
     whatif_llm_api_key: SecretStr | None = None
     whatif_llm_model: str = ""
     whatif_llm_timeout_s: float = Field(default=15.0, gt=0, le=120)
