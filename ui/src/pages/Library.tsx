@@ -1,3 +1,4 @@
+import './Review.css'
 import { useMemo } from 'react'
 import type { Ctx } from '../App'
 import type { Dict } from '../lib/api'
@@ -20,7 +21,7 @@ export function LibraryPage({ ctx }: { ctx: Ctx }) {
     <div className="page tb-page">
       <div className="toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
         <div className="seg" role="tablist" aria-label="Library">
-          {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => ctx.navigate(undefined, { tab: k, sel: undefined }, true)}>{l}</button>)}
+          {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => ctx.navigate(undefined, { tab: k, sel: undefined, dom: undefined, domainSearch: undefined })}>{l}</button>)}
         </div>
         <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>예측·탐색 계산에 쓰이는 입력값과 출처 (catalog · DT · 실측 · assumed)</span>
       </div>
@@ -67,7 +68,9 @@ function DvfsTab({ ctx }: { ctx: Ctx }) {
   const tables = q.data?.items ?? []
   const t = tables.find((x) => x.id === ctx.params.sel) ?? tables[0]
   const doms = t ? Object.keys(t.domains).sort() : []
-  const dom = doms.includes(ctx.params.dom ?? '') ? ctx.params.dom! : doms[0]
+  const filter = ctx.params.domainSearch ?? ''
+  const matches = doms.filter((name) => name.toLowerCase().includes(filter.trim().toLowerCase()))
+  const dom = matches.includes(ctx.params.dom ?? '') ? ctx.params.dom! : matches[0]
   const levels = useMemo(() => (t && dom ? t.domains[dom].levels : []), [t, dom])
   const asvs = useMemo(() => [...new Set(levels.flatMap((l) => Object.keys(l.voltages)))].sort((a, b) => Number(a) - Number(b)), [levels])
   const note = t?.source && typeof t.source === 'object' ? String((t.source as Record<string, unknown>).note ?? '') : ''
@@ -76,12 +79,19 @@ function DvfsTab({ ctx }: { ctx: Ctx }) {
     {q.loading && <Busy label="Library 불러오는 중" skeleton="table" rows={3} />}
     {!tables.length && q.data && <div className="empty">DVFS table 없음</div>}
     {t && <Card id="lib-dvfs" title="DVFS table" note={`${t.soc_ref} · v${t.dvfs_version}${t.evt_hint ? ` · ${t.evt_hint}` : ''}`} defaultWide
-      actions={<select className="input" value={t.id} onChange={(e) => ctx.navigate(undefined, { sel: e.target.value, dom: undefined }, true)} aria-label="DVFS table">{tables.map((x) => <option key={x.id} value={x.id}>{x.id}</option>)}</select>}>
+      actions={<select className="input" value={t.id} onChange={(e) => ctx.navigate(undefined, { sel: e.target.value, dom: undefined, domainSearch: undefined }, true)} aria-label="DVFS table">{tables.map((x) => <option key={x.id} value={x.id}>{x.id}</option>)}</select>}>
       {note && <div className={`lib-note ${/SYNTHETIC|sample/i.test(note) ? 'warn' : ''}`}>{note}</div>}
-      <div className="seg sm" role="tablist" aria-label="domain" style={{ margin: '8px 0' }}>
-        {doms.map((d) => <button key={d} className={d === dom ? 'on' : ''} onClick={() => ctx.navigate(undefined, { dom: d }, true)}>{d} <span className="faint">({t.domains[d].levels.length})</span></button>)}
+      <div className="review-context">
+        <input className="dt-filter" type="search" placeholder="DVFS 도메인 검색" aria-label="DVFS 도메인 검색" value={filter}
+          onChange={(e) => ctx.navigate(undefined, { domainSearch: e.target.value || undefined }, true)} />
+        <span>{matches.length} / {doms.length}개 일치</span>
+        {filter && <button className="btn sm" onClick={() => ctx.navigate(undefined, { domainSearch: undefined }, true)}>필터 해제</button>}
       </div>
-      <div className="table-x"><table className="tb-mini-table" style={{ minWidth: 600 }}>
+      <div className="seg sm" role="tablist" aria-label="domain" style={{ margin: '8px 0' }}>
+        {matches.map((d) => <button key={d} role="tab" aria-selected={d === dom} className={d === dom ? 'on' : ''} onClick={() => ctx.navigate(undefined, { dom: d }, true)}>{d} <span className="faint">({t.domains[d].levels.length})</span></button>)}
+      </div>
+      {!matches.length && <p className="empty">일치하는 도메인이 없습니다.</p>}
+      <div className="table-x"><table className="tb-mini-table dvfs-values" style={{ minWidth: 600 }}>
         <thead><tr><th>Level</th><th>MHz</th>{asvs.map((a) => <th key={a}>ASV{a} mV</th>)}</tr></thead>
         <tbody>{levels.map((l) => <tr key={l.level}><td className="mono">L{l.level}</td><td className="mono">{fmt(l.speed_mhz, 0)}</td>{asvs.map((a) => <td key={a} className="mono">{fmt(l.voltages[a], 2)}</td>)}</tr>)}</tbody>
       </table></div>
@@ -175,7 +185,7 @@ function SwTab({ ctx }: { ctx: Ctx }) {
     <Card id="lib-sw-meas" title={`SW task 실측 (${q.data?.measured.length ?? 0})`} note="measurement evidence (Perfetto)" defaultWide>
       {q.data?.measured.length ? <table className="tb-mini-table" style={{ width: '100%' }}>
         <thead><tr><th>task</th><th>variant</th><th>mean ms</th><th>p95 ms</th><th>max ms</th><th>evidence</th></tr></thead>
-        <tbody>{q.data.measured.map((m) => <tr key={`${m.evidence_id}:${m.task}`}><td className="mono">{m.task}{m.synthetic && <span className="badge v-warn" title="합성 fixture — 실제 측정 아님">합성</span>}</td><td className="faint">{m.variant_id}</td><td className="mono">{fmt(m.mean_ms, 2)}</td><td className="mono">{fmt(m.p95_ms, 2)}</td><td className="mono">{fmt(m.max_ms, 2)}</td><td><a href={`#/calibration?m=${encodeURIComponent(m.evidence_id)}&all=1`}>{m.evidence_id.slice(0, 24)}…</a></td></tr>)}</tbody>
+        <tbody>{q.data.measured.map((m) => <tr key={`${m.evidence_id}:${m.task}`}><td className="mono">{m.task}{m.synthetic && <span className="badge v-warn" title="합성 fixture — 실제 측정 아님">합성</span>}</td><td className="faint">{m.variant_id}</td><td className="mono">{fmt(m.mean_ms, 2)}</td><td className="mono">{fmt(m.p95_ms, 2)}</td><td className="mono">{fmt(m.max_ms, 2)}</td><td><a href={`#/calibration?${new URLSearchParams({ project: ctx.project, scenario: ctx.scenario, variant: m.variant_id, m: m.evidence_id, all: "1" })}`}>{m.evidence_id.slice(0, 24)}…</a></td></tr>)}</tbody>
       </table> : <div className="empty">실측 SW task 없음</div>}
     </Card>
   </div>

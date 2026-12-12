@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useWidth } from './Charts'
 import { useTip } from './ChartTip'
 import {
-  LAT_COLOR, OVH_COLOR, SET_REASON_LABEL, STAGE_COLOR, SW_COLOR, basisLabel, breakEven, clockText, cpuTileNote, domainOf, fmt, niceMax, otfPacers, pct0, stageSegments, voltText, whatIfDomains,
+  DARK_GANTT, LAT_COLOR, OVH_COLOR, SET_REASON_LABEL, STAGE_COLOR, SW_COLOR, basisLabel, breakEven, clockText, cpuTileNote, domainOf, fmt, niceMax, otfPacers, pct0, stageSegments, voltText, whatIfDomains,
   type FleetRow, type IpRow, type StageId, type StageRow, type TimelineRow, type TimingReport, type WhatIfRow,
 } from '../lib/timingBudget'
 
@@ -307,7 +307,8 @@ export function outputPairs(rows: TimelineRow[], period: number): { frame: numbe
   })
 }
 
-export function Gantt({ report, detail = false }: { report: TimingReport; detail?: boolean }) {
+export function Gantt({ report, detail = false, dark = false }: { report: TimingReport; detail?: boolean; dark?: boolean }) {
+  const pairColor = dark ? DARK_GANTT.pair : '#6B4FA3'
   const [ref, w] = useWidth<HTMLDivElement>(900)
   const tip = useTip()
   const rows = report.timeline
@@ -356,7 +357,7 @@ export function Gantt({ report, detail = false }: { report: TimingReport; detail
   for (const l of lanes) { laneY.push(acc); acc += laneH(l.id) }
   const H = acc + 6
   return (
-    <div ref={ref} style={{ overflowX: 'auto' }}>
+    <div ref={ref} data-ink={dark ? 'gantt' : undefined} style={{ overflowX: 'auto' }}>
       <svg width={labelW + plotW} height={H} role="img" aria-label="pipeline timeline">
         {ticks.map((t, i) => i % 2 === 1 && <rect key={`b${i}`} x={labelW + t * k} y={14} width={Math.min(P, end - t) * k} height={H - 18} fill="#F7F4EE" />)}
         {ticks.map((t, i) => <g key={i}><line x1={labelW + t * k} x2={labelW + t * k} y1={12} y2={H - 4} stroke="#7A7062" strokeDasharray="4 3" strokeWidth={1} opacity={0.7} />
@@ -368,7 +369,7 @@ export function Gantt({ report, detail = false }: { report: TimingReport; detail
             <text x={labelW - 6} y={14} textAnchor="end" fontSize={detail ? 10.5 : 11} fill={l.sw ? '#8A5A12' : '#3B3F4A'} fontFamily={detail ? 'var(--mono)' : undefined}>{l.name.length > 26 ? `${l.name.slice(0, 25)}…` : l.name}<title>{l.name}</title></text>
             <rect x={labelW} y={1} width={plotW} height={20} fill="#FBFAF7" />
             {l.bars.map((b, i) => {
-              const color = l.sw ? SW_COLOR : STAGE_COLOR[b.stage]
+              const color = dark ? DARK_GANTT[l.sw ? 'sw' : b.stage] : l.sw ? SW_COLOR : STAGE_COLOR[b.stage]
               const bw = Math.max(1.5, (b.end_ms - b.start_ms) * k)
               return (
                 <g key={i} {...tip({ title: `${b.node.toUpperCase()} · f${b.frame}`, color, head: { label: '소요', value: `${fmt(b.end_ms - b.start_ms, 2)} ms`, tone: 'strong' },
@@ -382,7 +383,7 @@ export function Gantt({ report, detail = false }: { report: TimingReport; detail
             {outs.slice(1).map((b, i) => {
               const a = outs[i], dt = b.end_ms - a.end_ms, x1 = labelW + a.end_ms * k, x2 = labelW + b.end_ms * k
               const bad = Math.abs(dt - P) > tol
-              const c = bad ? '#B42318' : '#5B6B73'
+              const c = dark ? (bad ? DARK_GANTT.late : DARK_GANTT.interval) : bad ? '#B42318' : '#5B6B73'
               return <g key={`iv${i}`} {...tip({ title: `${l.name} f${a.frame} → f${b.frame} 출력 간격`, color: c, head: { label: '간격', value: `${fmt(dt, 3)} ms`, tone: bad ? 'bad' : 'good' },
                 rows: [{ k: '목표', v: `${fmt(P, 3)} ms` }, { k: '차이', v: `${dt - P >= 0 ? '+' : ''}${fmt(dt - P, 3)} ms`, tone: bad ? 'bad' : 'muted' }] })}>
                 <rect x={x1} y={22} width={Math.max(2, x2 - x1)} height={16} fill="transparent" />
@@ -400,18 +401,18 @@ export function Gantt({ report, detail = false }: { report: TimingReport; detail
           const yP = laneY[iP] + 11, yV = laneY[iV] + 11
           return pairs.filter((x) => x.preview && x.video).map((x) => {
             const xp = labelW + x.preview!.end_ms * k, xv = labelW + x.video!.end_ms * k
-            return <g key={`pair${x.frame}`} {...tip({ title: `f${x.frame} 출력 관계 (같은 sensor frame)`, color: '#6B4FA3', head: { label: 'Video − Preview', value: `${x.delta_ms! >= 0 ? '+' : ''}${fmt(x.delta_ms, 2)} ms`, tone: 'strong' },
+            return <g key={`pair${x.frame}`} {...tip({ title: `f${x.frame} 출력 관계 (같은 sensor frame)`, color: pairColor, head: { label: 'Video − Preview', value: `${x.delta_ms! >= 0 ? '+' : ''}${fmt(x.delta_ms, 2)} ms`, tone: 'strong' },
               rows: [{ k: 'Preview 완료 (f 경계 기준)', v: `${fmt(x.preview_lat_ms, 2)} ms · ${fmt((x.preview_lat_ms ?? 0) / P, 2)} frame` },
                 { k: 'Video 완료 (f 경계 기준)', v: `${fmt(x.video_lat_ms, 2)} ms · ${fmt((x.video_lat_ms ?? 0) / P, 2)} frame` }] })}>
               <line x1={xp} y1={yP} x2={xv} y2={yV} stroke="transparent" strokeWidth={8} />
-              <line x1={xp} y1={yP} x2={xv} y2={yV} stroke="#6B4FA3" strokeDasharray="3 2" strokeWidth={1} opacity={0.8} />
-              <circle cx={xp} cy={yP} r={2.6} fill="#6B4FA3" /><circle cx={xv} cy={yV} r={2.6} fill="#6B4FA3" />
+              <line x1={xp} y1={yP} x2={xv} y2={yV} stroke={pairColor} strokeDasharray="3 2" strokeWidth={1} opacity={0.8} />
+              <circle cx={xp} cy={yP} r={2.6} fill={pairColor} /><circle cx={xv} cy={yV} r={2.6} fill={pairColor} />
             </g>
           })
         })()}
       </svg>
       <div className="faint" style={{ fontSize: 11 }}>세로 점선 = frame 경계 {fmt(P, 2)} ms ({fmt(report.fps, 0)} fps) · 음영 = 홀수 frame 구간 · DPU(preview) · MFC(video) 아래 눈금 = 연속 frame 출력 완료 간격(ms, end→end) · 빨강 = 목표 {fmt(P, 2)} ms ±{fmt((report.intervals.tolerance || 0) * 100, 1)}% 이탈
-        · <span style={{ color: '#6B4FA3' }}>보라 점선</span> = 같은 sensor frame의 preview ↔ video 출력 완료{detail ? ' · 상세 = IP · SW task별 행 (SW 갈색)' : ''}</div>
+        · <span style={{ color: pairColor }}>보라 점선</span> = 같은 sensor frame의 preview ↔ video 출력 완료{detail ? ` · 상세 = IP · SW task별 행 (SW ${dark ? '금색' : '갈색'})` : ''}</div>
       {pairs.some((x) => x.preview && x.video) && <OutputPairTable pairs={pairs} period={P} />}
     </div>
   )

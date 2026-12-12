@@ -177,7 +177,7 @@ export function ClockCompareCard({ scenarioId, selectedId, onPick }: { scenarioI
                 if (d.active_ratio !== null && d.active_ratio < 0.005) return <td key={k.key} className="faint" style={{ textAlign: 'center' }} title="측정 중 거의 동작하지 않음">idle</td>
                 const bg = shade(d.mean_mhz, d.opp_max_mhz)
                 const dark = parseInt(bg.slice(1, 3), 16) < 0x80
-                return <td key={k.key} className="mono" style={{ textAlign: 'center', background: bg, color: dark ? '#fff' : undefined }}
+                return <td key={k.key} className="mono clk-heat" style={{ textAlign: 'center', background: bg, color: dark ? '#fff' : undefined }}
                   title={`${d.domain} ${d.basis === 'active' ? 'running' : '전체'} 평균 ${mhzText(d.mean_mhz)} · 동작 ${pctText(d.active_ratio)} · 고 OPP ${pctText(d.high_share)}${d.pass_jsd !== null ? ` · JSD ${num(d.pass_jsd, 3)}` : ''}`}>
                   {mhzText(d.mean_mhz)}{d.warns ? ' ⚠' : ''}</td>
               })}

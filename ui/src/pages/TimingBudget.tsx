@@ -1,3 +1,5 @@
+import './Review.css'
+import './GanttTheme.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Kpi, KpiRow } from '../components/ui/Kpi'
 import { UndoBar } from '../components/ui/UndoBar'
@@ -35,7 +37,7 @@ const SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
 /** URL params that are model conditions (frames is only the timeline view) */
 const COND_KEYS = ['stat', 'eis', 'scale', 'cpu', 'tp', 'margin', 'warmup', 'cfg', 'dvo', 'mref', 'min', 'pp']
 
-export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
+export function TimingBudgetPage({ ctx, darkDiagram }: { ctx: Ctx; darkDiagram?: boolean }) {
   const { scenario, variant } = ctx
   const statistic = statisticOf(ctx.params.stat)
   const eis = (ctx.params.eis === 'on' || ctx.params.eis === 'off' ? ctx.params.eis : 'auto') as EisMode
@@ -183,7 +185,7 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
       </div>
       {(sp.error || q.error) && <div className="err">{sp.error || q.error}</div>}
       {q.loading && !sp.error && <Busy label="Timing Budget 계산 중" subject={variant} skeleton={shown.value ? undefined : 'cards'} />}
-      {shown.value && <StaleView stale={shown.stale}><Body r={shown.value.report} cfg={shown.value.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: shown.value.report.eis.on, scale }} margin={shown.value.report.sw_margin?.rt ?? margin}
+      {shown.value && <StaleView stale={shown.stale}><Body darkDiagram={darkDiagram} r={shown.value.report} cfg={shown.value.config_profile_ref ?? null} ctx={ctx} extrasOn={extrasOn} whatif={whatif} battery={battery} dvfs={dq.data ?? null} dvfsLoading={dq.loading || wq.loading} dvfsError={dq.error ?? null} whatLoading={wq.loading} current={{ statistic, eis: shown.value.report.eis.on, scale }} margin={shown.value.report.sw_margin?.rt ?? margin}
         frames={frames} setFrames={(n) => set('frames', n === 20 ? undefined : String(n))} warmup={warmup} setWarmup={(n) => set('warmup', n ? String(n) : undefined)}
         overrides={overrides} setOverrides={(o) => set('dvo', formatOverrides(o))}
         dist={distQ.data ?? null} distLoading={distQ.loading} distError={distQ.error ?? null} distOn={distOn} setDistOn={setDistOn} /></StaleView>}
@@ -191,7 +193,7 @@ export function TimingBudgetPage({ ctx }: { ctx: Ctx }) {
   )
 }
 
-function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, setFrames, warmup, setWarmup, battery, dvfs, dvfsLoading, dvfsError, overrides, setOverrides, dist, distLoading, distError, distOn, setDistOn }: { r: TimingReport; cfg: string | null; ctx: Ctx; extrasOn: boolean; whatif: NonNullable<TimingReport['whatif']>; whatLoading: boolean; current: { statistic: string; eis: boolean; scale: number }
+function Body({ darkDiagram, r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, setFrames, warmup, setWarmup, battery, dvfs, dvfsLoading, dvfsError, overrides, setOverrides, dist, distLoading, distError, distOn, setDistOn }: { darkDiagram?: boolean; r: TimingReport; cfg: string | null; ctx: Ctx; extrasOn: boolean; whatif: NonNullable<TimingReport['whatif']>; whatLoading: boolean; current: { statistic: string; eis: boolean; scale: number }
   margin: number; frames: number; setFrames: (n: number) => void; warmup: number; setWarmup: (n: number) => void; battery: Battery; dvfs: DvfsWhatIf | null; dvfsLoading: boolean; dvfsError: string | null
   overrides: Record<string, number>; setOverrides: (o: Record<string, number>) => void
   dist: IntervalDistribution | null; distLoading: boolean; distError: string | null; distOn: boolean; setDistOn: (v: boolean) => void }) {
@@ -213,27 +215,30 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
       '현재 조건으로 즉석 계산한 값 — 등록 예측(예측 현황)·Simulation evidence와 다를 수 있음',
     ],
   }
-  const kpis: { label: string; value: string; unit: string; note: string; bad: boolean; prov?: Prov; small?: boolean; rule?: UiRule }[] = [
-    { label: `RT HW / ${pct0(1 - margin)} 예산`, value: `${fmt(st.rt.hw_ms, 2)}`, unit: `/ ${fmt(st.rt.budget_ms, 2)} ms`,
+  const showBasis = (id: string) => {
+    document.querySelector<HTMLButtonElement>(`.secnav-chip[data-target="${id}"]`)?.click()
+  }
+  const kpis: { target: string; label: string; value: string; unit: string; note: string; bad: boolean; prov?: Prov; small?: boolean; rule?: UiRule }[] = [
+    { target: 'slot', label: `RT HW / ${pct0(1 - margin)} 예산`, value: `${fmt(st.rt.hw_ms, 2)}`, unit: `/ ${fmt(st.rt.budget_ms, 2)} ms`,
       note: rtReadout ? `sensor readout ${fmt(rtReadout, 2)} ms에 종속 · clock = readout 만족 최소 (margin 무관)` : `SW margin ${pct0(margin)} rule${Math.abs(margin - 0.25) > 1e-9 ? ' (기본 25%에서 변경)' : ''}`,
       bad: st.rt.hw_ms > st.rt.budget_ms },
-    { label: 'NRT SW (runtime+latency)', value: fmt(st.nrt.sw_ms, 2), unit: 'ms', note: `HW 예산 ${fmt(st.nrt.budget_ms, 2)} ms`, bad: !st.nrt.feasible },
-    { label: 'Post SW (EIS 등)', value: fmt(st.post.sw_ms, 2), unit: 'ms', note: r.eis.on ? 'EIS ON' : 'EIS OFF', bad: !st.post.feasible },
-    { label: 'NRT clock · DVFS domain별', value: nrtDomains.map((d) => `${d.domain} ${fmt(d.set_mhz, 0)}`).join(' · ') || '—', unit: 'MHz',
+    { target: 'slot', label: 'NRT SW (runtime+latency)', value: fmt(st.nrt.sw_ms, 2), unit: 'ms', note: `HW 예산 ${fmt(st.nrt.budget_ms, 2)} ms`, bad: !st.nrt.feasible },
+    { target: 'slot', label: 'Post SW (EIS 등)', value: fmt(st.post.sw_ms, 2), unit: 'ms', note: r.eis.on ? 'EIS ON' : 'EIS OFF', bad: !st.post.feasible },
+    { target: 'clock', label: 'NRT clock · DVFS domain별', value: nrtDomains.map((d) => `${d.domain} ${fmt(d.set_mhz, 0)}`).join(' · ') || '—', unit: 'MHz',
       note: nrtDomains.map((d) => `${d.domain} 필요 ${fmt(d.required_mhz, 0)}${d.level !== null ? `→L${d.level}` : ''}${d.headroom_pct !== null ? ` 여유 ${fmt(d.headroom_pct, 0)}%` : ''}${d.set_reason === 'domain' && d.domain_leader ? ` (${d.domain_leader.toUpperCase()}가 결정)` : ''}`).join(' · ') || '—',
       bad: nrtDomains.some((d) => d.rule_mhz !== null && d.set_mhz > d.rule_mhz * 1.05), small: nrtDomains.length > 1 },
-    { label: 'SW 여유 · 현재 clock', value: (['rt', 'nrt', 'post'] as const).map((s) => fmt(slack[s], 1)).join(' / '), unit: 'ms',
+    { target: 'slot', label: 'SW 여유 · 현재 clock', value: (['rt', 'nrt', 'post'] as const).map((s) => fmt(slack[s], 1)).join(' / '), unit: 'ms',
       note: `RT / NRT / Post — SW가 더 쓸 수 있는 시간${pipelined ? ' (NRT·Post = period − 최장 SW task)' : ' (NRT·Post = period − SW − HW)'}`,
       bad: (['rt', 'nrt', 'post'] as const).some((s) => slack[s] < 0), small: true, rule: 'stageSlack' },
-    { label: 'Preview / Video 간격', value: `${fmt(iv.preview.max_ms, 2)} / ${fmt(iv.video.max_ms, 2)}`, unit: 'ms', note: iv.ok ? `목표 ${fmt(iv.target_ms, 2)} ±${fmt(iv.tolerance * 100, 1)}% ✓` : '목표 이탈', bad: !iv.ok },
-    { label: 'Power · BW', value: fmt(r.power.total_mw, 0), unit: `mW · ${maText(r.power.total_mw, battery)}@Vbat`, note: `CPU ${fmt(r.power.cpu_mw, 0)} · HW ${fmt(r.power.hw_mw, 0)} · BW ${fmt(r.power.bw_mw, 0)} · ${fmt(r.bw.total_mbs / 1000, 2)} GB/s`, bad: false, prov, rule: 'batteryMa' },
+    { target: 'interval', label: 'Preview / Video 간격', value: `${fmt(iv.preview.max_ms, 2)} / ${fmt(iv.video.max_ms, 2)}`, unit: 'ms', note: iv.ok ? `목표 ${fmt(iv.target_ms, 2)} ±${fmt(iv.tolerance * 100, 1)}% ✓` : '목표 이탈', bad: !iv.ok },
+    { target: 'power', label: 'Power · BW', value: fmt(r.power.total_mw, 0), unit: `mW · ${maText(r.power.total_mw, battery)}@Vbat`, note: `CPU ${fmt(r.power.cpu_mw, 0)} · HW ${fmt(r.power.hw_mw, 0)} · BW ${fmt(r.power.bw_mw, 0)} · ${fmt(r.bw.total_mbs / 1000, 2)} GB/s`, bad: false, prov, rule: 'batteryMa' },
   ]
   return <>
     <KpiRow label="요약">
-      {kpis.map((k) => <Kpi key={k.label} label={k.label} value={k.value} unit={k.unit} note={k.note} bad={k.bad} small={k.small}
+      {kpis.map((k) => <Kpi key={k.label} label={<button className="basis-link" aria-label={k.label + " 계산 근거 열기"} onClick={() => showBasis(k.target)}>{k.label}</button>} value={k.value} unit={k.unit} note={k.note} bad={k.bad} small={k.small}
         badges={<>{k.prov && <> <ProvBadge prov={k.prov} compact /></>}{k.rule && <> <UiCalcBadge rule={k.rule} /></>}</>} />)}
     </KpiRow>
-    {r.verdict.reasons.length > 0 && <div className="err" style={{ fontSize: 'var(--fs-body)' }}>{r.verdict.reasons.slice(0, 4).map((x) => <div key={x}>{x}</div>)}</div>}
+    {r.verdict.reasons.length > 0 && <div className="err" style={{ fontSize: 'var(--fs-body)' }}>{r.verdict.reasons.slice(0, 4).map((x) => <div key={x}><button className="basis-link" aria-label={x + " 근거 열기"} onClick={() => showBasis(/interval|간격|fps/i.test(x) ? 'interval' : /clock|dvfs|mhz/i.test(x) ? 'clock' : 'slot')}>{x}</button></div>)}</div>}
     {(r.verdict.notes?.length ?? 0) > 0 && <div className="panel tb-notes" role="note" style={{ fontSize: 'var(--fs-body)', padding: '6px 12px', borderLeft: '3px solid var(--warn-text, #B7791F)' }}>
       <b>참고 (clock ↑ · pipeline latency)</b> {r.verdict.notes!.map((x) => <div key={x} className="mono" style={{ fontSize: 'var(--fs-caption)' }}>{x}</div>)}</div>}
     {r.measured_compare && <MeasuredCompareCard data={r.measured_compare} battery={battery} />}
@@ -247,7 +252,7 @@ function Body({ r, cfg, extrasOn, whatif, whatLoading, current, margin, frames, 
       <Card id="gantt" foldable={false} title="④ Pipeline timeline" note={`${r.timeline.length ? Math.max(...r.timeline.map((t) => t.frame)) + 1 : 0} frames · 점선 = ${fmt(r.fps, 0)} fps frame 경계 (${fmt(r.period_ms, 2)} ms)`} defaultWide
         actions={<span style={{ display: 'inline-flex', gap: 6 }}>
           <div className="seg sm" role="group" aria-label="timeline 상세도"><button className={ganttDetail ? 'on' : ''} onClick={() => setGanttDetail(true)} title="IP · SW task별 행">상세</button><button className={!ganttDetail ? 'on' : ''} onClick={() => setGanttDetail(false)} title="stage별 묶음">요약</button></div>
-          <div className="seg sm" role="group" aria-label="timeline frame 수">{[6, 12, 20].map((n) => <button key={n} className={frames === n ? 'on' : ''} onClick={() => setFrames(n)}>{n} frame</button>)}</div></span>}><Gantt report={r} detail={ganttDetail} /></Card>
+          <div className="seg sm" role="group" aria-label="timeline frame 수">{[6, 12, 20].map((n) => <button key={n} className={frames === n ? 'on' : ''} onClick={() => setFrames(n)}>{n} frame</button>)}</div></span>}><Gantt report={r} detail={ganttDetail} dark={darkDiagram} /></Card>
       <Card id="interval" title="⑤ 출력 frame 간격 · pipeline latency" defaultWide note="합격 기준 = 간격 · latency는 참고 · jitter · drop · SW 편차 분포는 참고 지표"
         actions={<div className="seg sm" role="group" aria-label="warm-up 제외" title="앞쪽 출력 간격 N개를 판정에서 제외 (pipeline fill · AE/AWB 안정화). 0 = 모두 판정">{[0, 1, 2, 4].map((n) => <button key={n} className={warmup === n ? 'on' : ''} onClick={() => setWarmup(n)}>{n ? `warm-up ${n}` : 'warm-up 없음'}</button>)}</div>}><Intervals report={r} />
         <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'inline-flex', gap: 4, marginTop: 6 }}><input type="checkbox" checked={distOn} onChange={(e) => setDistOn(e.target.checked)} />SW 편차 box plot</label>

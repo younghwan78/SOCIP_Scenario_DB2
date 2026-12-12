@@ -15,6 +15,7 @@ export function TermsTab({ selected }: { selected?: string }) {
       <input type="search" className="dt-filter" value={q} onChange={(e) => setQ(e.target.value)} placeholder="용어 · 뜻 · 예전 표현 찾기" aria-label="용어 찾기" />
       <span className="faint t-caption">badge는 "표시 단어"만 씁니다. "쓰지 않는 표현"은 같은 뜻의 예전 · 혼용 문구입니다. 도메인 개념(variant · scenario · IP …)은 저장소의 GLOSSARY.md에 있습니다.</span>
     </div>
+    {!shown.length && <div className="empty">맞는 용어가 없습니다. <button className="btn" onClick={() => setQ('')}>필터 해제</button></div>}
     {TERM_FAMILIES.map((f) => {
       const rows = shown.filter((t) => t.family === f)
       if (!rows.length) return null
@@ -32,6 +33,5 @@ export function TermsTab({ selected }: { selected?: string }) {
         </table>
       </div>
     })}
-    {!shown.length && <div className="empty">맞는 용어가 없습니다.</div>}
   </section>
 }

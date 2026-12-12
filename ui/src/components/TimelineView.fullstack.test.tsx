@@ -34,6 +34,26 @@ function render(flowMode: FlowMode, selected: string | null, onSelect = vi.fn())
 const press = (el: HTMLElement, key: string) => act(() => { el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })) })
 
 describe('TimelineView full-stack options', () => {
+  it('draws selected arrows last in dark mode and can isolate just the immediate links without resetting zoom', () => {
+    const { el, flows } = render('neighbours', 'b#f0')
+    const show = (focusLinks: boolean, selectedSlice: string | null, showFlows = true) => {
+      act(() => root!.render(<TimelineView timeline={tl} selectedSlice={selectedSlice} highlightNode={null}
+        showFlows={showFlows} dark focusLinks={focusLinks} onSelect={vi.fn()} labelWidth={200} />))
+    }
+    press(el, 'w')
+    const range = el.querySelector('svg text')?.textContent
+    show(false, 'b#f0')
+    expect([...flows()].map(p => p.getAttribute('marker-end'))).toEqual(['url(#f-lo)', 'url(#f-kick)', 'url(#f-irq)'])
+    show(true, 'b#f0')
+    expect(flows()).toHaveLength(2)
+    show(true, null)
+    expect(flows()).toHaveLength(3)
+    show(true, 'b#f0', false)
+    expect(flows()).toHaveLength(0)
+    expect(host.querySelector('.tl')).toBe(el)
+    expect(el.querySelector('svg text')?.textContent).toBe(range)
+  })
+
   it('chain mode draws only the selection chain, colored by hand-off kind', () => {
     const { flows } = render('chain', 'c#f0')
     expect(flows().length).toBe(2)   // a->b, b->c ; a->x is a sibling branch

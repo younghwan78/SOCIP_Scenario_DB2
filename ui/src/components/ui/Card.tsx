@@ -44,7 +44,7 @@ export function Card({ id, title, note, children, actions, defaultWide = false, 
   const name = typeof title === 'string' ? title : id
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- records the CSS-resize height after a drag (mouse only by nature)
-    <section ref={ref} className={`panel tb-card ${wide ? 'wide' : ''}${folded ? ' folded' : ''}`} aria-label={name}
+    <section ref={ref} data-card={foldable ? id : undefined} className={`panel tb-card ${wide ? 'wide' : ''}${folded ? ' folded' : ''}`} aria-label={name}
       style={folded ? undefined : { minHeight, ...(height ? { height } : {}) }} onMouseUp={keepHeight}>
       <div className="tb-card-head">
         {foldable && <button type="button" className="tb-fold" aria-expanded={!folded} aria-controls={bodyId} aria-label={`${name} ${folded ? '펼치기' : '접기'}`}

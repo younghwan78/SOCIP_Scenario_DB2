@@ -65,6 +65,7 @@ export interface CpuAnalysisState {
   /** Last finished workflow. */
   done: CpuDone | null
   /** Input fingerprint (plan `key`) of each displayed result; null = none or not given. */
+  inputs?: Partial<Record<'sweep' | 'rebalance', Pick<CpuSweepRequest, 'cpu_profile_ref' | 'power_params_ref'> & { receivedAt: number }>>
   keys: { sweep: string | null; rebalance: string | null; growth: string | null }
 }
 
@@ -200,15 +201,17 @@ export function createCpuAnalysis(adapter: CpuAnalysisAdapter, initialRuns: CpuR
         ? { growthBusy: false, snapshotRequest: null, comparisonGrowth: null, comparisonGrowthError: null } : {}),
     })
     try {
+      const inputs = () => ({ ...state.inputs, [plan.mode]: { cpu_profile_ref: plan.request.cpu_profile_ref,
+        power_params_ref: plan.request.power_params_ref, receivedAt: Date.now() } })
       if (plan.mode === 'sweep') {
         const result = await adapter.sweep(plan.request, controller.signal)
-        if (id === generation) publish({ result, keys: { ...state.keys, sweep: plan.key ?? null } })
+        if (id === generation) publish({ result, inputs: inputs(), keys: { ...state.keys, sweep: plan.key ?? null } })
         return
       }
       const result = await adapter.rebalance(plan.request, controller.signal)
       if (id !== generation) return
       // The previous comparison stays visible until the new main result arrives.
-      publish({ rebalance: result, comparison: null, comparisonError: null, keys: { ...state.keys, rebalance: plan.key ?? null } })
+      publish({ rebalance: result, inputs: inputs(), comparison: null, comparisonError: null, keys: { ...state.keys, rebalance: plan.key ?? null } })
       let comparison: CpuRebalance | null = null
       if (cmp) {
         step(owner, 'comparison')

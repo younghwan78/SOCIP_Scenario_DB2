@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CAT_LABEL, chainOf, FRAME_HUES, frameSliceStyle, frameStarts, INDEPENDENT_STYLE, neighbours, sliceCat, sliceColor, type Slice, type SliceCat, type Timeline } from '../lib/timeline'
 import { useTip } from './ChartTip'
 
@@ -26,6 +26,8 @@ interface Props {
   onSelect: (s: Slice | null) => void
   colorBy?: 'group' | 'frame'
   flowMode?: FlowMode
+  dark?: boolean
+  focusLinks?: boolean
   /** label column width (default 150) */
   labelWidth?: number
   /** take keyboard focus on mount (W/S/A/D, ↑↓, F, Esc work without a click) */
@@ -37,12 +39,12 @@ interface Props {
 export const FRAME_COLORS = FRAME_HUES.map((h) => `hsl(${h} 70% 62%)`)
 
 /** Legend for the frame × category coloring (hue = frame, shade/pattern = RT · NRT · M2M · SW). */
-export function FrameColorLegend({ frames = 3 }: { frames?: number }) {
+export function FrameColorLegend({ frames = 3, dark }: { frames?: number; dark?: boolean }) {
   const cats: SliceCat[] = ['RT', 'NRT', 'M2M', 'OUT', 'SW']
   return (
     <span className="legend-mini" style={{ gap: 10 }}>
-      <span className="legend-item" title="같은 frame = 같은 색 계열">{Array.from({ length: frames }, (_, f) => <span key={f} style={{ display: 'inline-block', background: frameSliceStyle(f, 'RT').fill, width: 12, height: 10, borderRadius: 2, marginRight: -2 }} />)}<span style={{ marginLeft: 4 }}>frame f0·f1·f2</span></span>
-      {cats.map((c) => { const st = frameSliceStyle(0, c === 'OUT' ? 'CODEC' : c)
+      <span className="legend-item" title="같은 frame = 같은 색 계열">{Array.from({ length: frames }, (_, f) => <span key={f} style={{ display: 'inline-block', background: frameSliceStyle(f, 'RT', dark).fill, width: 12, height: 10, borderRadius: 2, marginRight: -2 }} />)}<span style={{ marginLeft: 4 }}>frame f0·f1·f2</span></span>
+      {cats.map((c) => { const st = frameSliceStyle(0, c === 'OUT' ? 'CODEC' : c, dark)
         return <span key={c} className="legend-item"><svg width="18" height="11"><rect x="0.5" y="0.5" width="17" height="10" rx="2" fill={st.fill} stroke={st.stroke} strokeDasharray={st.dash} />
           {st.pattern && <rect x="0.5" y="0.5" width="17" height="10" fill={`url(#tl-pat-${st.pattern})`} />}</svg>{CAT_LABEL[c]}</span> })}
       <svg width="0" height="0" style={{ position: 'absolute' }}><PatternDefs /></svg>
@@ -67,7 +69,8 @@ function niceStep(span: number): number {
  * Perfetto-style track view. Ruler stays fixed, tracks scroll vertically.
  * wheel = vertical scroll · Ctrl+wheel = zoom at cursor · Shift+wheel / drag = horizontal pan · W/S/A/D.
  */
-export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows, onSelect, colorBy = 'group', flowMode = 'neighbours', labelWidth, autoFocus, groupColor }: Props) {
+export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows, onSelect, colorBy = 'group', flowMode = 'neighbours', labelWidth, autoFocus, groupColor, dark, focusLinks }: Props) {
+  const inkId = useId()
   const lw = labelWidth ?? LABEL_W
   const defaultRange = useCallback((): [number, number] => [timeline.start, Math.min(timeline.end, timeline.start + 100)], [timeline])
   const [range, setRange] = useState<[number, number]>(defaultRange)
@@ -133,7 +136,18 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
   }, [timeline, selectedSlice, flowMode, byId])
   // chain / frame: only flows inside the focus are drawn (nothing until a slice is selected)
   const scoped = flowMode === 'chain' || flowMode === 'frame'
-  const drawnFlows = !showFlows || flowMode === 'none' ? [] : scoped ? timeline.flows.filter((f) => focus.has(f.from) && focus.has(f.to)) : timeline.flows
+  const drawnFlows = useMemo(() => {
+    if (!showFlows || flowMode === 'none') return []
+    if (scoped) return timeline.flows.filter(f => focus.has(f.from) && focus.has(f.to))
+    if (!selectedSlice || (!dark && !focusLinks)) return timeline.flows
+    // Draw the selected arrows last so a crossing cannot hide their heads.
+    const near = [], other = []
+    for (const f of timeline.flows) {
+      if (f.from === selectedSlice || f.to === selectedSlice) near.push(f)
+      else if (!focusLinks) other.push(f)
+    }
+    return other.concat(near)
+  }, [showFlows, flowMode, scoped, focus, timeline.flows, selectedSlice, dark, focusLinks])
   useEffect(() => { if (autoFocus) rootRef.current?.focus({ preventScroll: true }) }, [autoFocus])
   const visible = timeline.slices.filter((s) => s.end >= t0 && s.start <= t1 && yOf.has(s.track))
   const step = niceStep(t1 - t0)
@@ -239,8 +253,8 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
             ))}
             {flags.map(({ frame, t }) => (
               <g key={frame}>
-                <path d={`M${x(t)} 2 h24 l-5 5 l5 5 h-24z`} fill={colorBy === 'frame' ? frameSliceStyle(frame, 'RT').fill : 'var(--primary)'} stroke={colorBy === 'frame' ? '#6B6558' : undefined} strokeWidth={0.6} />
-                <text x={x(t) + 3} y={11} fontSize={9} fill="#fff" fontWeight={700}>f{frame}</text>
+                <path d={`M${x(t)} 2 h24 l-5 5 l5 5 h-24z`} fill={colorBy === 'frame' ? frameSliceStyle(frame, 'RT', dark).fill : 'var(--primary)'} stroke={colorBy === 'frame' ? '#6B6558' : undefined} strokeWidth={0.6} />
+                <text x={x(t) + 3} y={11} fontSize={9} fill={dark ? 'var(--bar-ink)' : '#fff'} fontWeight={700}>f{frame}</text>
               </g>
             ))}
           </g>
@@ -278,22 +292,27 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
           ))}
           <line x1={lw} y1={0} x2={lw} y2={rows.height} stroke="var(--line)" />
           <g clipPath="url(#tl-plot)">
-            {visible.map((s) => {
+            {visible.map((s, index) => {
               const y = yOf.get(s.track)!
               const sx = x(s.start), w = Math.max(x(s.end) - sx, 1.5)
               const isSel = s.id === selectedSlice
               const hot = isSel || (highlightNode !== null && s.nodeId === highlightNode) || focus.has(s.id)
               const dimmed = (selectedSlice !== null || highlightNode !== null) && !hot
               const dimTo = scoped ? 0.25 : 0.45
-              const st = colorBy === 'frame' ? (s.frame !== null ? frameSliceStyle(s.frame, s.group) : s.layer ? INDEPENDENT_STYLE : null) : null
+              const st = colorBy === 'frame' ? (s.frame !== null ? frameSliceStyle(s.frame, s.group, dark) : s.layer ? INDEPENDENT_STYLE : null) : null
               const fill = st ? st.fill : sliceColor(s.group)
+              const labelInk = dark && w > 40 ? `${inkId}-label-${index}` : null
               return (
                 <g key={s.id} style={{ cursor: 'pointer' }} opacity={dimmed ? dimTo : 1} onClick={(e) => { e.stopPropagation(); onSelect(s) }}
                   {...tip(() => sliceTip(s, timeline, fill))}>
                   <rect x={sx} y={y + 3} width={w} height={ROW - 6} rx={2} fill={fill}
                     stroke={isSel ? '#174D47' : hot ? '#2F6F68' : st ? st.stroke : 'rgba(0,0,0,0.08)'} strokeDasharray={!isSel && !hot ? st?.dash : undefined} strokeWidth={isSel ? 2.2 : hot ? 1.4 : 1} />
                   {st?.pattern && <rect x={sx} y={y + 3} width={w} height={ROW - 6} rx={2} fill={`url(#tl-pat-${st.pattern})`} pointerEvents="none" />}
-                  {w > 40 && <text x={Math.max(sx, lw) + 4} y={y + 15} fontSize={10} fill={st ? st.text : '#2B2F38'} fontFamily="var(--mono)" pointerEvents="none">{s.label}{s.frame !== null ? ` f${s.frame}` : ''}</text>}
+                  {/* Switch ink at the bar edge so even long labels remain readable outside the bar. */}
+                  {labelInk && <linearGradient id={labelInk} gradientUnits="userSpaceOnUse" x1={sx + w - 1} x2={sx + w}>
+                    <stop offset="0" stopColor="var(--bar-ink)" /><stop offset="1" stopColor="var(--bar-spill)" />
+                  </linearGradient>}
+                  {w > 40 && <text x={Math.max(sx, lw) + 4} y={y + 15} fontSize={10} fill={labelInk ? `url(#${labelInk})` : st ? st.text : '#2B2F38'} fontFamily="var(--mono)" pointerEvents="none">{s.label}{s.frame !== null ? ` f${s.frame}` : ''}</text>}
                 </g>
               )
             })}

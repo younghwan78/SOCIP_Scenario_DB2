@@ -1,3 +1,4 @@
+import './Review.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Ctx } from '../App'
 import { useAsync } from '../lib/route'
@@ -293,6 +294,7 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
   const hasResult = mode === 'sweep' ? !!rawResult : !!rbRaw
   const currentRb = mode === 'rebalance' && profile && target ? rbRequest(request()) : null
   const stale = hasResult && (mode === 'sweep' ? execution.keys.sweep !== JSON.stringify(request()) : !!currentRb && execution.keys.rebalance !== rbKey(currentRb))
+  const submitted = execution.inputs?.[mode]
   const growthStale = !!sweep && !!currentRb && execution.keys.growth !== growthKey(currentRb)
   // the only change since the shown result is the saved cgroups (a fresh run leaves them out)
   const groupsPending = stale && !!currentRb && currentRb.co_move.length > 0 && execution.keys.rebalance === rbKey({ ...currentRb, co_move: [] })
@@ -324,6 +326,16 @@ export function CpuWhatIfPage({ ctx }: { ctx: Ctx }) {
         <span className="grow" />
         {mode === 'rebalance' && <button className="btn tb-mini" onClick={() => setInputsOpen((o) => !o)} aria-expanded={showInputs}>{showInputs ? '조건 접기 ▴' : '조건 편집 ▾'}</button>}
       </div>
+      {hasResult && submitted && <div className="review-context">
+        <b>{stale ? '이전 결과 · 변경 조건 미반영' : '계산 결과'}</b>
+        <span>{new Date(submitted.receivedAt).toLocaleTimeString()} · 요청 프로필 {submitted.cpu_profile_ref}</span>
+        <details><summary>적용 모델과 계산 범위</summary>
+          <div>요청 전력 모델 {submitted.power_params_ref}</div>
+          {mode === 'sweep' && result && <div>적용 {result.scheduler?.model ?? '모델 미확인'} · {result.scheduler?.util_model ?? '부하 모델 미확인'} · {result.fps} fps · {result.range.evaluated}개 계산</div>}
+          {mode === 'rebalance' && rbRaw && <div>적용 {rbRaw.method} · {rbRaw.fps} fps · {rbRaw.evaluated}개 계산 · {rbRaw.pool.join(' · ')}</div>}
+          <div>CPU 배치 비교용입니다. 비활성·미지원 항목은 전력 0으로 판정하지 않습니다.</div>
+        </details>
+      </div>}
       <CpuRunStatus progress={execution.progress} done={execution.done} busy={busy || sweepBusy} stale={stale} hasResult={hasResult}
         staleNote={groupsPending ? `조건 변경됨 · 저장된 cgroup ${currentRb!.co_move.length}개 미반영 (새 profile의 첫 계산은 cgroup 없이)` : undefined}
         canRun={!!profile && !!target && (mode === 'sweep' || pool.length >= 2)} onRun={() => void run()} onStop={analysis.stop} />

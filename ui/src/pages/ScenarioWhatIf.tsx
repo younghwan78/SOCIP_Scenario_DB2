@@ -1,3 +1,4 @@
+import './Review.css'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useUndoStack } from '../lib/undo'
 import { UndoBar } from '../components/ui/UndoBar'
@@ -113,6 +114,7 @@ function WhatIfBody({ scope, entry, chat, setChat }: {
   const [query, setQuery] = useState('')
   const [asked, setAsked] = useState('')
   const [resp, setResp] = useState<AskResponse | null>(null)
+  const [calculatedAt, setCalculatedAt] = useState('')
   const [dirty, setDirty] = useState(false)
   const [request, setRequest] = useState<PreviewRequest | null>(null)
   const [draft, setDraft] = useState<ExperimentDraft>({ ...emptyDraft })
@@ -147,7 +149,7 @@ function WhatIfBody({ scope, entry, chat, setChat }: {
     const res = await whatIfApi.ask({ ...scope, ...settings, ...expected, ...payload })
     if (!active()) return
     if (settings !== modelSettings) { setModelSettings(settings); updateExperimentContext(scope, settings) }
-    setResp(res); setAsked(label); setDirty(false); setStale(false)
+    setResp(res); setCalculatedAt(new Date().toLocaleTimeString()); setAsked(label); setDirty(false); setStale(false)
     if (res.answer) notify({ kind: 'ok', text: res.answer.headline })
     if (res.plan) {   // what was executed (or interpreted) becomes the builder state, editable from here
       setAskKind(res.plan.ask)
@@ -265,11 +267,16 @@ function WhatIfBody({ scope, entry, chat, setChat }: {
           {domains.length > 0 && <span className="faint">선택하지 않으면 모든 domain을 탐색합니다.</span>}
         </div>}
         <div className="toolbar" style={{ marginTop: 8 }}>
-          <button className="btn primary" disabled={busy || !builderReady} onClick={answerBuilder}>답 보기</button>
+          <button className="btn primary" disabled={busy || !builderReady} onClick={answerBuilder}>{busy ? '처리 중…' : dirty && resp ? '다시 계산' : '답 보기'}</button>
           <button className="btn" disabled={busy} onClick={() => { edited(); setResp(null); setStale(false); setBasisTick((n) => n + 1) }}>기준 갱신</button>
         </div>
         {t && <details><summary className="faint">모델 지원 범위</summary><ul>{t.limitations.map((item) => <li key={item}>{item}</li>)}</ul></details>}
       </Card>
+      {resp && <div className="review-context" role="status">
+        <b>{dirty ? '이전 결과 · 변경 조건 미반영' : '계산 결과'}</b>
+        <span>{calculatedAt} · {asked}</span>
+        <span>{dirty ? '다시 계산한 뒤 저장하세요.' : '실험 저장과 예측 등록은 별도입니다.'}</span>
+      </div>}
       {resp && <AnswerView resp={resp} asked={asked} dirty={dirty} busy={busy}
         onAction={(a) => { setAskKind(a.ask); if (a.search_domains) setSearchDomains(a.search_domains)
           if (a.ask === 'combine') { const levers = resp.plan?.changes ?? changes; setChanges(levers); ask({ ask: 'combine', changes: levers, combine: combineMode }, a.label) }

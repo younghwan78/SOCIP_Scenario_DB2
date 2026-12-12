@@ -64,9 +64,22 @@ export function Resizer({ axis, onResize, onStart, onReset, label, className = '
   )
 }
 
+/** Keep manual changes within a temporary presentation, without changing saved settings. */
+export function usePanelPref<T>(key: string, fallback: T, temporary = false, initial?: T) {
+  const [saved, save] = usePref(key, fallback)
+  const [override, setOverride] = useState<{ value: T }>()
+  useEffect(() => { if (!temporary) setOverride(undefined) }, [temporary])
+  const start = initial === undefined ? saved : initial
+  const change = useCallback((next: T | ((v: T) => T)) => {
+    setOverride((prev) => ({ value: typeof next === 'function'
+      ? (next as (v: T) => T)(prev ? prev.value : start) : next }))
+  }, [start])
+  return [temporary ? override ? override.value : start : saved, temporary ? change : save] as const
+}
+
 /** Size state + drag helpers for a Resizer, clamped and persisted. `sign` = -1 when the region grows opposite to the pointer (bottom panel). */
-export function useResizable(key: string, fallback: number, min: number, max: number, sign: 1 | -1 = 1) {
-  const [size, setSize] = usePref<number>(key, fallback)
+export function useResizable(key: string, fallback: number, min: number, max: number, sign: 1 | -1 = 1, temporary = false) {
+  const [size, setSize] = usePanelPref<number>(key, fallback, temporary)
   const base = useRef(size)
   const clampSize = (v: number) => Math.round(Math.min(max, Math.max(min, v)))
   return {
@@ -84,6 +97,7 @@ export function useResizable(key: string, fallback: number, min: number, max: nu
 export interface BottomTab { id: string; label: ReactNode; content: ReactNode }
 
 interface PageLayoutProps {
+  wide?: boolean
   id: string                 // pref namespace (per page)
   top?: ReactNode
   main: ReactNode
@@ -102,14 +116,14 @@ interface PageLayoutProps {
  *  ├ main (fills the rest, owns its own scrolling)
  *  └ bottom (tabbed details) — collapsible (Ctrl+J), height resizable
  */
-export function PageLayout({ id, top, main, bottomTabs, bottomDefault = 260, bottomOpenDefault, activeTab, onTabChange }: PageLayoutProps) {
-  const [topOpen, setTopOpen] = usePref(`${id}.top.open`, true)
-  const [topH, setTopH] = usePref<number | null>(`${id}.top.h`, null)
+export function PageLayout({ id, top, main, wide = false, bottomTabs, bottomDefault = 260, bottomOpenDefault, activeTab, onTabChange }: PageLayoutProps) {
+  const [topOpen, setTopOpen] = usePanelPref(`${id}.top.open`, true, wide)
+  const [topH, setTopH] = usePanelPref<number | null>(`${id}.top.h`, null, wide)
   const topRef = useRef<HTMLDivElement>(null)
   const topBase = useRef(0)
-  const bottom = useResizable(`${id}.bottom.h`, bottomDefault, 120, 900, -1)
+  const bottom = useResizable(`${id}.bottom.h`, bottomDefault, 120, 900, -1, wide)
   // V-01: in a short window the panel starts as its tab row, so the main area (Pipeline diagrams) gets the height
-  const [bottomOpen, setBottomOpen] = usePref(`${id}.bottom.open`, bottomOpenDefault ?? window.innerHeight >= 900)
+  const [bottomOpen, setBottomOpen] = usePanelPref(`${id}.bottom.open`, bottomOpenDefault ?? window.innerHeight >= 900, wide, false)
   const [tabState, setTabState] = usePref<string>(`${id}.bottom.tab`, bottomTabs?.[0]?.id ?? '')
   const tab = activeTab ?? tabState
   const setTab = (t: string) => { setTabState(t); onTabChange?.(t) }

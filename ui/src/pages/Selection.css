@@ -1,0 +1,39 @@
+.app .main .selection-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.selection-heading h2 { margin: 0; font-size: var(--fs-title); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.selection-heading .btn { flex-shrink: 0; white-space: nowrap; }
+.selection-heading .reference-choice { display: flex; gap: 8px; align-items: center; min-width: 132px; white-space: nowrap; font-size: var(--fs-body); color: #40556a; }
+.selection-heading .reference-choice select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.app .match-count, .app .selection-count {
+  color: #095956; background: #e4f4f3; padding: 3px 8px; font-size: var(--fs-caption);
+  border-radius: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600;
+}
+.app .selection-count { border: 0; min-height: 26px; }
+.app .selection-count:enabled { cursor: pointer; }
+.app .selection-count:enabled:hover { background: #ccede8; }
+.app .selection-count:disabled { background: #edf1f5; color: #516478; }
+.app .variant-filter { width: 190px; }
+.app .variant-filter:focus-within { border-color: #12716e; box-shadow: 0 0 0 2px #107d7522; }
+.app .variant-link { font: inherit; color: #124e63; background: none; border: 0; padding: 0; cursor: pointer; }
+.app .variant-link:hover { text-decoration: underline; }
+.app .explorer .footer-bar, .matrix-footer {
+  display: flex; gap: 10px; align-items: center; white-space: nowrap; flex-shrink: 0; overflow-x: auto;
+  font-size: var(--fs-caption); color: #4b6076;
+}
+.app .explorer .footer-bar { background: #f7f9fc; padding: 8px 12px; }
+.selection-help { color: #516478; overflow: hidden; font-size: var(--fs-caption); text-overflow: ellipsis; }
+.app .explorer .footer-bar .btn, .matrix-footer .btn { flex: none; }
+.app .explorer .footer-bar .btn.primary, .app .matrix-footer .btn.primary { background: #096762; color: white; }
+.app .explorer .footer-bar .btn.primary:enabled:hover, .app .matrix-footer .btn.primary:enabled:hover { background: #075450; }
+.app .compare-number { text-align: right; font-variant-numeric: tabular-nums; }
+.app[data-surface="list"] .table-scroll table.grid.dt thead th {
+  color: #41556a; background: #edf2f7; border-color: #d4dfe8;
+}
+.app[data-surface="list"] .table-scroll table.grid.dt thead th:is(.sorted, .ref-col) {
+  background: #d9efec; color: #075d5b;
+}
+@media (max-width: 1280px) {
+  .app .explorer .selection-help { display: none; }
+  .app .explorer .footer-bar { gap: 6px; padding-inline: 8px; }
+  .app .explorer .footer-bar .btn { padding-inline: 8px; }
+  .app .selection-heading .reference-choice { max-width: 48%; }
+}

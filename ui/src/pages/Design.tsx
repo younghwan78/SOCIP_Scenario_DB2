@@ -36,6 +36,7 @@ export function DesignPage() {
   const [open, setOpen] = useState(false)
   return <div className="page">
     <p className="faint">개발 서버 전용 화면입니다. 새 화면은 여기의 부품과 token을 쓰고, 다른 페이지의 markup을 복사하지 않습니다. 부품 위치: <span className="mono">src/components/ui/</span> · 숫자 표기: <span className="mono">src/lib/format.ts</span></p>
+    <p className="t-body">탐색 영역은 224px, 접으면 64px입니다. 헤더는 56px 한 줄을 유지합니다. 주요 동작은 영역마다 하나만 두고 단위와 차이 방향을 함께 표기합니다. 차트 내부에는 공통 버튼·글자·여백 규칙을 적용하지 않습니다.</p>
     <div className="tb-grid">
       <Card id="ds-type" title="글자 크기 (type scale)" note="본문 13 · 보조 12 · mini 11은 badge · 축 눈금 · count 전용">
         <div className="stack">{TYPE.map((t) => <div key={t} className="row"><span className="mono faint t-caption">{t} = {v[t] || '…'}</span>

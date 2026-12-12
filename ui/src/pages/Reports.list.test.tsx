@@ -188,3 +188,23 @@ it('shows the open report own stale answer in its list row, so list and detail a
   const cells = [...host.querySelectorAll('tbody tr')].map((tr) => tr.lastElementChild?.textContent)
   expect(cells).toEqual(['같음', '다름 2'])
 })
+
+it('keeps metadata visible and retries only the frame when the HTML request returns JSON', async () => {
+  const ctx = { project: 'p', projects: [], params: { report: 'r-new' }, navigate: vi.fn() } as unknown as Ctx
+  const list = vi.spyOn(archApi, 'reports').mockResolvedValue([report('r-new')])
+  vi.spyOn(archApi, 'reportStale').mockResolvedValue({ stale: false, changed: [], old_engine: [] } as never)
+  await act(async () => root.render(<ReportsPage ctx={ctx} />))
+  const first = host.querySelector<HTMLIFrameElement>('iframe.rpt-frame')!
+  Object.defineProperty(first, 'contentDocument', { value: { contentType: 'application/json' } })
+  act(() => { first.dispatchEvent(new Event('load')) })
+  expect(first.hidden).toBe(true)
+  expect(host.textContent).toContain('저장본 · 2026-12-01 10:00')
+  const pdf = [...host.querySelectorAll('button')].find((b) => b.textContent === 'PDF')!
+  expect(pdf.disabled).toBe(true)
+  act(() => host.querySelector<HTMLButtonElement>('.report-recovery button')!.click())
+  const second = host.querySelector<HTMLIFrameElement>('iframe.rpt-frame')!
+  expect(second).not.toBe(first)
+  expect(second.src).toBe(first.src)
+  expect(second.hidden).toBe(false)
+  expect(list).toHaveBeenCalledTimes(1)
+})

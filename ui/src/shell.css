@@ -1,0 +1,82 @@
+.app .sidebar {
+  --sd-bg: #0c1525;
+  --sd-fg: #c5d6ec;
+  --sd-muted: #a8b9d0;
+  --sd-group: #93aacf;
+  --sd-line: #223550;
+  --sd-hover: #16273c;
+  --sd-active-bg: #153748;
+  --sd-active-fg: #78edea;
+  --sd-focus: #75e0dc;
+  gap: 15px;
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+}
+.app .brand {
+  font-size: 20px;
+  color: #edf6ff;
+  letter-spacing: -0.04em;
+}
+.app .nav-status {
+  color: var(--sd-muted);
+}
+.app .brand-icon,
+.app .nav-collapse:hover {
+  color: #6de7ee;
+}
+.app .nav-collapse:hover {
+  background: var(--sd-hover);
+}
+.app .env-band {
+  color: #ffe2ad;
+  background: #38302a;
+  border-color: #88754d;
+}
+.app .nav-collapse { color: var(--sd-muted); }
+.app .nav-item.active { box-shadow: inset 3px 0 #58e2d9; }
+.app .sidebar.rail .env-band { color: #ffe2ad; }
+.app .topbar { background: #fcfdff; border-bottom-color: #cfdbe6; color: #112b42; }
+.app .topbar .next-step, .app .topbar .pipeline-wide[aria-pressed=true] {
+  background: #096762; color: white; border-color: #096762;
+}
+.app .topbar .next-step:hover, .app .topbar .pipeline-wide[aria-pressed=true]:hover { background: #075450; }
+.app .topbar .find-btn { background: #f2f6fb; color: #40536b; border-color: #cfdae5; }
+.app .topbar :is(button,a,select):focus-visible { outline: 2px solid #00716c; outline-offset: 2px; }
+.app .topbar .crumb-variant { min-width: 0; flex-shrink: 1; }
+.app .topbar .crumb-variant span { overflow: hidden; text-overflow: ellipsis; }
+.app .topbar .crumb-variant svg { flex-shrink: 0; }
+.app .pipeline-actions { display: flex; flex: none; gap: 4px; }
+.app .pipeline-actions .btn { padding-inline: 8px; white-space: nowrap; font-size: 12px; }
+.app .pipeline-wide { color: #095e60; background: #edf9f8; border-color: #99cbc9; }
+.app .topbar .crumbs > a { color: #075e66; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 850px) {
+  .app .sidebar { gap: 10px; --sd-row-h: 32px; }
+}
+@media (max-width: 1280px) {
+  .app .topbar { gap: 8px; padding-inline: 14px; }
+  .app .topbar .find-btn { padding-inline: 8px; }
+  .app .topbar .find-btn .kbd { display: none; }
+}
+@media (max-width: 1100px) {
+  .app .pipeline-actions .btn { padding-inline: 6px; }
+}
+
+/* Page-specific presentation. The analysis panes keep their own type, colours and geometry. */
+.app .topbar .seg { background: #e4ebf1; }
+.app .topbar .seg a.on { color: #075c5c; }
+.app .topbar .seg a:focus-visible { outline-offset: -2px; }
+.app .topbar .crumbs { color: #334969; }
+.app .topbar .crumb-variant { background: #e3f5f3; border-color: #aad8d4; color: #125650; }
+.app .topbar .crumb-variant:hover { background: #d2efec; }
+.app .topbar .proj-select select { border-color: #c6d3df; }
+.app .topbar .find-btn:hover { background: #e7eff7; }
+.app .topbar .find-btn .kbd { border-color: #d7e0ea; }
+
+.app[data-surface] .main > :is(.pl, .page) { background: #f3f6f9; }
+.app[data-surface] .main > :is(.pl, .page) .panel {
+  border-color: #d3dee8; box-shadow: 0 1px 3px #102a4310;
+}
+.app .topbar .appearance { flex: none; width: 32px; height: 32px; justify-content: center; padding: 0; }
+.theme-options { display: flex; margin-bottom: 10px; }
+.theme-options button { flex: 1 1 auto; }
+.theme-links { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+.theme-links input { accent-color: #0e8880; }

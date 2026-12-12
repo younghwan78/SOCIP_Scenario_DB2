@@ -35,8 +35,7 @@ it('shows the measurement at basis-popover depth and links to the evidence page'
   const { host, root } = await render(<MeasurePopover measId={detail.id} at={{ x: 10, y: 10 }} onClose={() => undefined} onEvidence={go} />)
   try {
     const text = host.textContent ?? ''
-    expect(text).toContain('790.0 mW')
-    expect(text).toContain('232 mA')                                   // 790 / 4.0 / 0.85
+    expect(text).toContain('790.0 mW · 232 mA')
     expect(text).toContain('+21.0%')                                   // BW prediction error per category
     expect(text).toContain('참고 비교 (조건 불일치)')
     expect(text).toContain('sw_baseline_ref: 실측 SW2 / 예측 SW1')

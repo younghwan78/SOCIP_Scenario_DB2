@@ -1,0 +1,31 @@
+/* Keep scroll, row heights, frame spacing and all light-mode SVG attributes intact. */
+.app .main .tb-grid > section.panel.tb-card:has([data-ink="gantt"]) {
+  color-scheme: dark;
+  color: #e3eeff;
+  background: #0d1829;
+  border-color: #354d66;
+}
+.tb-card:has([data-ink="gantt"]) :is(.tb-card-head, .tb-mini-table th) {
+  color: #e3eeff;
+  background: #142236;
+  border-color: #334961;
+}
+.tb-card:has([data-ink="gantt"]) :is(.tb-note, .faint) { color: #b6cbe1; }
+.tb-card:has([data-ink="gantt"]) :is(.seg, .btn, .seg button) {
+  background: #0d192b;
+  color: #cbdff2;
+  border-color: #3d546d;
+}
+.tb-card:has([data-ink="gantt"]) :is(.seg button.on, .btn:hover, .seg button:hover) {
+  background: #17464f;
+  color: #85f5e8;
+}
+.tb-card:has([data-ink="gantt"]) button:focus-visible { outline-color: #79edda; }
+[data-ink="gantt"] .tb-mini-table td { border-color: #2d4158; }
+[data-ink="gantt"] rect[fill="#F7F4EE"] { fill: #1c3046; }
+[data-ink="gantt"] rect[fill="#FBFAF7"] { fill: #15253c; fill-opacity: .69; }
+[data-ink="gantt"] line[stroke="#7A7062"] { stroke: #95afca; }
+[data-ink="gantt"] text:is([fill="#5B5346"], [fill="#3B3F4A"]) { fill: #d3e1f4; }
+[data-ink="gantt"] text[fill="#8A5A12"] { fill: #ffd471; }
+[data-ink="gantt"] rect[opacity="0.62"] { opacity: .8; }
+[data-ink="gantt"] text[fill="#FFFFFF"] { fill: #071323; }
