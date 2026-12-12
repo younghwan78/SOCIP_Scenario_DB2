@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useUndoStack } from '../lib/undo'
 import { UndoBar } from '../components/ui/UndoBar'
 import type { Ctx } from '../App'
@@ -16,6 +16,8 @@ import { WhatIfSweep } from '../components/WhatIfSweep'
 import { notify } from '../lib/status'
 import { num } from '../lib/format'
 import { ErrorState } from '../components/StatusViews'
+
+const Conversation = lazy(() => import('../components/WhatIfConversation'))
 
 const ASK_FALLBACK: { ask: AskKind; label: string; description: string }[] = [
   { ask: 'what_if', label: '조건 바꿔보기', description: 'DVFS level · IP clock · 크기 · FPS를 바꾸면 timing · 전력 · BW가 어떻게 되나' },
@@ -49,6 +51,8 @@ const textError = (error: unknown) => error instanceof ApiError && error.status 
 
 export function ScenarioWhatIfPage({ ctx }: { ctx: Ctx }) {
   const credential = useActorIdentity()
+  const [reviewKey, setReviewKey] = useState('')
+  const projectKey = JSON.stringify([credential, ctx.project])
   const ready = !!(ctx.project && ctx.scenario && ctx.variant)
   // A saved-record link can change while staying on this page and the same scope.
   // Remount the editor for that entry so an older load/calculation cannot update the new draft.
@@ -56,7 +60,8 @@ export function ScenarioWhatIfPage({ ctx }: { ctx: Ctx }) {
     ...['experiment', 'whatif_target', 'whatif_node', 'whatif_ip', 'whatif_catalog'].map((key) => ctx.params?.[key] ?? null)])
   return <div className="page tb-page">
     <ScopePicker ctx={ctx} />
-    {ready ? <WhatIfBody key={entryIdentity} scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} entry={ctx.params ?? {}} />
+    {ready ? <WhatIfBody key={entryIdentity} scope={{ project_ref: ctx.project, scenario_id: ctx.scenario, variant_id: ctx.variant }} entry={ctx.params ?? {}}
+      chat={reviewKey === projectKey} setChat={on => setReviewKey(on ? projectKey : '')} />
       : <p className="faint">과제 · scenario · variant를 먼저 선택하세요. 조건은 선택한 variant를 기준으로 계산합니다.</p>}
   </div>
 }
@@ -84,8 +89,11 @@ function ScopePicker({ ctx }: { ctx: Ctx }) {
       {variants.map((v) => <option key={v.id} value={v.id}>{v.id}{dc(v) ? ` — ${dc(v)}` : ''}</option>)}</select></label>
   </section>
 }
-function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string, string> }) {
+function WhatIfBody({ scope, entry, chat, setChat }: {
+  scope: WhatIfScope; entry: Record<string, string>; chat: boolean; setChat: (on: boolean) => void
+}) {
   const credential = useActorIdentity()
+  const canReview = import.meta.env.VITE_SCENARIODB_REVIEW_PROJECT === scope.project_ref
   const [restored] = useState(() => readExperimentContext(scope))
   const [tick, setTick] = useState(0)
   const [offset, setOffset] = useState(0)
@@ -198,7 +206,18 @@ function WhatIfBody({ scope, entry }: { scope: WhatIfScope; entry: Record<string
     if (entry.whatif_catalog && catalogOption) { next.option = catalogOption.id; if (catalogOption.sensor_binding) next.sensor_binding = catalogOption.sensor_binding }
     updateChanges(upsertChange(changes, next))
   }, [t, kinds, entry.experiment, entry.whatif_target, entry.whatif_node, entry.whatif_ip, entry.whatif_catalog]) // eslint-disable-line react-hooks/exhaustive-deps -- applies the entry link once per target / entry, not on every change edit
+  const mode = canReview && <div className="toolbar" role="group" aria-label="What-if 방식">
+    <button className={chat ? 'btn' : 'btn primary'} aria-pressed={!chat} onClick={() => setChat(false)}>조건으로 계산</button>
+    <button className={chat ? 'btn primary' : 'btn'} aria-pressed={chat} onClick={() => setChat(true)}>검토 대화</button>
+  </div>
+  if (canReview && chat) return <>{mode}
+    {targetsQ.error && <ErrorState error={targetsQ.error} retry={targetsQ.retry} />}
+    <Suspense fallback={<p>대화 불러오는 중…</p>}>
+      <Conversation key={credential} scope={scope} model={modelSettings} targets={t} refresh={targetsQ.retry} />
+    </Suspense>
+  </>
   return <>
+    {mode}
     <BaselineCard targets={t} scope={scope} result={resp?.result} />
     {restored?.changes.length ? <p className="faint">이 탭에서 작업하던 조건을 복원했습니다. 현재 기준으로 계산한 뒤 비교하세요.</p> : null}
     <div className="tb-grid">
