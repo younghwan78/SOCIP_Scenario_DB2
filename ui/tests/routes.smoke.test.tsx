@@ -31,6 +31,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 async function renderRoute(hash: string) {
   vi.resetModules()
   localStorage.clear(); sessionStorage.clear()
+  // the frozen fingerprints were recorded in the light theme; the app now starts dark
+  localStorage.setItem('sdb.home.light', 'true')
   const replay = replayFetch(fixture)
   vi.stubGlobal('fetch', replay.fetcher)
   const errors: string[] = []

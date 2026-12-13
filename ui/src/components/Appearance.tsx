@@ -6,10 +6,9 @@ import { Dialog } from './ui/Dialog'
 type DiagramMode = 'auto' | 'light' | 'dark'
 
 export function useAppearance() {
-  const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
-  // Keep the original Home choice when upgrading. Follow the OS until a choice is made.
+  // Dark until a choice is made; a saved choice (incl. the original Home toggle) still wins.
   const [saved, setLight] = usePref<boolean | null>('home.light', null)
-  const light = typeof saved === 'boolean' ? saved : !systemDark
+  const light = saved === true
   const [preference, setDiagram] = usePref<DiagramMode>('diagram.theme', 'auto')
   const diagram = preference === 'light' || preference === 'dark' ? preference : 'auto'
   const [focusLinks, setFocusLinks] = usePref('diagram.focusLinks', false)
