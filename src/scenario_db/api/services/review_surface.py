@@ -61,7 +61,25 @@ DETAIL_GROUPS = ("stage", "ip", "tl", "delta")
 _STAGE_FIELDS = (("slack_ms", "여유", "ms"), ("hw_ms", "HW", "ms"), ("sw_ms", "SW", "ms"), ("budget_ms", "예산", "ms"),
                  ("fill_pct", "사용률", "%"))
 _IP_FIELDS = (("set_clock_mhz", "설정 clock", "MHz"), ("required_clock_mhz", "필요 clock", "MHz"),
-              ("hw_ms", "HW 시간", "ms"), ("power_mw", "전력", "mW"))
+              ("hw_ms", "HW 시간", "ms"), ("standalone_hw_ms", "단독 HW 시간", "ms"), ("power_mw", "전력", "mW"))
+# What each value means, so an answer cites it instead of re-deriving it another way. These follow the What-if
+# service's stage slack (scenario_whatif.stage_rows); keep them in step when that definition changes.
+STAGE_NOTES = {
+    "slack_ms": {
+        "frame": "여유 = 예산 − HW (예산 = 주기 × (1 − SW margin)); 음수면 초과",
+        "pipelined": "여유 = 주기 − 가장 긴 SW 작업 (SW 작업마다 별도 스레드, 단계 전체는 여러 프레임에 걸쳐 겹침); 음수면 초과",
+        "stage": "여유 = 주기 − (SW + HW); 음수면 초과",
+    },
+    "fill_pct": "사용률 = (SW + HW) ÷ 프레임 주기; 파이프라인 단계는 100%를 넘어도 여유가 있을 수 있음",
+    "budget_ms": "단계 예산 = 주기 × (1 − SW margin)",
+}
+IP_NOTES = {
+    "set_clock_mhz": "적용 clock: 필요 clock을 DVFS 레벨로 올림하고 공유 domain 최대값을 따름",
+    "required_clock_mhz": "이 fps를 처리하는 데 필요한 최소 clock",
+    "hw_ms": "프레임당 HW 처리 시간",
+    "hw_ms_otf": "OTF 묶음 {group} 전체의 HW 시간 (묶음에서 가장 느린 IP가 결정); 이 IP만의 시간은 단독 HW 시간",
+    "standalone_hw_ms": "OTF 묶음 없이 이 IP만의 HW 시간",
+}
 
 
 def _key(value: Any) -> str:
@@ -76,19 +94,25 @@ def detail_sources(detail: dict, prefix: str, source: str, tag: str, base: dict 
     """
     data: Sources = {}
 
-    def put(key: str, label: str, value: Any, unit: str, **extra: Any) -> None:
+    def put(key: str, label: str, value: Any, unit: str, note: str | None = None, **extra: Any) -> None:
         if numeric(value):
             data[f"{prefix}.{key}"] = dict(label=label[:100], value=round(value, 4), unit=unit, source=source, **extra)
+            if note:
+                data[f"{prefix}.{key}"]["note"] = note[:200]
 
     stages = {str(st.get("id")): st for st in detail.get("stages") or [] if isinstance(st, dict) and st.get("id")}
     for sid, st in stages.items():
         name = st.get("name") or sid
         for field, word, unit in _STAGE_FIELDS:
-            put(f"stage.{_key(sid)}.{field}", f"{name} {word} · {tag}", st.get(field), unit)
+            put(f"stage.{_key(sid)}.{field}", f"{name} {word} · {tag}", st.get(field), unit, stage_note(sid, st, field))
     ips = {str(ip["node"]): ip for ip in detail.get("ips") or [] if isinstance(ip, dict) and ip.get("node")}
     for node, ip in ips.items():
         for field, word, unit in _IP_FIELDS:
-            put(f"ip.{_key(node)}.{field}", f"{node} {word} · {tag}", ip.get(field), unit)
+            if field == "standalone_hw_ms" and not ip.get("otf_group"):
+                continue
+            note = IP_NOTES["hw_ms_otf"].format(group=ip["otf_group"]) if field == "hw_ms" and ip.get("otf_group") \
+                else IP_NOTES.get(field)
+            put(f"ip.{_key(node)}.{field}", f"{node} {word} · {tag}", ip.get(field), unit, note)
     for n, event in enumerate(detail.get("timeline") or []):
         start, end = event.get("start_ms"), event.get("end_ms")
         if numeric(start) and numeric(end) and 0 <= start <= end:
@@ -108,6 +132,14 @@ def detail_sources(detail: dict, prefix: str, source: str, tag: str, base: dict 
                 if numeric(a) and numeric(b) and abs(a - b) >= least:
                     put(f"delta.ip.{_key(node)}.{field}", f"{node} {word} 변화", a - b, unit)
     return data
+
+
+def stage_note(sid: str, stage: dict, field: str) -> str | None:
+    note = STAGE_NOTES.get(field)
+    if isinstance(note, dict):
+        kind = (stage.get("throughput") or "stage") if sid in ("nrt", "post") else "frame"
+        return note.get(kind)
+    return note
 
 
 def group_of(key: str) -> str:

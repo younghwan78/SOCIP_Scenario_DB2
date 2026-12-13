@@ -147,7 +147,7 @@ D:\scenario-review-operator\watch-queue.ps1 -NoPeek -IntervalSec 120 # DB 접속
 
 저장소를 갱신한 뒤에는 같은 명령으로 `setup-workdir.ps1 -Dir <작업 폴더>`를 다시 실행합니다. subagent 지침과 스크립트만 새로 복사하고 `operator.env`는 그대로 둡니다. API는 provisioning 후 재시작합니다(5절).
 
-엔진(`sim/`)을 사내에서 수정한 경우, 검토 대화는 What-if 서비스의 진단 행(`stage_rows`)과 보고서의 `ips`, `timeline` 행을 그대로 읽습니다. What-if 화면이 맞게 나오면 검토 대화도 같은 값을 씁니다. 형식이 달라 읽지 못한 항목은 근거에서 빠지고 API 로그에 `review detail` 경고가 남습니다.
+엔진(`sim/`)을 사내에서 수정한 경우, 검토 대화는 What-if 서비스의 진단 행(`stage_rows`)과 보고서의 `ips`, `timeline` 행을 그대로 읽습니다. What-if 화면이 맞게 나오면 검토 대화도 같은 값을 씁니다. 형식이 달라 읽지 못한 항목은 근거에서 빠지고 API 로그에 `review detail` 경고가 남습니다. 단계 여유나 사용률의 계산식을 바꿨다면 `src/scenario_db/api/services/review_surface.py`의 `STAGE_NOTES`, `IP_NOTES` 문구도 같이 맞춥니다. 이 문구가 근거마다 값의 정의(note)로 붙어, AI가 값을 다른 식으로 다시 계산해 모순으로 판단하지 않게 합니다.
 
 ## 7. 점검과 장애 대응
 

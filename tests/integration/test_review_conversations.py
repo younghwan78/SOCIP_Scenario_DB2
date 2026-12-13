@@ -279,7 +279,10 @@ def test_stage_ip_and_timeline_sources_for_baseline_and_condition(client, monkey
     token = {"lease": claim["lease"], "id": claim["id"]}
     stage = client.post(worker_path + "read", headers=worker, json={**token, "prefix": "base.stage"}).json()
     assert stage["sources"]["1:base.stage.rt.slack_ms"] == {
-        "label": "RT 여유 · 기준", "value": 3.5, "unit": "ms", "source": "Timing Budget · 기준"}
+        "label": "RT 여유 · 기준", "value": 3.5, "unit": "ms", "source": "Timing Budget · 기준",
+        "note": "여유 = 예산 − HW (예산 = 주기 × (1 − SW margin)); 음수면 초과"}
+    summary = client.post(worker_path + "read", headers=worker, json={**token, "prefix": "base"}).json()
+    assert sorted(summary["sources"]) == ["1:base.fps", "1:base.period_ms"]   # the group, not everything under it
     assert all(k.startswith("1:base.stage.") for k in stage["sources"])
     assert stage["groups"]["base.ip"] == 8
 

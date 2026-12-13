@@ -398,7 +398,10 @@ def read(project: str, request: Read, owner: str | None = Depends(worker)):
             if not row:
                 raise HTTPException(404, "Unknown turn")
         prefix = (request.prefix or "").split(":", 1)[-1]
-        keys = [k for k in row.sources if k == prefix or k.startswith(prefix + ".")] if prefix else list(row.sources)
+        # a group name ("base", "base.ip") reads just that group; any other prefix reads keys under it
+        keys = [k for k in row.sources if group_of(k) == prefix] or [
+            k for k in row.sources if k == prefix or k.startswith(prefix + ".")
+        ] if prefix else list(row.sources)
         end = request.offset + 40
         return {
             "seq": row.seq,

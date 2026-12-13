@@ -538,7 +538,8 @@ def stage_rows(report: dict) -> list[dict[str, Any]]:
             for sid, value in sorted(slack.items(), key=lambda kv: kv[1]) if sid in stages]
 
 
-_REVIEW_IP_FIELDS = ("node", "stage", "dvfs_group", "dvfs_level", "set_clock_mhz", "required_clock_mhz", "hw_ms", "power_mw")
+_REVIEW_IP_FIELDS = ("node", "stage", "dvfs_group", "dvfs_level", "set_clock_mhz", "required_clock_mhz", "hw_ms",
+                     "standalone_hw_ms", "otf_group", "power_mw")
 
 
 def review_detail(report: dict) -> dict[str, Any]:
@@ -554,7 +555,9 @@ def review_detail(report: dict) -> dict[str, Any]:
     except (KeyError, TypeError):
         pass
     try:
-        out["stages"] = stage_rows(report)
+        # throughput decides what slack and fill mean for NRT / Post (see review_surface.STAGE_NOTES)
+        throughput = {st["id"]: st.get("throughput") for st in report["stages"]}
+        out["stages"] = [{**row, "throughput": throughput.get(row["id"])} for row in stage_rows(report)]
     except (KeyError, TypeError, ValueError, AttributeError):
         _log.warning("review detail: stage slack unavailable", exc_info=True)
     out["ips"] = [{k: ip.get(k) for k in _REVIEW_IP_FIELDS} for ip in report.get("ips") or []
