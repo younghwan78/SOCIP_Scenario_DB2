@@ -16,15 +16,26 @@ from sqlalchemy.orm import Session
 from scenario_db.api.auth import ApiPrincipal, PROTECTED_ROLES, require_roles
 from scenario_db.api.deps import get_db
 from scenario_db.api.resource_limits import enforce_request_size
-from scenario_db.api.routers.scenario_whatif import ask, configured_targets
+from scenario_db.api.routers.scenario_whatif import ask, targets_for
 from scenario_db.api.schemas.scenario_whatif import (
     WhatIfAskRequest,
     WhatIfChange,
     WhatIfModelSettings,
 )
 from scenario_db.api.services.conversation_store import MAX_ATTEMPTS, review_engine, threads, turns
-from scenario_db.api.services.review_surface import View, evidence_sources, metrics, surface
+from scenario_db.api.services.review_surface import (
+    View,
+    detail_sources,
+    evidence_sources,
+    group_of,
+    groups,
+    metrics,
+    surface,
+)
+from scenario_db.api.services.scenario_whatif import review_detail
 from scenario_db.config import get_settings
+
+BASE_SOURCE = "Timing Budget · 기준"
 
 
 def private_response(response: Response):
@@ -179,13 +190,14 @@ def send(
     model = request.model
     if model.project_ref != project:
         raise HTTPException(422, "다른 과제의 기준을 사용할 수 없습니다.")
-    target = configured_targets(model, db)
+    target = targets_for(model, db, detail=True)
     if (target["baseline_hash"], target["analysis_hash"]) != (
         request.baseline_hash,
         request.analysis_hash,
     ):
         raise HTTPException(409, "검토 기준이 변경되었습니다. 기준을 새로 불러오세요.")
-    sources = metrics(target["baseline"]["metrics"], "base", "Timing Budget · 기준")
+    sources = metrics(target["baseline"]["metrics"], "base", BASE_SOURCE)
+    sources.update(detail_sources(target.get("review_detail") or {}, "base", BASE_SOURCE, "기준"))
     fps = target.get("fps")
     if fps and any(n["id"] == "lme" for n in target.get("nodes", [])):
         for count in (1, 2, 4):
@@ -349,6 +361,8 @@ def claim(project: str, owner: str | None = Depends(worker)):
             "question": row.question,
             "basis": row.basis,
             "seq": row.seq,
+            # read_review(prefix=...) reads one group, e.g. "base.stage" (stage slack) or "base.ip" (IP clocks)
+            "sources": groups(row.sources),
             "history": [
                 {
                     "seq": p.seq,
@@ -364,6 +378,7 @@ def claim(project: str, owner: str | None = Depends(worker)):
 class Read(Lease):
     seq: int | None = Field(default=None, ge=1)
     offset: int = Field(default=0, ge=0)
+    prefix: str | None = Field(default=None, max_length=160)
 
 
 @router.post("/worker/{subject}/read")
@@ -382,16 +397,29 @@ def read(project: str, request: Read, owner: str | None = Depends(worker)):
             ).first()
             if not row:
                 raise HTTPException(404, "Unknown turn")
-        keys = list(row.sources)
+        prefix = (request.prefix or "").split(":", 1)[-1]
+        keys = [k for k in row.sources if k == prefix or k.startswith(prefix + ".")] if prefix else list(row.sources)
         end = request.offset + 40
         return {
             "seq": row.seq,
             "basis": row.basis,
             "question": row.question,
             "answer": row.answer,
+            "groups": groups(row.sources),
             "sources": {f"{row.seq}:{k}": row.sources[k] for k in keys[request.offset : end]},
             "next_offset": end if end < len(keys) else None,
         }
+
+
+def condition_tag(changes: list[WhatIfChange]) -> str:
+    """Short label of a condition for table rows, e.g. "fps 30" or "node_clock_mhz msnr 400"."""
+    parts = []
+    for change in changes:
+        c = change.model_dump(exclude_none=True)
+        value = next((c[k] for k in ("value", "level", "option", "width") if k in c), "")
+        who = c.get("node_id") or c.get("domain") or c.get("stream_id") or ""
+        parts.append(" ".join(f"{x:g}" if isinstance(x, float) else str(x) for x in (c["target"], who, value) if x != ""))
+    return ", ".join(parts)[:60]
 
 
 @router.post("/worker/{subject}/calculate")
@@ -417,7 +445,14 @@ def calculate(
     out = ask(query, db)
     result = out["result"]
     code = result["condition_hash"]
-    extra = metrics(result["candidate"]["metrics"], code, "Timing Budget · 변경 " + code[:12])
+    label = "Timing Budget · 변경 " + code[:12]
+    base = review_detail(result["baseline"]["report"])
+    extra = metrics(result["candidate"]["metrics"], code, label)
+    extra.update(
+        detail_sources(
+            review_detail(result["candidate"]["report"]), code, label, condition_tag(request.changes), base
+        )
+    )
     with review_engine().begin() as conn:
         row = leased(conn, project, owner, request)
         plans = row.basis.get("plans", {})
@@ -426,12 +461,19 @@ def calculate(
         plans[code] = [
             change.model_dump(mode="json", exclude_none=True) for change in request.changes
         ]
+        if not any(group_of(k) == "base.stage" for k in row.sources):
+            # questions sent before stage detail existed: the baseline of this calculation fills it in
+            extra.update(detail_sources(base, "base", BASE_SOURCE, "기준"))
         conn.execute(
             update(turns)
             .where(M.id == row.id)
             .values(sources={**row.sources, **extra}, basis={**row.basis, "plans": plans})
         )
-    return {"answer": out["answer"], "sources": {f"{row.seq}:{k}": v for k, v in extra.items()}}
+    # Metrics, stage slack and the deltas inline; per-IP rows and the timeline through read_review(prefix=...).
+    inline = {
+        f"{row.seq}:{k}": v for k, v in extra.items() if group_of(k) not in (f"{code}.ip", f"{code}.tl")
+    }
+    return {"answer": out["answer"], "sources": inline, "groups": groups(extra)}
 
 
 @router.post("/worker/{subject}/submit")

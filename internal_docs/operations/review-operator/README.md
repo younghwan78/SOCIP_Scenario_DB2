@@ -143,6 +143,12 @@ D:\scenario-review-operator\watch-queue.ps1 -NoPeek -IntervalSec 120 # DB 접속
   Register-ScheduledTask -TaskName 'ScenarioDB review operator' -Action $a -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME)
   ```
 
+### 업데이트
+
+저장소를 갱신한 뒤에는 같은 명령으로 `setup-workdir.ps1 -Dir <작업 폴더>`를 다시 실행합니다. subagent 지침과 스크립트만 새로 복사하고 `operator.env`는 그대로 둡니다. API는 provisioning 후 재시작합니다(5절).
+
+엔진(`sim/`)을 사내에서 수정한 경우, 검토 대화는 What-if 서비스의 진단 행(`stage_rows`)과 보고서의 `ips`, `timeline` 행을 그대로 읽습니다. What-if 화면이 맞게 나오면 검토 대화도 같은 값을 씁니다. 형식이 달라 읽지 못한 항목은 근거에서 빠지고 API 로그에 `review detail` 경고가 남습니다.
+
 ## 7. 점검과 장애 대응
 
 | 증상 | 확인 |
@@ -170,7 +176,8 @@ D:\scenario-review-operator\watch-queue.ps1 -NoPeek -IntervalSec 120 # DB 접속
 | 모델 | 상위 세션과 subagent 모두 Haiku. Claude 모델 API 키 없이 로그인된 Claude Code 세션으로 처리 |
 | 질문 1건 | 약 50~80초, 약 $0.01~0.02 |
 | 분리 | 다른 기록자 ID로는 남의 대화가 404. ID 없이 요청하면 403 |
-| 알려진 한계 | 바꾼 조건(예: fps 변경)의 단계별 여유와 타임라인은 계산 도구 결과에 없어 "확인 불가"로 답합니다. 정의가 다른 대역폭 값을 비교하는 경우가 있어 답변의 근거 표를 사람이 확인해야 합니다. |
+| 근거 범위 | 기준과 바꾼 조건 모두 단계별 여유, IP별 clock·HW 시간·전력, 첫 프레임 타임라인, 기준 대비 변화까지 근거로 씁니다. E2600 기준 질문당 근거 약 12KB, 조건 하나당 약 24KB입니다. |
+| 주의 | 정의가 다른 대역폭 값을 비교하는 경우가 있어 답변의 근거 표를 사람이 확인해야 합니다. |
 
 ## 10. 끄기
 

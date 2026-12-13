@@ -10,6 +10,7 @@ from sqlalchemy import create_engine, func, update
 from scenario_db.api.deps import get_db
 from scenario_db.api.routers import conversations as api
 from scenario_db.api.services.conversation_store import MAX_ATTEMPTS, provision, schema, turns
+from scenario_db.api.services.scenario_whatif import review_detail
 from scenario_db.config import Settings, get_settings
 
 pytestmark = pytest.mark.integration
@@ -56,8 +57,8 @@ def serve(pg, monkeypatch, settings):
     monkeypatch.setattr(api, "get_settings", lambda: settings)
     monkeypatch.setattr(
         api,
-        "configured_targets",
-        lambda *_: {
+        "targets_for",
+        lambda *_, **__: {
             "baseline_hash": "a" * 64,
             "analysis_hash": "b" * 64,
             "baseline": {"metrics": {"fps": 120, "period_ms": 8.333}, "coverage": {}},
@@ -65,6 +66,7 @@ def serve(pg, monkeypatch, settings):
             "fps": 120,
             "nodes": [{"id": "lme"}],
             "limitations": [],
+            "review_detail": review_detail(report(8.333, 4.0)),
         },
     )
     monkeypatch.setattr(api, "evidence_sources", lambda *_: {})
@@ -81,6 +83,29 @@ def serve(pg, monkeypatch, settings):
     finally:
         schema.drop_all(engine)
         engine.dispose()
+
+
+def report(period, hw):
+    """A Timing Budget report shaped like the engine's (only the parts review_detail reads)."""
+    return {
+        "period_ms": period,
+        "verdict": {"status": "ok" if hw < period else "fail"},
+        "stages": [
+            {"id": "rt", "name": "RT", "budget_ms": round(period * 0.9, 3), "hw_ms": hw, "sw_ms": 0.5},
+            {"id": "nrt", "name": "NRT", "budget_ms": period, "hw_ms": 1.0, "sw_ms": 2.0, "throughput": "stage"},
+        ],
+        "ips": [
+            {"node": "isp", "stage": "rt", "set_clock_mhz": 400.0 if hw < 6 else 533.0,
+             "required_clock_mhz": 380.0, "hw_ms": hw, "power_mw": 50.0},
+            {"node": "mfc", "stage": "nrt", "set_clock_mhz": 200.0, "required_clock_mhz": 150.0,
+             "hw_ms": 1.0, "power_mw": 20.0},
+        ],
+        "timeline": [
+            {"node": "isp", "type": "hw", "frame": 0, "start_ms": 0.0, "end_ms": hw, "stage": "rt"},
+            {"node": "mfc", "type": "hw", "frame": 0, "start_ms": hw, "end_ms": hw + 1.0, "stage": "nrt"},
+            {"node": "isp", "type": "hw", "frame": 1, "start_ms": period, "end_ms": period + hw, "stage": "rt"},
+        ],
+    }
 
 
 def message(revision=0):
@@ -229,7 +254,11 @@ def test_session_computation_and_retry_after_calculation(client, monkeypatch):
         assert request.query == "" and request.ask == "what_if"
         assert request.expected_analysis_hash == payload["analysis_hash"]
         return {
-            "result": {"candidate": {"metrics": {"fps": 60}}, "condition_hash": "c" * 64},
+            "result": {
+                "baseline": {"report": report(8.333, 4.0)},
+                "candidate": {"metrics": {"fps": 60}, "report": report(16.667, 6.5)},
+                "condition_hash": "c" * 64,
+            },
             "answer": {},
         }
 
@@ -240,3 +269,55 @@ def test_session_computation_and_retry_after_calculation(client, monkeypatch):
     assert client.post(path + "/messages", headers=auth, json=payload).status_code == 202
     assert client.get(path, headers=auth).json()["revision"] == 1
     assert client.get(path, headers=auth).headers["cache-control"] == "private, no-store"
+
+
+def test_stage_ip_and_timeline_sources_for_baseline_and_condition(client, monkeypatch):
+    path = base + "/" + str(uuid4())
+    assert client.post(path + "/messages", headers=auth, json=message()).status_code == 202
+    claim = client.post(worker_path + "claim", headers=worker).json()
+    assert claim["sources"] == {"base": 2, "base.stage": 8, "base.ip": 8, "base.tl": 2, "hypothesis": 3}
+    token = {"lease": claim["lease"], "id": claim["id"]}
+    stage = client.post(worker_path + "read", headers=worker, json={**token, "prefix": "base.stage"}).json()
+    assert stage["sources"]["1:base.stage.rt.slack_ms"] == {
+        "label": "RT 여유 · 기준", "value": 3.5, "unit": "ms", "source": "Timing Budget · 기준"}
+    assert all(k.startswith("1:base.stage.") for k in stage["sources"])
+    assert stage["groups"]["base.ip"] == 8
+
+    def compute(request, db):
+        return {
+            "result": {
+                "baseline": {"report": report(8.333, 4.0)},
+                "candidate": {"metrics": {"fps": 60}, "report": report(16.667, 6.5)},
+                "condition_hash": "c" * 64,
+            },
+            "answer": {"headline": "FPS 60: timing 충족"},
+        }
+
+    monkeypatch.setattr(api, "ask", compute)
+    out = client.post(worker_path + "calculate", headers=worker,
+                      json={**token, "changes": [{"target": "fps", "value": 60}]}).json()
+    code = "1:" + "c" * 64
+    # inline: metrics, stage slack and deltas (cited instead of subtracted); IP rows and timeline by prefix
+    assert out["sources"][code + ".stage.rt.slack_ms"]["label"] == "RT 여유 · fps 60"
+    assert out["sources"][code + ".delta.stage.rt.slack_ms"]["value"] == pytest.approx(5.0)
+    assert out["sources"][code + ".delta.ip.isp.set_clock_mhz"]["value"] == 133.0
+    assert code + ".delta.ip.mfc.set_clock_mhz" not in out["sources"]
+    assert not any(".ip.isp.power_mw" in k or ".tl." in k for k in out["sources"] if ".delta." not in k)
+    assert out["groups"]["c" * 64 + ".tl"] == 2
+    tl = client.post(worker_path + "read", headers=worker, json={**token, "prefix": "c" * 64 + ".tl"}).json()
+    assert [(r["label"], r["start"], r["end"]) for r in tl["sources"].values()] == [("isp", 0.0, 6.5), ("mfc", 6.5, 7.5)]
+    # one trace per Timeline: the baseline and the condition timelines are not mixed
+    mixed = [{"component": "Timeline", "title": "x", "refs": ["1:base.tl.0", code + ".tl.0"]}]
+    bad = client.post(worker_path + "submit", headers=worker,
+                      json={**token, "text": "x", "views": mixed, "suggestions": []})
+    assert bad.status_code == 422
+    views = [
+        {"component": "Table", "title": "단계 여유", "refs": ["1:base.stage.rt.slack_ms", code + ".stage.rt.slack_ms",
+                                                          code + ".delta.stage.rt.slack_ms"]},
+        {"component": "Timeline", "title": "60fps 첫 프레임", "refs": list(tl["sources"])},
+    ]
+    done = client.post(worker_path + "submit", headers=worker,
+                       json={**token, "text": "RT 여유가 5 ms 늘었습니다.", "views": views, "suggestions": []})
+    assert done.status_code == 200
+    rows = client.get(path, headers=auth).json()["turns"][0]["answer"]["surface"]["createSurface"]["components"]
+    assert [r["label"] for r in rows[1]["rows"]] == ["RT 여유 · 기준", "RT 여유 · fps 60", "RT 여유 변화"]

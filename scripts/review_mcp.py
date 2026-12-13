@@ -47,14 +47,20 @@ def claim_review() -> dict:
 
 
 @server.tool()
-def read_review(id: str, lease: str, seq: int | None = None, offset: int = 0) -> dict:
-    """Read pinned scope and paged evidence. Use seq for an earlier completed turn of this conversation."""
-    return call("read", dict(id=id, lease=lease, seq=seq, offset=offset))
+def read_review(
+    id: str, lease: str, seq: int | None = None, offset: int = 0, prefix: str | None = None
+) -> dict:
+    """Read pinned scope and paged evidence (40 per page). prefix reads one group named in claim_review's
+    sources, e.g. "base.stage" (stage slack), "base.ip" (IP clock/time/power), "base.tl" (first-frame
+    timeline), "<condition>.delta" (changes vs baseline). Use seq for an earlier completed turn."""
+    return call("read", dict(id=id, lease=lease, seq=seq, offset=offset, prefix=prefix))
 
 
 @server.tool()
 def calculate_review(id: str, lease: str, changes: list[dict]) -> dict:
-    """Evaluate supported What-if changes, e.g. [{"target":"fps","value":60}]. No persistence in scenario DB."""
+    """Evaluate supported What-if changes, e.g. [{"target":"fps","value":60}]. No persistence in scenario DB.
+    Returns the model answer, the condition's metrics, stage slack and deltas vs baseline; its per-IP rows
+    and timeline are read with read_review(prefix="<condition>.ip" / "<condition>.tl")."""
     return call("calculate", dict(id=id, lease=lease, changes=changes))
 
 

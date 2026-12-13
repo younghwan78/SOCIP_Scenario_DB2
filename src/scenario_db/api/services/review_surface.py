@@ -57,6 +57,73 @@ def metrics(values: dict, prefix: str, source: str) -> Sources:
     return data
 
 
+DETAIL_GROUPS = ("stage", "ip", "tl", "delta")
+_STAGE_FIELDS = (("slack_ms", "여유", "ms"), ("hw_ms", "HW", "ms"), ("sw_ms", "SW", "ms"), ("budget_ms", "예산", "ms"),
+                 ("fill_pct", "사용률", "%"))
+_IP_FIELDS = (("set_clock_mhz", "설정 clock", "MHz"), ("required_clock_mhz", "필요 clock", "MHz"),
+              ("hw_ms", "HW 시간", "ms"), ("power_mw", "전력", "mW"))
+
+
+def _key(value: Any) -> str:
+    return str(value).replace(".", "_").replace(":", "_")[:60]
+
+
+def detail_sources(detail: dict, prefix: str, source: str, tag: str, base: dict | None = None) -> Sources:
+    """Stage slack, per-IP rows and the first timeline frame of one case (``review_detail``) as citable sources.
+
+    With ``base`` (the baseline detail) the changes are added under ``{prefix}.delta.*`` so an answer cites a
+    difference instead of computing it: every stage slack, and the IPs whose clock or power moved.
+    """
+    data: Sources = {}
+
+    def put(key: str, label: str, value: Any, unit: str, **extra: Any) -> None:
+        if numeric(value):
+            data[f"{prefix}.{key}"] = dict(label=label[:100], value=round(value, 4), unit=unit, source=source, **extra)
+
+    stages = {str(st.get("id")): st for st in detail.get("stages") or [] if isinstance(st, dict) and st.get("id")}
+    for sid, st in stages.items():
+        name = st.get("name") or sid
+        for field, word, unit in _STAGE_FIELDS:
+            put(f"stage.{_key(sid)}.{field}", f"{name} {word} · {tag}", st.get(field), unit)
+    ips = {str(ip["node"]): ip for ip in detail.get("ips") or [] if isinstance(ip, dict) and ip.get("node")}
+    for node, ip in ips.items():
+        for field, word, unit in _IP_FIELDS:
+            put(f"ip.{_key(node)}.{field}", f"{node} {word} · {tag}", ip.get(field), unit)
+    for n, event in enumerate(detail.get("timeline") or []):
+        start, end = event.get("start_ms"), event.get("end_ms")
+        if numeric(start) and numeric(end) and 0 <= start <= end:
+            put(f"tl.{n}", str(event.get("node")), end - start, "ms", start=start, end=end)
+    if base:
+        old_stages = {str(st.get("id")): st for st in base.get("stages") or [] if isinstance(st, dict)}
+        for sid, st in stages.items():
+            a, b = st.get("slack_ms"), (old_stages.get(sid) or {}).get("slack_ms")
+            if numeric(a) and numeric(b):
+                put(f"delta.stage.{_key(sid)}.slack_ms", f"{st.get('name') or sid} 여유 변화", a - b, "ms")
+        old_ips = {str(ip.get("node")): ip for ip in base.get("ips") or [] if isinstance(ip, dict)}
+        for node, ip in ips.items():
+            old = old_ips.get(node) or {}
+            for field, word, unit, least in (("set_clock_mhz", "설정 clock", "MHz", 0.5), ("power_mw", "전력", "mW", 0.05),
+                                             ("hw_ms", "HW 시간", "ms", 0.001)):
+                a, b = ip.get(field), old.get(field)
+                if numeric(a) and numeric(b) and abs(a - b) >= least:
+                    put(f"delta.ip.{_key(node)}.{field}", f"{node} {word} 변화", a - b, unit)
+    return data
+
+
+def group_of(key: str) -> str:
+    parts = key.split(".")
+    return f"{parts[0]}.{parts[1]}" if len(parts) > 2 and parts[1] in DETAIL_GROUPS else parts[0]
+
+
+def groups(keys) -> dict[str, int]:
+    """Source count per group, e.g. {"base": 9, "base.stage": 20, "base.ip": 96, "e0": 12}: the read prefixes."""
+    out: dict[str, int] = {}
+    for key in keys:
+        g = group_of(key)
+        out[g] = out.get(g, 0) + 1
+    return out
+
+
 def evidence_sources(db: Session, scope: WhatIfScope) -> Sources:
     # Never send file paths, free-form trace details or raw capture data to a session.
     rows = db.execute(

@@ -38,10 +38,15 @@ def plan(request: WhatIfPlanRequest, db: Session = Depends(get_db),
 @router.post("/targets")
 def configured_targets(request: WhatIfModelSettings, db: Session = Depends(get_db),
                        _principal: ApiPrincipal = Depends(read_access)):
+    return targets_for(request, db)
+
+
+def targets_for(request: WhatIfModelSettings, db: Session, *, detail: bool = False) -> dict:
+    """The /targets body; ``detail`` adds the baseline stage / IP / timeline rows a review question cites."""
     settings = _limits(request)
     scope = WhatIfScope(**request.model_dump(include={"project_ref", "scenario_id", "variant_id"}))
     with admission_slot("simulation", settings.simulation_max_concurrent_runs):
-        return service.targets(db, scope, request)
+        return service.targets(db, scope, request, detail=detail)
 
 
 @router.post("/ask")
