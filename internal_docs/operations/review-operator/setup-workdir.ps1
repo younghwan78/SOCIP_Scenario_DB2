@@ -11,7 +11,8 @@ New-Item -ItemType Directory -Force (Join-Path $Dir '.claude\agents'), (Join-Pat
 Copy-Item (Join-Path $examples 'mcp.json') (Join-Path $Dir '.mcp.json') -Force
 Copy-Item (Join-Path $examples 'scenario-reviewer.md') (Join-Path $Dir '.claude\agents\scenario-reviewer.md') -Force
 Copy-Item (Join-Path $examples 'review-next.md') (Join-Path $Dir '.claude\commands\review-next.md') -Force
-foreach ($f in 'start-api.ps1', 'run-review-next.ps1', 'watch-queue.ps1', 'peek_queue.py', 'operator-env.ps1') {
+foreach ($f in 'start-api.ps1', 'run-review-next.ps1', 'watch-queue.ps1', 'peek_queue.py', 'operator-env.ps1',
+           'check-notes.ps1', 'check_value_notes.py') {
   Copy-Item (Join-Path $kit $f) (Join-Path $Dir $f) -Force
 }
 $envFile = Join-Path $Dir 'operator.env'

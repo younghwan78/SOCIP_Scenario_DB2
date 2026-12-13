@@ -9,6 +9,8 @@
 
 이 폴더의 스크립트를 운영자 작업 폴더로 복사해 그대로 실행합니다. 사내 URL, DB 계정, 비밀값은 이 저장소에 적지 않고 작업 폴더의 `operator.env`에만 둡니다.
 
+> **주의 — 사내 엔진과 값 정의 문구.** AI 답변의 단계 여유·사용률·예산 값에는 정의 문구(`review_surface.py`의 `STAGE_NOTES`)가 붙습니다. 이 문구는 이 저장소 엔진의 계산식 기준입니다. 사내에서 엔진을 수정했다면 문구가 틀릴 수 있고, 그러면 AI가 틀린 정의로 그럴듯한 오답을 냅니다. 처음 적용할 때와 엔진·저장소를 갱신할 때마다 **7절의 `check-notes.ps1`로 불일치 0개를 확인**합니다.
+
 ## 1. 동작 구조
 
 ```mermaid
@@ -40,6 +42,7 @@ flowchart LR
 | `run-review-next.ps1` | 대기 질문 한 건을 새 headless Claude Code 세션으로 처리합니다. 수동 점검에도 씁니다. |
 | `watch-queue.ps1` | 대기열을 감시하다가 질문이 있으면 `run-review-next.ps1`을 실행합니다. 과제당 한 개만 실행됩니다. |
 | `peek_queue.py` | 과제의 대기 건수(대기 + 인계 만료)만 출력합니다. 질문 내용은 읽지 않습니다. |
+| `check-notes.ps1`, `check_value_notes.py` | 값 정의 문구가 현재 엔진 계산과 맞는지 과제의 모든 variant에서 검산합니다(7절). |
 
 작업 폴더가 만들어지면 다음과 같이 구성됩니다.
 
@@ -50,6 +53,7 @@ D:\scenario-review-operator\
   .claude\agents\scenario-reviewer.md   # model: haiku
   .claude\commands\review-next.md
   start-api.ps1  run-review-next.ps1  watch-queue.ps1  peek_queue.py  operator-env.ps1
+  check-notes.ps1  check_value_notes.py
   logs\                              # 세션 실행 기록 (질문·답변 포함, 기본 14일 보관)
 ```
 
@@ -80,10 +84,16 @@ D:\scenario-review-operator\
    | `OPERATOR_SECRET` | 24자 이상의 난수. API의 `SCENARIO_DB_REVIEW_OPERATOR`와 같은 값이어야 합니다. |
    | `REVIEW_ORIGIN` | 운영자 세션이 접속할 API 주소. 예: `http://127.0.0.1:18000` 또는 사내 HTTPS 주소 |
    | `REVIEW_DATABASE_URL` | 대화 DB SQLAlchemy 주소. 대기열 조회와 `start-api.ps1`에서 씁니다. |
-   | `DATABASE_URL`, `API_HOST`, `API_PORT` | `start-api.ps1`을 쓸 때만 필요합니다. |
+   | `DATABASE_URL` | 메인 ScenarioDB DB 주소. `start-api.ps1`과 `check-notes.ps1`에서 씁니다(읽기 전용 계정으로 충분, `check-notes.ps1`만 쓰는 경우). |
+   | `API_HOST`, `API_PORT` | `start-api.ps1`을 쓸 때만 필요합니다. |
    | `MODEL` | 상위 세션 모델. 기본값은 `haiku`입니다. subagent는 항상 Haiku로 실행됩니다. |
 
 3. `operator.env`는 운영자 계정만 읽을 수 있게 권한을 줄입니다. 비밀을 바꾸면 API 설정도 함께 바꾸고 API를 다시 시작합니다.
+4. 값 정의 문구를 검산합니다(7절). 마지막 줄이 `문구 불일치 0개`여야 운영을 시작합니다.
+
+   ```powershell
+   D:\scenario-review-operator\check-notes.ps1
+   ```
 
 ## 5. API와 UI 설정
 
@@ -147,9 +157,64 @@ D:\scenario-review-operator\watch-queue.ps1 -NoPeek -IntervalSec 120 # DB 접속
 
 저장소를 갱신한 뒤에는 같은 명령으로 `setup-workdir.ps1 -Dir <작업 폴더>`를 다시 실행합니다. subagent 지침과 스크립트만 새로 복사하고 `operator.env`는 그대로 둡니다. API는 provisioning 후 재시작합니다(5절).
 
-엔진(`sim/`)을 사내에서 수정한 경우, 검토 대화는 What-if 서비스의 진단 행(`stage_rows`)과 보고서의 `ips`, `timeline` 행을 그대로 읽습니다. What-if 화면이 맞게 나오면 검토 대화도 같은 값을 씁니다. 형식이 달라 읽지 못한 항목은 근거에서 빠지고 API 로그에 `review detail` 경고가 남습니다. 단계 여유나 사용률의 계산식을 바꿨다면 `src/scenario_db/api/services/review_surface.py`의 `STAGE_NOTES`, `IP_NOTES` 문구도 같이 맞춥니다. 이 문구가 근거마다 값의 정의(note)로 붙어, AI가 값을 다른 식으로 다시 계산해 모순으로 판단하지 않게 합니다.
+엔진(`sim/`)을 사내에서 수정한 경우, 검토 대화는 What-if 서비스의 진단 행(`stage_rows`)과 보고서의 `ips`, `timeline` 행을 그대로 읽습니다. What-if 화면이 맞게 나오면 검토 대화도 같은 값을 씁니다. 형식이 달라 읽지 못한 항목은 근거에서 빠지고 API 로그에 `review detail` 경고가 남습니다. 갱신한 뒤에는 반드시 7절의 값 정의 검산을 다시 실행합니다.
 
-## 7. 점검과 장애 대응
+## 7. 값 정의 문구 확인 (사내 엔진 수정 시 필수)
+
+### 왜 확인해야 하나
+
+AI가 인용하는 단계 값에는 정의(note)가 붙습니다. 예를 들어 "여유 = 주기 − 가장 긴 SW 작업"입니다. AI는 값을 다시 계산하지 않고 이 정의대로 해석하도록 지시받습니다. 따라서 정의가 엔진과 다르면 AI는 값을 틀리게 설명하면서도 그럴듯한 답을 냅니다. 로컬 시범에서 정의가 없을 때는 Haiku가 사용률을 HW ÷ 예산으로 짐작해 "값이 모순"이라고 답했습니다.
+
+정의 문구와 그 검산식은 `src/scenario_db/api/services/review_surface.py`의 `STAGE_NOTES`에 함께 있습니다. 현재(이 저장소 엔진 기준) 정의는 다음과 같습니다.
+
+| 값 | RT·Output (`frame`) | NRT·Post 파이프라인 (`pipelined`) | NRT·Post 단계 모델 (`stage`) |
+| --- | --- | --- | --- |
+| 여유 `slack_ms` | 예산 − HW | 주기 − 가장 긴 SW 작업 | 주기 − (SW + HW) |
+| 사용률 `fill_pct` | HW ÷ 주기 (SW 제외) | (SW + HW) ÷ 주기, 100% 초과 가능 | (SW + HW) ÷ 주기 |
+| 예산 `budget_ms` | 주기 × (1 − 단계 SW margin) | 주기 × (1 − RT SW margin), 참고값 | 주기 − 단계 SW 합 |
+
+IP 값의 정의(`IP_NOTES`)는 다음과 같습니다. 설정 clock은 DVFS 레벨로 올림하고 공유 domain 최대값을 따릅니다. OTF로 묶인 IP의 HW 시간은 묶음 전체 시간이고, 단독 HW 시간을 따로 줍니다. 엔진의 IP 행 의미를 바꿨다면 이 문구도 같이 확인합니다(자동 검산 대상은 아님).
+
+### 언제 확인하나
+
+- 사내에 처음 적용할 때
+- 엔진(`src/scenario_db/sim/timing_budget.py`의 단계 예산, 여유(`_stage_slack`), 사용률(`fill_pct`))을 수정했을 때
+- 저장소를 갱신했을 때
+
+### 어떻게 확인하나
+
+```powershell
+D:\scenario-review-operator\check-notes.ps1                                # 과제의 모든 variant
+D:\scenario-review-operator\check-notes.ps1 uc-cam-recording-e2600/cam-rec-r1-uhd120   # 특정 variant
+```
+
+각 variant의 What-if 기준 조건을 계산한 뒤, 단계 값을 정의 문구의 식으로 다시 계산해 비교합니다. 출력 예는 다음과 같습니다.
+
+```text
+OK uc-cam-recording-e2600/cam-rec-r1-uhd120 (rt=frame, output=frame, nrt=pipelined, post=pipelined)
+NG uc-vid-youtube-e2600/yt-4k60-av1-hdr10 (...)
+     rt.fill_pct: 값 81.3 ≠ 문구 기준 69.252 (사용률 = HW ÷ 프레임 주기 (SW 제외))
+
+209개 확인, 문구 불일치 1개, 계산 불가 3개
+```
+
+- `OK`: 모든 정의가 맞습니다.
+- `NG`: 그 값의 정의가 엔진과 다릅니다. 종료 코드는 1입니다.
+- 계산 불가: What-if 자체가 계산하지 못하는 variant입니다(예: voice call의 DAG 제약). 정의 문제가 아니므로 불일치로 세지 않습니다.
+
+로컬(E2600, 2026-12-13) 결과는 209개 확인, 불일치 0개, 계산 불가 3개입니다.
+
+### 불일치가 나오면
+
+1. 사내 엔진에서 그 값을 어떻게 계산하는지 확인합니다.
+2. `STAGE_NOTES`에서 해당 값·단계 종류의 문구와 검산식을 **함께** 고칩니다. 문구만 고치면 검산이 계속 실패하고, 검산식만 고치면 AI에 틀린 문구가 전달됩니다.
+3. `check-notes.ps1`을 다시 실행해 불일치 0개를 확인하고 API를 재시작합니다.
+
+### 운영 중 감시
+
+API는 질문을 받을 때마다 기준 조건에서 같은 검산을 실행합니다. 맞지 않으면 로그에 `review notes out of date (scenario … / …): rt.fill_pct: …` 경고를 남깁니다. 이 경고가 보이면 위 절차로 고칩니다. 경고가 있어도 질문은 처리되므로, 고치기 전까지의 답변은 해당 값의 해석을 사람이 확인합니다.
+
+## 8. 점검과 장애 대응
 
 | 증상 | 확인 |
 | --- | --- |
@@ -159,17 +224,18 @@ D:\scenario-review-operator\watch-queue.ps1 -NoPeek -IntervalSec 120 # DB 접속
 | 로그에 401/403 | `operator.env`의 `PROJECT`·`OPERATOR_SECRET`이 API의 `SCENARIO_DB_REVIEW_OPERATOR`와 같은지 확인합니다. |
 | 로그에 MCP 연결 실패 | `uv`가 브리지 의존성을 받을 수 있는지(미러, 캐시) 확인하고 `REPO\scripts\review_mcp.py` 경로를 확인합니다. |
 | 로그가 로그인 오류로 끝남 | 운영자 계정에서 `claude`를 실행해 다시 로그인합니다. |
+| 답변이 값끼리 "모순", "재현되지 않음"이라고 함 | 값 정의 문구가 엔진과 다를 수 있습니다. API 로그의 `review notes out of date` 경고를 확인하고 `check-notes.ps1`을 실행합니다(7절). |
 | 답변이 "실패"로 표시 | 같은 질문이 인계 3번 동안 처리되지 않았습니다(인계 1번 15분). 세션 상태를 고친 뒤 사용자가 같은 대화에서 다시 질문하면 됩니다. |
 | 감시 작업이 두 번 실행됨 | 과제마다 한 개만 실행되도록 막혀 있습니다. 두 번째 실행은 바로 끝납니다. |
 
-## 8. 보안과 데이터 주의
+## 9. 보안과 데이터 주의
 
 - 기록자 ID는 본인 확인이 아닙니다. 같은 ID를 입력하면 누구나 그 대화를 볼 수 있으므로 민감한 내용은 적지 않도록 안내합니다. UI 대화창 아래에도 같은 안내가 표시됩니다.
 - 질문과 근거는 Claude Code 세션을 통해 모델로 전달됩니다. 사내에서 승인된 계정과 데이터 범위 안에서만 운영합니다.
 - `logs\`에는 질문과 답변이 남습니다. 기본 14일이 지나면 감시 작업이 시작할 때 지웁니다(`-KeepLogDays`로 조정). 사내 보관 기준에 맞춥니다.
 - 운영자 세션에는 원본 DB 권한을 주지 않습니다. 세션은 API의 검토 도구로만 데이터를 읽습니다. `REVIEW_DATABASE_URL`은 감시 스크립트의 건수 조회에만 쓰므로 읽기 전용 계정이면 충분합니다. `start-api.ps1`을 같이 쓰는 경우는 예외로, 이때는 읽기·쓰기 권한이 필요합니다.
 
-## 9. 로컬 시범 결과 (2026-12-13)
+## 10. 로컬 시범 결과 (2026-12-13)
 
 | 항목 | 결과 |
 | --- | --- |
@@ -179,7 +245,7 @@ D:\scenario-review-operator\watch-queue.ps1 -NoPeek -IntervalSec 120 # DB 접속
 | 근거 범위 | 기준과 바꾼 조건 모두 단계별 여유, IP별 clock·HW 시간·전력, 첫 프레임 타임라인, 기준 대비 변화까지 근거로 씁니다. E2600 기준 질문당 근거 약 12KB, 조건 하나당 약 24KB입니다. |
 | 주의 | 정의가 다른 대역폭 값을 비교하는 경우가 있어 답변의 근거 표를 사람이 확인해야 합니다. |
 
-## 10. 끄기
+## 11. 끄기
 
 1. 감시 작업과 스케줄러 등록을 중지합니다.
 2. API에서 `SCENARIO_DB_REVIEW_*` 변수를 지우고 재시작합니다. 라우터가 등록되지 않습니다.

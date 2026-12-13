@@ -62,17 +62,67 @@ _STAGE_FIELDS = (("slack_ms", "여유", "ms"), ("hw_ms", "HW", "ms"), ("sw_ms", 
                  ("fill_pct", "사용률", "%"))
 _IP_FIELDS = (("set_clock_mhz", "설정 clock", "MHz"), ("required_clock_mhz", "필요 clock", "MHz"),
               ("hw_ms", "HW 시간", "ms"), ("standalone_hw_ms", "단독 HW 시간", "ms"), ("power_mw", "전력", "mW"))
-# What each value means, so an answer cites it instead of re-deriving it another way. These follow the What-if
-# service's stage slack (scenario_whatif.stage_rows); keep them in step when that definition changes.
-STAGE_NOTES = {
+# What each stage value means, so an answer cites it instead of re-deriving it another way. Each text sits with the
+# check that recomputes the value from the same stage row: (row, period_ms, sw_margin) -> expected value. The API
+# runs the checks on every question's baseline (warning "review notes out of date") and the operator kit runs them
+# on demand (check-notes.ps1). A mismatch means the engine's definition changed: update the text and its check.
+# kind: "frame" = RT / Output; NRT / Post by throughput model, "pipelined" or "stage".
+STAGE_NOTES: dict[str, dict[str, tuple[str, Any]]] = {
     "slack_ms": {
-        "frame": "여유 = 예산 − HW (예산 = 주기 × (1 − SW margin)); 음수면 초과",
-        "pipelined": "여유 = 주기 − 가장 긴 SW 작업 (SW 작업마다 별도 스레드, 단계 전체는 여러 프레임에 걸쳐 겹침); 음수면 초과",
-        "stage": "여유 = 주기 − (SW + HW); 음수면 초과",
+        "frame": ("여유 = 예산 − HW; 음수면 초과",
+                  lambda st, period, m: st["budget_ms"] - st["hw_ms"]),
+        "pipelined": ("여유 = 주기 − 가장 긴 SW 작업 (SW 작업마다 별도 스레드, 단계 전체는 여러 프레임에 걸쳐 겹침); 음수면 초과",
+                      lambda st, period, m: period - st["longest_sw_ms"]),
+        "stage": ("여유 = 주기 − (SW + HW); 음수면 초과",
+                  lambda st, period, m: period - (st["sw_ms"] + st["hw_ms"])),
     },
-    "fill_pct": "사용률 = (SW + HW) ÷ 프레임 주기; 파이프라인 단계는 100%를 넘어도 여유가 있을 수 있음",
-    "budget_ms": "단계 예산 = 주기 × (1 − SW margin)",
+    "fill_pct": {
+        "frame": ("사용률 = HW ÷ 프레임 주기 (SW 제외)",
+                  lambda st, period, m: 100 * st["hw_ms"] / period),
+        "pipelined": ("사용률 = (SW + HW) ÷ 프레임 주기; 파이프라인 단계는 100%를 넘어도 여유가 있을 수 있음",
+                      lambda st, period, m: 100 * (st["sw_ms"] + st["hw_ms"]) / period),
+        "stage": ("사용률 = (SW + HW) ÷ 프레임 주기",
+                  lambda st, period, m: 100 * (st["sw_ms"] + st["hw_ms"]) / period),
+    },
+    "budget_ms": {
+        "frame": ("단계 HW 예산 = 주기 × (1 − 단계 SW margin)",
+                  lambda st, period, m: period * (1 - m[st["id"]])),
+        "pipelined": ("단계 예산 = 주기 × (1 − RT SW margin) (참고값; 여유는 가장 긴 SW 작업으로 판정)",
+                      lambda st, period, m: period * (1 - m["rt"])),
+        "stage": ("단계 HW 예산 = 주기 − 단계 SW 합",
+                  lambda st, period, m: period - st["sw_ms"]),
+    },
 }
+_NOTE_TOLERANCE = {"slack_ms": 0.01, "fill_pct": 0.15, "budget_ms": 0.01}
+
+
+def stage_kind(sid: str, stage: dict) -> str:
+    return (stage.get("throughput") or "stage") if sid in ("nrt", "post") else "frame"
+
+
+def check_stage_notes(stages: list[dict], period: Any, margins: dict | None) -> list[str]:
+    """Stage values that do not follow their note (empty = every note matches this case)."""
+    out: list[str] = []
+    if not numeric(period) or period <= 0:
+        return out
+    for st in stages:
+        sid = str(st.get("id"))
+        kind = stage_kind(sid, st)
+        for field, notes in STAGE_NOTES.items():
+            value = st.get(field)
+            if not numeric(value) or kind not in notes:
+                continue
+            text, check = notes[kind]
+            try:
+                expected = check(st, period, margins or {})
+            except (KeyError, TypeError, ZeroDivisionError):
+                out.append(f"{sid}.{field}: 검산에 필요한 값이 없음 ({text})")
+                continue
+            if abs(value - expected) > _NOTE_TOLERANCE[field]:
+                out.append(f"{sid}.{field}: 값 {value:g} ≠ 문구 기준 {expected:.3f} ({text})")
+    return out
+
+
 IP_NOTES = {
     "set_clock_mhz": "적용 clock: 필요 clock을 DVFS 레벨로 올림하고 공유 domain 최대값을 따름",
     "required_clock_mhz": "이 fps를 처리하는 데 필요한 최소 clock",
@@ -136,11 +186,8 @@ def detail_sources(detail: dict, prefix: str, source: str, tag: str, base: dict 
 
 
 def stage_note(sid: str, stage: dict, field: str) -> str | None:
-    note = STAGE_NOTES.get(field)
-    if isinstance(note, dict):
-        kind = (stage.get("throughput") or "stage") if sid in ("nrt", "post") else "frame"
-        return note.get(kind)
-    return note
+    note = STAGE_NOTES.get(field, {}).get(stage_kind(sid, stage))
+    return note[0] if note else None
 
 
 def group_of(key: str) -> str:

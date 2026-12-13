@@ -28,6 +28,7 @@ from scenario_db.exceptions import ConflictError, NotFoundError, UnprocessableEr
 from scenario_db.sim.adapter import build_simulation_inputs
 from scenario_db.sim.measured_timing import baseline_fingerprint
 from scenario_db.sim.service import _enforce_input_limits
+from scenario_db.api.services.review_surface import check_stage_notes
 from scenario_db.sim.timing_budget import _stage_slack, analyze_timing_budget
 
 ENGINE_REV = "scenario-whatif/4"  # 4: v2-vf clock term uses the work clock; 3: SBWC mean ratio = typical in the engine baseline
@@ -549,17 +550,24 @@ def review_detail(report: dict) -> dict[str, Any]:
     same report rows the What-if screen uses. A part the report does not provide (or provides in another shape)
     is left empty, so a changed engine narrows the answer instead of failing the question.
     """
-    out: dict[str, Any] = {"period_ms": report.get("period_ms"), "verdict": None, "stages": [], "ips": [], "timeline": []}
+    out: dict[str, Any] = {"period_ms": report.get("period_ms"), "verdict": None, "stages": [], "ips": [], "timeline": [],
+                           "sw_margin": report.get("sw_margin")}
     try:
         out["verdict"] = report["verdict"]["status"]
     except (KeyError, TypeError):
         pass
     try:
         # throughput decides what slack and fill mean for NRT / Post (see review_surface.STAGE_NOTES)
-        throughput = {st["id"]: st.get("throughput") for st in report["stages"]}
-        out["stages"] = [{**row, "throughput": throughput.get(row["id"])} for row in stage_rows(report)]
+        raw = {st["id"]: st for st in report["stages"]}
+        out["stages"] = [{**row, "throughput": raw[row["id"]].get("throughput"),
+                          "longest_sw_ms": raw[row["id"]].get("longest_sw_ms")} for row in stage_rows(report)]
     except (KeyError, TypeError, ValueError, AttributeError):
         _log.warning("review detail: stage slack unavailable", exc_info=True)
+    stale = check_stage_notes(out["stages"], out["period_ms"], out["sw_margin"])
+    if stale:
+        # the answer would carry a wrong definition: update STAGE_NOTES in review_surface.py
+        _log.warning("review notes out of date (scenario %s / %s): %s",
+                     report.get("scenario_id"), report.get("variant_id"), "; ".join(stale))
     out["ips"] = [{k: ip.get(k) for k in _REVIEW_IP_FIELDS} for ip in report.get("ips") or []
                   if isinstance(ip, dict) and ip.get("node")]
     events = [e for e in report.get("timeline") or [] if isinstance(e, dict) and isinstance(e.get("frame"), int)]
