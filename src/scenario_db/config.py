@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     # Optional private conversations. Each project/subject has a separate session secret.
     review_database_url: SecretStr | None = None
     review_access: dict[str, dict[str, SecretStr]] = Field(default_factory=dict)
+    # Pilot without personal keys / SSO (auth disabled): a self-declared recorder ID opens conversations in
+    # the review projects. It only sorts conversations per ID; it is not access control.
+    review_declared_ids: bool = False
+    # One operator Claude Code session per project serves every user's queued turns (project -> session secret).
+    review_operator: dict[str, SecretStr] = Field(default_factory=dict)
     whatif_llm_api_key: SecretStr | None = None
     whatif_llm_model: str = ""
     whatif_llm_timeout_s: float = Field(default=15.0, gt=0, le=120)

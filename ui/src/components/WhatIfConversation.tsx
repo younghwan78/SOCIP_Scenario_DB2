@@ -68,7 +68,8 @@ function SavedTurn({ turn }: { turn: Turn }) {
 
 export default function WhatIfConversation({ scope, model, targets, refresh }: Props) {
   const path = '/conversations/' + encodeURIComponent(scope.project_ref)
-  const tabKey = JSON.stringify(['reviewThread', useActorIdentity(), scope.project_ref])
+  const actor = useActorIdentity()
+  const tabKey = JSON.stringify(['reviewThread', actor, scope.project_ref])
   const [selected, setSelected] = useState<string | null>(() => {
     try { return sessionStorage.getItem(tabKey) } catch { return null }
   })
@@ -198,7 +199,8 @@ export default function WhatIfConversation({ scope, model, targets, refresh }: P
           value={draft} placeholder="이전 조건을 이어서 질문하세요 · Shift + Enter 줄바꿈" onChange={e => setDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); void send() } }} />
           <button className="btn primary" disabled={!ready || !draft.trim()}>{busy ? '처리 중…' : '보내기 ↑'}</button></div>
-        <small>사내 승인 범위의 자료만 입력하세요. AI 해석은 연결된 근거와 함께 확인하세요.</small>
+        <small>사내 승인 범위의 자료만 입력하세요. AI 해석은 연결된 근거와 함께 확인하세요.
+          {actor.startsWith('user:') && <> 대화는 기록자 ID({actor.slice(5)}) 기준으로 모입니다. 같은 ID를 입력하면 누구나 볼 수 있으니 민감한 내용은 적지 마세요.</>}</small>
       </form>
     </div>
   </section>

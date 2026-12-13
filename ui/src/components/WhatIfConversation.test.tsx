@@ -86,3 +86,15 @@ it('keeps polling a pending answer through a transient failure and clears the er
   await act(async () => root.unmount())
   vi.useRealTimers()
 })
+
+it('tells a recorder-ID user that conversations are grouped by the declared ID, not protected', async () => {
+  const { setRecorderId } = await import('../lib/auth')
+  setRecorderId('kim.01')
+  const host = document.createElement('div'), root = createRoot(host)
+  vi.spyOn(api, 'getJson').mockResolvedValue([])
+  const targets = { ...scope, baseline_hash: basis.baseline_hash, analysis_hash: basis.analysis_hash } as WhatIfTargets
+  await act(async () => root.render(<WhatIfConversation scope={scope} model={{}} refresh={() => {}} targets={targets} />))
+  expect(host.textContent).toContain('기록자 ID(kim.01) 기준')
+  await act(async () => root.unmount())
+  setRecorderId(null)
+})

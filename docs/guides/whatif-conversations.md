@@ -33,14 +33,28 @@ uv run --frozen --group sim uvicorn scenario_db.api.app:app --host 127.0.0.1 --p
 
 UI 실행 환경에 `VITE_SCENARIODB_REVIEW_PROJECT=proj-sm-s947b`를 주입한 뒤 ui/에서 `npm run dev`를 실행합니다. 배포 빌드라면 빌드 전에 설정합니다. 브라우저에는 세션 비밀이나 DB 주소를 제공하지 않습니다. 기능을 끄려면 이 변수와 서버 review 설정을 제거하고 서비스를 재시작합니다. 기존 대화 DB의 삭제는 별도 절차입니다.
 
+### 사내 파일럿: 기록자 ID와 운영자 세션
+
+개인 키나 SSO 없이 기록자 ID만 쓰는 환경에서는 다음 두 설정으로 대화를 엽니다. 둘 다 기본값은 꺼져 있습니다.
+
+| 변수 | 설정 |
+|---|---|
+| SCENARIO_DB_MUTATION_AUTH_DISABLED | true (기존 사내 설정 그대로) |
+| SCENARIO_DB_REVIEW_DECLARED_IDS | true. 화면 상단의 기록자 ID로 대화를 구분합니다. 같은 ID를 입력하면 누구나 그 대화를 볼 수 있으므로 접근 제어가 아닙니다. ID가 없으면 대화가 열리지 않습니다. |
+| SCENARIO_DB_REVIEW_OPERATOR | 과제별 운영자 세션 비밀. 예시 `{"proj-sm-s947b":"<24자 이상의 별도 난수>"}` |
+
+이 경우 SCENARIO_DB_REVIEW_ACCESS와 개인 키는 필요 없습니다. 운영자 Claude Code 세션 하나가 그 과제의 모든 사용자 질문을 오래된 순서로 처리합니다. Claude 모델 API 키는 쓰지 않으며, 세션은 운영자 PC에 로그인된 Claude Code를 사용합니다.
+
 ## 2. 전용 Claude Code 세션
 
 조직에서 허용된 사용자별 세션에서 실행합니다. 세션은 모델과 통신하므로 승인된 데이터만 사용합니다. 공용 구독 계정이나 서로 다른 접근 권한을 가진 사용자의 대화 문맥을 공유하지 않습니다. 운영 담당자가 세션을 관리하면 UI 사용자는 터미널 조작 없이 대화할 수 있습니다.
 
 - 별도 작업 디렉터리의 `.claude/agents/scenario-reviewer.md`에 [전용 subagent](../../examples/whatif-session/scenario-reviewer.md)를, `.claude/commands/review-next.md`에 [작업 명령](../../examples/whatif-session/review-next.md)을 둡니다. [MCP 설정 예제](../../examples/whatif-session/mcp.json)를 해당 디렉터리의 `.mcp.json`으로 사용합니다. 기존 설정이 있으면 서버 항목만 병합합니다.
-- 환경에 `REVIEW_BRIDGE_PATH`로 [review_mcp.py](../../scripts/review_mcp.py)의 절대 경로, `REVIEW_ORIGIN`으로 API 서버의 HTTPS origin 또는 로컬 `http://127.0.0.1:18000`, `REVIEW_PROJECT`로 과제 ID, `REVIEW_SUBJECT`로 한 명의 Key ID, `REVIEW_SESSION_SECRET`으로 그 과제와 개인에게만 발급한 세션 비밀을 전달합니다. 모델용 키나 원본 DB 접속 권한은 도구에 주지 않습니다.
+- 환경에 `REVIEW_BRIDGE_PATH`로 [review_mcp.py](../../scripts/review_mcp.py)의 절대 경로, `REVIEW_ORIGIN`으로 API 서버의 HTTPS origin 또는 로컬 `http://127.0.0.1:18000`, `REVIEW_PROJECT`로 과제 ID, `REVIEW_SUBJECT`로 한 명의 Key ID, `REVIEW_SESSION_SECRET`으로 그 과제와 개인에게만 발급한 세션 비밀을 전달합니다. 운영자 세션이면 `REVIEW_SUBJECT=_operator`, `REVIEW_SESSION_SECRET`에 SCENARIO_DB_REVIEW_OPERATOR의 과제 비밀을 줍니다. 모델용 키나 원본 DB 접속 권한은 도구에 주지 않습니다.
 - uv가 MCP 스크립트 전용 의존성을 준비합니다. 격리된 사내망에서는 승인된 패키지 미러 또는 미리 준비한 uv 캐시를 사용합니다. 서버의 기존 Python 의존성은 유지됩니다.
 - 세션에서 `/mcp`와 `/agents`로 연결 상태와 전용 분석 에이전트를 확인하고 `/review-next`로 한 건 처리합니다. 세션 권한은 이 MCP 도구와 지정한 에이전트에 한정하고 파일 편집, 셸, 임의 네트워크 도구는 허용하지 않습니다. 설치판과 정책이 지원하는 경우 `/loop 1m /review-next`로 기존 세션에서 반복할 수 있습니다. 만료와 사용량, 도구 승인 대기 여부를 모니터링합니다.
+- 운영자 세션은 여러 사용자의 질문을 처리하므로 `/loop`처럼 한 세션에서 계속 돌리지 않습니다. 한 세션에 앞 사용자의 질문과 답이 쌓이기 때문입니다. 질문 한 건마다 새 headless 세션을 실행합니다. 예: `claude -p /review-next --strict-mcp-config --mcp-config .mcp.json --allowedTools "mcp__scenario-review__claim_review,mcp__scenario-review__read_review,mcp__scenario-review__calculate_review,mcp__scenario-review__submit_review,Agent"`. 대기 중인 질문이 있을 때만 이 명령을 실행하는 감시 작업을 두면, 질문이 없는 동안에는 모델 사용량이 들지 않습니다.
+- subagent 예제는 `model: haiku`로 실행합니다. 상위 세션도 `--model haiku`로 실행할 수 있습니다. 로컬 시범에서는 둘 다 Haiku로 질문당 약 80초, 약 $0.02가 들었습니다.
 - [Claude Code MCP](https://code.claude.com/docs/en/mcp), [subagent](https://code.claude.com/docs/en/sub-agents), [세션 예약 작업](https://code.claude.com/docs/en/scheduled-tasks), [인증과 서비스 제공 조건](https://code.claude.com/docs/en/legal-and-compliance)을 참고합니다.
 
 ## 3. 데이터와 표현 범위

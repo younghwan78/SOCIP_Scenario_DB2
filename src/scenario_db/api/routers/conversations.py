@@ -38,21 +38,43 @@ router = APIRouter(
 )
 T, M = threads.c, turns.c
 active = ("queued", "running")
+# Worker path subject of the operator session; recorder IDs start with a letter or digit, so no user has it.
+OPERATOR = "_operator"
 
 
 def user(project: str, principal: ApiPrincipal = Depends(require_roles(*PROTECTED_ROLES))) -> str:
     settings = get_settings()
-    if (
-        principal.source not in ("key", "sso")
-        or principal.subject not in settings.api_principals
-        or principal.subject not in settings.review_access.get(project, {})
+    if principal.source in ("key", "sso"):
+        if principal.subject in settings.api_principals and (
+            principal.subject in settings.review_access.get(project, {})
+            or project in settings.review_operator
+        ):
+            return principal.subject
+    elif settings.review_declared_ids and (
+        project in settings.review_access or project in settings.review_operator
     ):
-        raise HTTPException(403, "개인 인증과 과제 검토 권한이 필요합니다.")
-    return principal.subject
+        if principal.source == "declared":
+            return principal.subject
+        raise HTTPException(403, "상단의 기록자 ID를 입력하면 검토 대화를 사용할 수 있습니다.")
+    raise HTTPException(403, "개인 인증과 과제 검토 권한이 필요합니다.")
 
 
-def worker(project: str, subject: str, token: str = Header(alias="X-Review-Session")) -> str:
+def secret_matches(token: str, secret) -> bool:
+    return bool(
+        secret
+        and len(secret.get_secret_value()) >= 24
+        and secrets.compare_digest(token.encode(), secret.get_secret_value().encode())
+    )
+
+
+def worker(project: str, subject: str, token: str = Header(alias="X-Review-Session")) -> str | None:
+    """Per-user session -> that owner; operator session -> None (every owner of the project).
+    The operator session is configured explicitly per project and works with authentication disabled."""
     settings = get_settings()
+    if subject == OPERATOR:
+        if secret_matches(token, settings.review_operator.get(project)):
+            return None
+        raise HTTPException(403, "Session unavailable")
     secret = settings.review_access.get(project, {}).get(subject)
     member = settings.api_principals.get(subject)
     if (
@@ -85,6 +107,10 @@ class Manage(BaseModel):
 
 
 def owned(project, owner):
+    """owner None = the operator session: every conversation of the project. Each claim still carries
+    only its own thread's history, so one user's turns never reach another user's answer."""
+    if owner is None:
+        return T.project == project
     return and_(T.project == project, T.owner == owner)
 
 
@@ -283,7 +309,7 @@ def leased(conn, project, owner, request: Lease):
 
 
 @router.post("/worker/{subject}/claim")
-def claim(project: str, owner: str = Depends(worker)):
+def claim(project: str, owner: str | None = Depends(worker)):
     with review_engine().begin() as conn:
         give_up(conn, project, owner)
         row = conn.execute(
@@ -341,7 +367,7 @@ class Read(Lease):
 
 
 @router.post("/worker/{subject}/read")
-def read(project: str, request: Read, owner: str = Depends(worker)):
+def read(project: str, request: Read, owner: str | None = Depends(worker)):
     with review_engine().begin() as conn:
         current = leased(conn, project, owner, request)
         row = current
@@ -370,7 +396,7 @@ def read(project: str, request: Read, owner: str = Depends(worker)):
 
 @router.post("/worker/{subject}/calculate")
 def calculate(
-    project: str, request: Calculation, owner: str = Depends(worker), db: Session = Depends(get_db)
+    project: str, request: Calculation, owner: str | None = Depends(worker), db: Session = Depends(get_db)
 ):
     with review_engine().begin() as conn:
         current = leased(conn, project, owner, request)
@@ -409,7 +435,7 @@ def calculate(
 
 
 @router.post("/worker/{subject}/submit")
-def submit(project: str, request: Answer, owner: str = Depends(worker)):
+def submit(project: str, request: Answer, owner: str | None = Depends(worker)):
     enforce_request_size(request, 65536)
     if not request.text.strip() or any(len(q) > 300 or not q.strip() for q in request.suggestions):
         raise HTTPException(422, "Invalid review text")

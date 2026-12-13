@@ -22,11 +22,12 @@ worker = {"X-Review-Session": session}
 worker_path = base + "/worker/alice/"
 
 
+operator = "operator-session-test-credential-0001"
+
+
 @pytest.fixture
 def client(pg, monkeypatch):
-    engine = create_engine(pg.get_connection_url())
-    provision(engine)
-    settings = Settings(
+    yield from serve(pg, monkeypatch, Settings(
         database_url=pg.get_connection_url(),
         mutation_auth_disabled=False,
         api_principals={
@@ -34,7 +35,23 @@ def client(pg, monkeypatch):
             "bob": {"secret": "test2", "roles": ["analyst"]},
         },
         review_access={project: {"alice": session, "bob": session + "2"}},
-    )
+    ))
+
+
+@pytest.fixture
+def declared_client(pg, monkeypatch):
+    """In-house pilot: no keys / SSO, recorder IDs, one operator session for the project."""
+    yield from serve(pg, monkeypatch, Settings(
+        database_url=pg.get_connection_url(),
+        mutation_auth_disabled=True,
+        review_declared_ids=True,
+        review_operator={project: operator},
+    ))
+
+
+def serve(pg, monkeypatch, settings):
+    engine = create_engine(pg.get_connection_url())
+    provision(engine)
     monkeypatch.setattr(api, "review_engine", lambda: engine)
     monkeypatch.setattr(api, "get_settings", lambda: settings)
     monkeypatch.setattr(
@@ -167,6 +184,32 @@ def test_turn_that_keeps_expiring_fails_and_unblocks_the_thread(client):
     late = dict(id=job["id"], lease=job["lease"], text="late")
     assert client.post(worker_path + "submit", headers=worker, json=late).status_code == 409
     assert client.post(path + "/messages", json=message(1), headers=auth).status_code == 202
+
+
+def test_operator_session_serves_every_recorder_id_without_mixing_threads(declared_client):
+    c = declared_client
+    kim, lee = {"X-ScenarioDB-User": "kim.01"}, {"X-ScenarioDB-User": "lee.02"}
+    op_path = base + "/worker/_operator/"
+    op = {"X-Review-Session": operator}
+    assert c.get(base).status_code == 403  # no recorder ID
+    kim_thread, lee_thread = (base + "/" + str(uuid4()) for _ in range(2))
+    assert c.post(kim_thread + "/messages", json=message(), headers=kim).status_code == 202
+    first = c.post(op_path + "claim", headers=op).json()
+    assert first["available"] and first["history"] == []
+    ok = dict(id=first["id"], lease=first["lease"], text="kim 답변", suggestions=[])
+    assert c.post(op_path + "submit", headers=op, json={**ok, "views": []}).status_code == 200
+    assert c.post(lee_thread + "/messages", json=message(), headers=lee).status_code == 202
+    assert c.post(kim_thread + "/messages", json=message(1), headers=kim).status_code == 202
+    # Oldest first across users; each claim carries only its own thread's history.
+    turns_seen = [c.post(op_path + "claim", headers=op).json() for _ in range(2)]
+    assert [t["question"] for t in turns_seen] == ["첫 질문", "그럼 표로 보여줘"]
+    assert turns_seen[0]["history"] == []
+    assert [h["answer"] for h in turns_seen[1]["history"]] == ["kim 답변"]
+    assert c.get(kim_thread, headers=lee).status_code == 404
+    assert [t["id"] for t in c.get(base, headers=lee).json()] == [lee_thread.rsplit("/", 1)[1]]
+    assert c.post(op_path + "claim", headers={"X-Review-Session": operator[:-1] + "x"}).status_code == 403
+    # Per-user worker paths stay closed while authentication is disabled.
+    assert c.post(base + "/worker/kim.01/claim", headers=op).status_code == 403
 
 
 def test_session_computation_and_retry_after_calculation(client, monkeypatch):
