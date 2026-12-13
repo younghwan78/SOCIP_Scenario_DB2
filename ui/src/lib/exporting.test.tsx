@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
-import { delimited, exportSvgs, exportTables, fileStem, svgText, tableRows, tablesText } from './exporting'
+import { delimited, exportSvgs, exportTables, fileStem, spreadsheetSafe, svgText, tableRows, tablesText } from './exporting'
 import { Card } from '../components/ui/Card'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -17,6 +17,13 @@ it('reads a table as shown: hint buttons and hidden helper text left out, colspa
   expect(rows).toEqual([['IP', 'Power', ''], ['ISP', '12.5', 'mW'], ['MFC, "HEVC"', '3', 'mW']])
   expect(delimited(rows, 'csv').split('\r\n')[2]).toBe('"MFC, ""HEVC""",3,mW')
   expect(delimited(rows, 'tsv').split('\n')[1]).toBe('ISP\t12.5\tmW')
+})
+
+it('defuses spreadsheet formulas in CSV / TSV cells but keeps signed numbers numeric', () => {
+  expect(['=1+1', '+SUM(A1)', '-2+3', '@cmd', '\tx'].map(spreadsheetSafe)).toEqual(["'=1+1", "'+SUM(A1)", "'-2+3", "'@cmd", "'\tx"])
+  expect(['-12.5', '+3%', '1,200', '-1e-3', 'ISP', '—'].map(spreadsheetSafe)).toEqual(['-12.5', '+3%', '1,200', '-1e-3', 'ISP', '—'])
+  expect(delimited([['=HYPERLINK("http://x","c")', '-4.0']], 'csv')).toBe(`"'=HYPERLINK(""http://x"",""c"")",-4.0`)
+  expect(delimited([['=1+1', '-4.0']], 'tsv')).toBe("'=1+1\t-4.0")
 })
 
 it('skips frozen areas, one-row tables and icon-size SVGs', () => {

@@ -53,7 +53,8 @@ function ReportCompare({ current, reports, currentSnap, onOpen }: {
   const others = useMemo(() => reports.filter((r) => r.id !== current.id).sort((x, y) => (y.generated_at ?? '').localeCompare(x.generated_at ?? '')), [reports, current.id])
   const fallback = others.find((r) => r.project_ref === current.project_ref && r.scope === current.scope && (r.generated_at ?? '') <= (current.generated_at ?? '')) ?? others[0]
   const [picked, setPicked] = useState<string>('')
-  const otherId = picked || fallback?.id || ''
+  // A pick made for another open report may now be the open report itself (A = B) or gone from the list
+  const otherId = (others.some((r) => r.id === picked) ? picked : '') || fallback?.id || ''
   const other = useAsync(() => (otherId ? reportSnapshotApi.detail(otherId) : Promise.resolve(null)), [otherId])
   const [changedOnly, setChangedOnly] = useState(true)
   const a = other.data?.snapshot, b = currentSnap

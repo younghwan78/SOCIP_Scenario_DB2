@@ -149,7 +149,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       {ctx.project && <RiskRegisterCard projectRef={ctx.project} tick={tick} />}
       {cur && cur.project_ref !== ctx.project && <div className="lib-note warn">선택한 보고서는 다른 과제({cur.project_ref ?? '미정'})의 보고서입니다.</div>}
       {cur && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
-      {cur && showSnap && <ReportSnapshotPanel report={cur} reports={reports ?? []} ctx={ctx} />}
+      {cur && showSnap && <ReportSnapshotPanel key={cur.id} report={cur} reports={reports ?? []} ctx={ctx} />}
       {cur && <section className={`panel rpt-view${withToc ? ' with-toc' : ''}`}>
         {frameFailed && <div className="report-recovery" role="status">
           <b>저장된 보고서 본문을 불러오지 못했습니다.</b>

@@ -60,3 +60,29 @@ it('does not execute unknown components or load remote catalogs', async () => {
   expect(host.querySelector('table')).toBeNull()
   await act(async () => root.unmount())
 })
+
+it('keeps polling a pending answer through a transient failure and clears the error once it loads', async () => {
+  vi.useFakeTimers()
+  const host = document.createElement('div'), root = createRoot(host)
+  sessionStorage.setItem(JSON.stringify(['reviewThread', '', scope.project_ref]), 'saved')
+  const path = '/conversations/' + scope.project_ref
+  const turn = (state: string, answer: unknown = null) => ({ seq: 1, id: 'q', basis, state, question: '병목은?', created: new Date().toISOString(), answer })
+  const thread = (t: unknown) => ({ id: 'saved', title: '테스트', revision: 1, turns: [t] })
+  let calls = 0
+  vi.spyOn(api, 'getJson').mockImplementation(async url => {
+    if (url === path) return [thread(turn('queued'))]
+    calls += 1
+    if (calls === 1) return thread(turn('queued'))
+    if (calls === 2) throw new api.ApiError('API 연결 실패', 502)
+    return thread(turn('done', { text: '답변 도착', surface, suggestions: [] }))
+  })
+  const targets = { ...scope, baseline_hash: basis.baseline_hash, analysis_hash: basis.analysis_hash } as WhatIfTargets
+  await act(async () => root.render(<WhatIfConversation scope={scope} model={{}} refresh={() => {}} targets={targets} />))
+  await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('API 연결 실패')
+  await act(async () => { await vi.advanceTimersByTimeAsync(6000) })
+  expect(host.textContent).toContain('답변 도착')
+  expect(host.querySelector('[role=alert]')).toBeNull()
+  await act(async () => root.unmount())
+  vi.useRealTimers()
+})

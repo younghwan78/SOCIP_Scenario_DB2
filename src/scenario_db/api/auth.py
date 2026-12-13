@@ -37,6 +37,18 @@ class ApiPrincipal:
     source: PrincipalSource = "key"
 
 
+def owner_subjects(principal: ApiPrincipal) -> tuple[str, ...]:
+    """Subjects whose private records (experiments, jobs) this caller may open.
+
+    With authentication disabled every caller used to share LOCAL_SUBJECT, so records saved
+    before a recorder ID was declared stay visible after one is set. A declared ID only sorts
+    records per person; it is not access control.
+    """
+    if principal.source == "declared":
+        return (principal.subject, LOCAL_SUBJECT)
+    return (principal.subject,)
+
+
 def declared_recorder(value: str | None) -> str | None:
     """Validate the self-declared recorder ID header; None when absent or blank."""
     if value is None or not value.strip():

@@ -748,11 +748,15 @@ def _list_scope(db: Session, project_ref: str, scenario_id: str | None = None):
             raise NotFoundError("What-if scenario not found in selected project")
 
 
-def list_experiments(db: Session, subject: str, project_ref: str, *, scenario_id: str | None = None,
+def _owners(subject: str | tuple[str, ...]) -> tuple[str, ...]:
+    return (subject,) if isinstance(subject, str) else tuple(subject)
+
+
+def list_experiments(db: Session, subject: str | tuple[str, ...], project_ref: str, *, scenario_id: str | None = None,
                      variant_id: str | None = None, limit=30, offset=0):
     _list_scope(db, project_ref, scenario_id)
     query = db.query(WhatIfExperiment).filter(WhatIfExperiment.project_ref == project_ref,
-                or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by == subject))
+                or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by.in_(_owners(subject))))
     if scenario_id:
         query = query.filter(WhatIfExperiment.scenario_ref == scenario_id)
     if variant_id:
@@ -766,9 +770,9 @@ def list_experiments(db: Session, subject: str, project_ref: str, *, scenario_id
             "offset": offset, "has_next": offset + limit < total}
 
 
-def get_experiment(db: Session, experiment_id: str, subject: str):
+def get_experiment(db: Session, experiment_id: str, subject: str | tuple[str, ...]):
     row: Any = db.query(WhatIfExperiment).filter(WhatIfExperiment.id == experiment_id,
-              or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by == subject)).one_or_none()
+              or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by.in_(_owners(subject)))).one_or_none()
     if row is None:
         raise NotFoundError("What-if experiment not found")
     _list_scope(db, row.project_ref, row.scenario_ref)

@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, func, update
 
 from scenario_db.api.deps import get_db
 from scenario_db.api.routers import conversations as api
-from scenario_db.api.services.conversation_store import schema, turns
+from scenario_db.api.services.conversation_store import MAX_ATTEMPTS, provision, schema, turns
 from scenario_db.config import Settings, get_settings
 
 pytestmark = pytest.mark.integration
@@ -25,7 +25,7 @@ worker_path = base + "/worker/alice/"
 @pytest.fixture
 def client(pg, monkeypatch):
     engine = create_engine(pg.get_connection_url())
-    schema.create_all(engine)
+    provision(engine)
     settings = Settings(
         database_url=pg.get_connection_url(),
         mutation_auth_disabled=False,
@@ -152,6 +152,21 @@ def test_expiry_and_cancellation_invalidate_session(client):
     payload["lease"] = again["lease"]
     assert client.post(worker_path + "submit", headers=worker, json=payload).status_code == 409
     assert client.get(path, headers=auth).json()["turns"][0]["state"] == "cancelled"
+
+
+def test_turn_that_keeps_expiring_fails_and_unblocks_the_thread(client):
+    path = base + "/" + str(uuid4())
+    assert client.post(path + "/messages", json=message(), headers=auth).status_code == 202
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        job = client.post(worker_path + "claim", headers=worker).json()
+        assert job["available"], attempt
+        with api.review_engine().begin() as conn:
+            conn.execute(update(turns).where(turns.c.id == job["id"]).values(expires=func.now()))
+    assert client.get(path, headers=auth).json()["turns"][0]["state"] == "failed"
+    assert not client.post(worker_path + "claim", headers=worker).json()["available"]
+    late = dict(id=job["id"], lease=job["lease"], text="late")
+    assert client.post(worker_path + "submit", headers=worker, json=late).status_code == 409
+    assert client.post(path + "/messages", json=message(1), headers=auth).status_code == 202
 
 
 def test_session_computation_and_retry_after_calculation(client, monkeypatch):

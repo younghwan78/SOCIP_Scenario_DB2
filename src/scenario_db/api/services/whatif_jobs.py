@@ -52,7 +52,8 @@ def _record(row):
 
 
 def _owned(db, job_id, subject, *, lock=False):
-    query = db.query(WhatIfJob).filter_by(id=job_id, created_by=subject)
+    owners = (subject,) if isinstance(subject, str) else tuple(subject)
+    query = db.query(WhatIfJob).filter(WhatIfJob.id == job_id, WhatIfJob.created_by.in_(owners))
     if lock:
         query = query.with_for_update()
     row = query.one_or_none()

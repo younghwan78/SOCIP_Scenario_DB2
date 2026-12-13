@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.orm import Session
 
+from scenario_db.api.auth import LOCAL_SUBJECT, ApiPrincipal, owner_subjects
 from scenario_db.api.schemas.scenario_whatif import WhatIfExperimentRequest
 from scenario_db.api.services import scenario_whatif as service
 from scenario_db.db.models.definition import Project, Scenario
@@ -56,6 +57,14 @@ def test_frozen_private_shared_records_server_recalculation_and_drift(engine, mo
             assert db.query(WhatIfExperiment).filter_by(project_ref=pid).count() == 2
             # Saved numbers remain frozen when the model recalculation later changes.
             assert service.get_experiment(db, private["id"], "alice")["condition_hash"] == "b" * 64
+            # Auth disabled: records saved before a recorder ID was declared stay visible after one is set.
+            condition_hash = "b" * 64
+            local = service.save_experiment(db, WhatIfExperimentRequest(**payload), LOCAL_SUBJECT)
+            declared = owner_subjects(ApiPrincipal("kim_01", source="declared"))
+            assert local["id"] in {i["id"] for i in service.list_experiments(db, declared, pid)["items"]}
+            assert service.get_experiment(db, local["id"], declared)["id"] == local["id"]
+            with pytest.raises(NotFoundError):
+                service.get_experiment(db, local["id"], owner_subjects(ApiPrincipal("kim_01", source="key")))
     finally:
         with Session(engine) as db:
             db.query(WhatIfExperiment).filter_by(project_ref=pid).delete()

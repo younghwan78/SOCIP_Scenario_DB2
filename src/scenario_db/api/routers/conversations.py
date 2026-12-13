@@ -22,7 +22,7 @@ from scenario_db.api.schemas.scenario_whatif import (
     WhatIfChange,
     WhatIfModelSettings,
 )
-from scenario_db.api.services.conversation_store import review_engine, threads, turns
+from scenario_db.api.services.conversation_store import MAX_ATTEMPTS, review_engine, threads, turns
 from scenario_db.api.services.review_surface import View, evidence_sources, metrics, surface
 from scenario_db.config import get_settings
 
@@ -88,6 +88,21 @@ def owned(project, owner):
     return and_(T.project == project, T.owner == owner)
 
 
+def give_up(conn, project, owner):
+    """End turns whose last session hand-off expired MAX_ATTEMPTS times, so a question that keeps
+    failing the session neither loops forever nor blocks the thread."""
+    conn.execute(
+        update(turns)
+        .where(
+            M.thread.in_(select(T.id).where(owned(project, owner))),
+            M.state == "running",
+            M.expires <= func.now(),
+            M.attempts >= MAX_ATTEMPTS,
+        )
+        .values(state="failed", lease=None, expires=None)
+    )
+
+
 def lookup(conn, project, owner, thread_id, lock=False):
     stmt = select(threads).where(owned(project, owner), T.id == str(thread_id))
     row = conn.execute(stmt.with_for_update() if lock else stmt).first()
@@ -112,7 +127,8 @@ def listing(project: str, owner: str = Depends(user)):
 
 @router.get("/{thread_id}")
 def history(project: str, thread_id: UUID, owner: str = Depends(user)):
-    with review_engine().connect() as conn:
+    with review_engine().begin() as conn:
+        give_up(conn, project, owner)
         thread = lookup(conn, project, owner, thread_id)
         rows = (
             conn.execute(
@@ -167,6 +183,7 @@ def send(
     uid, mid = str(thread_id), str(request.id)
     conflict = HTTPException(409, "다른 질문이 먼저 등록됐습니다. 대화를 갱신하세요.")
     with review_engine().begin() as conn:
+        give_up(conn, project, owner)
         if request.revision == 0:
             conn.execute(
                 pg_insert(threads)
@@ -268,6 +285,7 @@ def leased(conn, project, owner, request: Lease):
 @router.post("/worker/{subject}/claim")
 def claim(project: str, owner: str = Depends(worker)):
     with review_engine().begin() as conn:
+        give_up(conn, project, owner)
         row = conn.execute(
             select(turns)
             .join(threads)
@@ -285,7 +303,12 @@ def claim(project: str, owner: str = Depends(worker)):
         conn.execute(
             update(turns)
             .where(M.id == row.id)
-            .values(state="running", lease=token, expires=func.now() + timedelta(minutes=15))
+            .values(
+                state="running",
+                lease=token,
+                expires=func.now() + timedelta(minutes=15),
+                attempts=M.attempts + 1,
+            )
         )
         previous = conn.execute(
             select(M.seq, M.question, M.answer, M.basis)

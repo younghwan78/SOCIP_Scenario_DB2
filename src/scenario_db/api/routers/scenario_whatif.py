@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from scenario_db.api.auth import ApiPrincipal, require_roles
+from scenario_db.api.auth import ApiPrincipal, owner_subjects, require_roles
 from scenario_db.api.deps import get_db
 from scenario_db.api.resource_limits import admission_slot, enforce_request_size, enforce_timeline_frame_limit
 from scenario_db.api.schemas.scenario_whatif import WhatIfAskRequest, WhatIfExperimentRequest, WhatIfModelSettings, WhatIfPlanRequest, WhatIfPreviewRequest, WhatIfScope
@@ -90,13 +90,13 @@ def experiments(project_ref: str = Query(..., min_length=1, max_length=160),
                 variant_id: str | None = Query(None, min_length=1, max_length=160),
                 limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0),
                 db: Session = Depends(get_db), principal: ApiPrincipal = Depends(read_access)):
-    return service.list_experiments(db, principal.subject, project_ref, scenario_id=scenario_id,
+    return service.list_experiments(db, owner_subjects(principal), project_ref, scenario_id=scenario_id,
                                     variant_id=variant_id, limit=limit, offset=offset)
 
 
 @router.get("/experiments/{experiment_id}")
 def experiment(experiment_id: str, db: Session = Depends(get_db), principal: ApiPrincipal = Depends(read_access)):
-    return service.get_experiment(db, experiment_id, principal.subject)
+    return service.get_experiment(db, experiment_id, owner_subjects(principal))
 
 
 @router.post("/sweeps")
@@ -117,14 +117,14 @@ def submit_job(request: WhatIfSweepRequest, db: Session = Depends(get_db),
 
 @router.get("/jobs/{job_id}")
 def get_job(job_id: str, db: Session = Depends(get_db), principal: ApiPrincipal = Depends(read_access)):
-    return whatif_jobs.get(db, job_id, principal.subject)
+    return whatif_jobs.get(db, job_id, owner_subjects(principal))
 
 
 @router.post("/jobs/{job_id}/cancel")
 def cancel_job(job_id: str, db: Session = Depends(get_db), principal: ApiPrincipal = Depends(calculate_access)):
-    return whatif_jobs.cancel(db, job_id, principal.subject)
+    return whatif_jobs.cancel(db, job_id, owner_subjects(principal))
 
 
 @router.post("/jobs/{job_id}/resume", status_code=202)
 def resume_job(job_id: str, db: Session = Depends(get_db), principal: ApiPrincipal = Depends(calculate_access)):
-    return whatif_jobs.resume(db, job_id, principal.subject)
+    return whatif_jobs.resume(db, job_id, owner_subjects(principal))

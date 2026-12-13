@@ -1,4 +1,5 @@
 import { isValidElement, type ReactNode } from 'react'
+import { csvCell, tsvCell } from '../lib/exporting'
 
 /** U-09: the shared table tools (quick filter, column choice, copy / CSV) work on cell text.
  * A column can give it (`text`); otherwise it is the text inside the rendered cell. Function components
@@ -29,8 +30,6 @@ export function filterRows<T>(rows: T[], columns: TextColumn<T>[], query: string
   })
 }
 
-const csvCell = (s: string) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
-const tsvCell = (s: string) => s.replace(/[\t\r\n]+/g, ' ')
 
 export function toDelimited<T>(rows: T[], columns: TextColumn<T>[], kind: 'csv' | 'tsv'): string {
   const cell = kind === 'csv' ? csvCell : tsvCell
