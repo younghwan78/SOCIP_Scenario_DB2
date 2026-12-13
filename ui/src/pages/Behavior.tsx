@@ -7,13 +7,15 @@ import { useMemo, useState } from 'react'
 import type { Ctx } from '../App'
 import { api, hasHeavy, traceIndex, useEvidenceDetail, type BehaviorEntry, type HandoffDoc } from '../lib/api'
 import { useAsync } from '../lib/route'
-import { buildTimeline, chainOf, FRAME_HUES, FULLSTACK_GROUPS, INDEPENDENT_STYLE, isFullStack, LAYER_COLORS, type Slice, type Timeline } from '../lib/timeline'
+import { buildTimeline, chainOf, FRAME_HUES, frameSliceStyle, FULLSTACK_GROUPS, HATCH_INK, independentStyle, isFullStack, LAYER_COLORS, type Slice, type Timeline } from '../lib/timeline'
 import { TimelineView, type FlowMode } from '../components/TimelineView'
 import { HandoffView } from '../components/HandoffView'
 import { cadenceLabel, cadencePeriod, deriveHandoff, layerColor, loopKind, type ColumnSpec } from '../lib/handoff'
 import { Sec, Shell } from '../components/MeasurePopover'
 import { PageLayout, usePref } from '../components/Layout'
 import { num } from '../lib/format'
+import './DiagramTheme.css'
+import '../components/BehaviorInk.css'
 
 type Tab = 'fullstack' | 'cadence' | 'flow'
 const TABS: { id: Tab; label: string; hint: string }[] = [
@@ -22,8 +24,10 @@ const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: 'flow', label: 'Processing flow', hint: '한 단위(frame · buffer · 주기)가 계층을 건너가는 순서, 단계마다의 대기 시간(Δ), 그리고 어느 loop로 반복되는지. 행을 누르면 Full-stack timing에서 엽니다.' },
 ]
 
-export function BehaviorPage({ ctx }: { ctx: Ctx }) {
+/** darkDiagram: the diagram theme (Appearance) — the three views draw on a dark canvas, recoloured by BehaviorInk.css. */
+export function BehaviorPage({ ctx, darkDiagram }: { ctx: Ctx; darkDiagram?: boolean }) {
   const { scenario, variant } = ctx
+  const ink = darkDiagram ? 'behavior' : undefined
   const tab: Tab = (['fullstack', 'cadence', 'flow'] as Tab[]).includes(ctx.params.tab as Tab) ? (ctx.params.tab as Tab) : 'fullstack'
   const setTab = (t: Tab) => ctx.navigate(undefined, { tab: t }, true)
   const evQ = useAsync(() => (variant ? api.evidenceList(scenario, variant, ctx.project) : Promise.resolve({ items: [], total: 0 })), [scenario, variant, ctx.project])
@@ -57,7 +61,7 @@ export function BehaviorPage({ ctx }: { ctx: Ctx }) {
         </div>
         <select value={colorBy} onChange={(e) => setColorBy(e.target.value as 'group' | 'frame')} aria-label="색 기준">
           <option value="frame">색: frame</option><option value="group">색: 계층</option></select>
-        <ColorLegend by={colorBy} />
+        <ColorLegend by={colorBy} dark={darkDiagram} />
       </>}
       <span className="grow" />
       <span className="faint" style={{ fontSize: 'var(--fs-caption)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={info.hint}>{info.hint}</span>
@@ -72,7 +76,7 @@ export function BehaviorPage({ ctx }: { ctx: Ctx }) {
   else if (tab === 'flow') {
     const doc = trace.handoff_flows ?? (timeline ? deriveHandoffOrNull(timeline, selected) : null)
     main = (
-      <section className="panel pane behavior-pane"><div className="pane-body" style={{ overflow: 'auto' }}>
+      <section className="panel pane behavior-pane" data-ink={ink}><div className="pane-body" style={{ overflow: 'auto' }}>
         {doc ? <HandoffView doc={doc} flowId={ctx.params.flow ?? null} onFlow={(id) => ctx.navigate(undefined, { flow: id }, true)} columns={columns} onColumns={setColumns}
           source={trace.handoff_flows ? `hand-off 문서 (${trace.handoff_flows.generator ?? 'sdb.handoff/1'})` : '선택 slice의 chain (trace에서 유도)'}
           canOpen={(id) => !!timeline?.slices.some((s) => s.id === id)} onOpen={(id) => ctx.navigate(undefined, { tab: 'fullstack', slice: id }, true)} />
@@ -82,13 +86,13 @@ export function BehaviorPage({ ctx }: { ctx: Ctx }) {
   }
   else if (!timeline) main = <div className="empty">이 evidence에는 full-stack timeline이 없고 hand-off 순서만 있습니다. Processing flow 탭에서 보세요.</div>
   else if (tab === 'fullstack') main = (
-    <section className="panel pane behavior-pane">
+    <section className="panel pane behavior-pane" data-ink={ink}>
       <TimelineView timeline={timeline} selectedSlice={selectedId} highlightNode={null} showFlows flowMode={flowMode} colorBy={colorBy}
-        labelWidth={220} autoFocus groupColor={layerColor} onSelect={select} />
+        labelWidth={220} autoFocus groupColor={layerColor} onSelect={select} dark={darkDiagram} />
       <SelectionLine timeline={timeline} selected={selected} flowMode={flowMode} />
     </section>
   )
-  else main = <section className="panel pane behavior-pane"><div className="pane-body" style={{ overflow: 'auto' }}>
+  else main = <section className="panel pane behavior-pane" data-ink={ink}><div className="pane-body" style={{ overflow: 'auto' }}>
     <CadenceTab timeline={timeline} doc={trace.handoff_flows} onOpenSlice={(id) => ctx.navigate(undefined, { tab: 'fullstack', slice: id }, true)}
       onOpenFlow={(id) => ctx.navigate(undefined, { tab: 'flow', flow: id }, true)} /></div></section>
   return <PageLayout id="behavior" top={top} main={main} />
@@ -109,15 +113,16 @@ function NoBehavior({ ctx }: { ctx: Ctx }) {
 }
 
 /** What the slice colours mean (frame mode: hue = frame; group mode: one hue per layer). */
-function ColorLegend({ by }: { by: 'group' | 'frame' }) {
+function ColorLegend({ by, dark }: { by: 'group' | 'frame'; dark?: boolean }) {
   const box = (fill: string, stroke?: string, hatch = false) => <svg width="14" height="10"><rect x="0.5" y="0.5" width="13" height="9" rx="2" fill={fill} stroke={stroke ?? 'none'} />
-    {hatch && <path d="M2 9 L9 1 M7 9 L13 3" stroke="rgba(31,36,48,.35)" strokeWidth="1" />}</svg>
+    {hatch && <path d="M2 9 L9 1 M7 9 L13 3" stroke={dark ? HATCH_INK.dark : HATCH_INK.light} strokeWidth="1" />}</svg>
   if (by === 'group') return <span className="legend-mini" style={{ flex: '0 1 auto' }}>
     {FULLSTACK_GROUPS.map((g) => <span key={g} className="legend-item">{box(LAYER_COLORS[g].fill, LAYER_COLORS[g].strong)}{g}</span>)}</span>
   return <span className="legend-mini" style={{ flex: '0 1 auto' }} title="hue = frame (f0 · f1 · f2 …) · 진한 색 = HW, 옅은 색 = SW 계층 · 회색 빗금 = 자기 주기(frame에 속하지 않음)">
-    <span className="legend-item">{FRAME_HUES.slice(0, 4).map((h) => <span key={h} style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: `hsl(${h} 62% 70%)`, marginRight: 1 }} />)} frame</span>
-    <span className="legend-item">{box('hsl(212 70% 48%)')}HW</span><span className="legend-item">{box('hsl(212 62% 76%)')}SW</span>
-    <span className="legend-item">{box(INDEPENDENT_STYLE.fill, INDEPENDENT_STYLE.stroke, true)}자기 주기</span></span>
+    <span className="legend-item">{FRAME_HUES.slice(0, 4).map((h, f) => <span key={h} style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: dark ? frameSliceStyle(f, 'HW', true).fill : `hsl(${h} 62% 70%)`, marginRight: 1 }} />)} frame</span>
+    {([['HW', 'HW'], ['APP', 'SW']] as const).map(([g, name]) => { const st = frameSliceStyle(0, g, dark)
+      return <span key={name} className="legend-item">{box(st.fill, dark ? st.stroke : undefined)}{name}</span> })}
+    <span className="legend-item">{box(independentStyle(dark).fill, independentStyle(dark).stroke, true)}자기 주기</span></span>
 }
 
 /** One status line under the diagram instead of a details card. */

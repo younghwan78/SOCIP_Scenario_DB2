@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CAT_LABEL, chainOf, FRAME_HUES, frameSliceStyle, frameStarts, INDEPENDENT_STYLE, neighbours, sliceCat, sliceColor, type Slice, type SliceCat, type Timeline } from '../lib/timeline'
+import { CAT_LABEL, chainOf, FRAME_HUES, frameSliceStyle, frameStarts, independentStyle, neighbours, sliceCat, sliceColor, type Slice, type SliceCat, type Timeline } from '../lib/timeline'
 import { useTip } from './ChartTip'
 
 const LABEL_W = 150
@@ -154,6 +154,8 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
   const ticks: number[] = []
   for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) ticks.push(+t.toFixed(6))
   const flags = frameStarts(timeline)
+  // a dark full-stack trace has its own frame colours (lib/timeline DARK_FULLSTACK_FRAMES): the flags follow them
+  const flagGroup = dark && timeline.slices.some((s) => s.layer) ? 'HW' : 'RT'
 
   // Bring an externally selected slice (graph node click) into the visible range and scroll its row into view.
   useEffect(() => {
@@ -253,7 +255,7 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
             ))}
             {flags.map(({ frame, t }) => (
               <g key={frame}>
-                <path d={`M${x(t)} 2 h24 l-5 5 l5 5 h-24z`} fill={colorBy === 'frame' ? frameSliceStyle(frame, 'RT', dark).fill : 'var(--primary)'} stroke={colorBy === 'frame' ? '#6B6558' : undefined} strokeWidth={0.6} />
+                <path d={`M${x(t)} 2 h24 l-5 5 l5 5 h-24z`} fill={colorBy === 'frame' ? frameSliceStyle(frame, flagGroup, dark).fill : 'var(--primary)'} stroke={colorBy === 'frame' ? '#6B6558' : undefined} strokeWidth={0.6} />
                 <text x={x(t) + 3} y={11} fontSize={9} fill={dark ? 'var(--bar-ink)' : '#fff'} fontWeight={700}>f{frame}</text>
               </g>
             ))}
@@ -299,7 +301,7 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
               const hot = isSel || (highlightNode !== null && s.nodeId === highlightNode) || focus.has(s.id)
               const dimmed = (selectedSlice !== null || highlightNode !== null) && !hot
               const dimTo = scoped ? 0.25 : 0.45
-              const st = colorBy === 'frame' ? (s.frame !== null ? frameSliceStyle(s.frame, s.group, dark) : s.layer ? INDEPENDENT_STYLE : null) : null
+              const st = colorBy === 'frame' ? (s.frame !== null ? frameSliceStyle(s.frame, s.group, dark) : s.layer ? independentStyle(dark) : null) : null
               const fill = st ? st.fill : sliceColor(s.group)
               const labelInk = dark && w > 40 ? `${inkId}-label-${index}` : null
               return (
@@ -310,7 +312,7 @@ export function TimelineView({ timeline, selectedSlice, highlightNode, showFlows
                   {st?.pattern && <rect x={sx} y={y + 3} width={w} height={ROW - 6} rx={2} fill={`url(#tl-pat-${st.pattern})`} pointerEvents="none" />}
                   {/* Switch ink at the bar edge so even long labels remain readable outside the bar. */}
                   {labelInk && <linearGradient id={labelInk} gradientUnits="userSpaceOnUse" x1={sx + w - 1} x2={sx + w}>
-                    <stop offset="0" stopColor="var(--bar-ink)" /><stop offset="1" stopColor="var(--bar-spill)" />
+                    <stop offset="0" stopColor={st?.ink ?? 'var(--bar-ink)'} /><stop offset="1" stopColor="var(--bar-spill)" />
                   </linearGradient>}
                   {w > 40 && <text x={Math.max(sx, lw) + 4} y={y + 15} fontSize={10} fill={labelInk ? `url(#${labelInk})` : st ? st.text : '#2B2F38'} fontFamily="var(--mono)" pointerEvents="none">{s.label}{s.frame !== null ? ` f${s.frame}` : ''}</text>}
                 </g>
