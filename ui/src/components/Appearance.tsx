@@ -42,7 +42,7 @@ export function AppearanceButton({ appearance: a }: { appearance: Appearance }) 
         {([true, false] as const).map(light => <button key={String(light)} aria-pressed={a.light === light}
           className={a.light === light ? 'on' : ''} onClick={() => a.setLight(light)}>{light ? '라이트' : '다크'}</button>)}
       </div>
-      <b>Sequence · Timing Trace · Timing Budget 타임라인</b>
+      <b>Sequence · Timing Trace · Timing Budget 타임라인 · Behavior</b>
       <div className="seg theme-options" role="group" aria-label="도표 테마">
         {([['auto', '앱 테마 따르기'], ['light', '항상 밝게'], ['dark', '항상 어둡게']] as const).map(([key, name]) =>
           <button key={key} aria-pressed={a.diagram === key} className={a.diagram === key ? 'on' : ''}

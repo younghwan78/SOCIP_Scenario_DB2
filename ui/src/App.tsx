@@ -307,7 +307,7 @@ export default function App() {
         {!catalogQ.error && route.page === 'explorer' && <ExplorerPage key={JSON.stringify([actor, project, scenario, route.params.type, route.params.bh])} ctx={ctx} />}
         {!catalogQ.error && route.page === 'matrix' && <MatrixPage key={JSON.stringify([actor, project])} ctx={ctx} />}
         {!catalogQ.error && route.page === 'pipeline' && <PipelinePage wide={expanded} darkDiagram={appearance.darkDiagram} focusLinks={appearance.focusLinks} key={`${scenario}:${variant}`} ctx={ctx} />}
-        {!catalogQ.error && route.page === 'behavior' && <BehaviorPage key={`${scenario}:${variant}`} ctx={ctx} />}
+        {!catalogQ.error && route.page === 'behavior' && <BehaviorPage key={`${scenario}:${variant}`} ctx={ctx} darkDiagram={appearance.darkDiagram} />}
         {!catalogQ.error && route.page === 'compare' && <ComparePage ctx={ctx} />}
         {!catalogQ.error && route.page === 'timing' && <TimingBudgetPage key={`${scenario}:${variant}`} ctx={ctx} darkDiagram={appearance.darkDiagram} />}
         {!catalogQ.error && route.page === 'timing-fleet' && <TimingFleetPage key={JSON.stringify([actor, project, scenario])} ctx={ctx} />}

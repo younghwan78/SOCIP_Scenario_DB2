@@ -174,17 +174,43 @@ const SHADE: Record<SliceCat, { s: number; l: number; text: string }> = {
   OUT: { s: 30, l: 56, text: '#FFFFFF' },
   SW: { s: 40, l: 93, text: '#2B2F38' },
 }
-export interface SliceStyle { fill: string; stroke: string; text: string; pattern: 'm2m' | 'sw' | null; dash?: string }
+/** `ink`: label colour inside the bar on a dark diagram (default: the pane's --bar-ink). */
+export interface SliceStyle { fill: string; stroke: string; text: string; pattern: 'm2m' | 'sw' | null; dash?: string; ink?: string }
 export function frameHue(frame: number): number { return FRAME_HUES[((frame % FRAME_HUES.length) + FRAME_HUES.length) % FRAME_HUES.length] }
 /** Own-cadence work in a full-stack trace when coloring by frame: it belongs to no frame. */
 export const INDEPENDENT_STYLE: SliceStyle = { fill: '#DCD7CF', stroke: '#8C8574', text: '#2B2F38', pattern: 'm2m' }
+/** Dark diagram: own-cadence work is a hue-less grey (never mistaken for a frame colour) with a light outline, so short
+ *  bars stay visible; the hatch is light (BehaviorInk.css) and the label keeps ≥ 5:1 even on a hatch line. */
+export const INDEPENDENT_STYLE_DARK: SliceStyle = { fill: '#3D3D42', stroke: '#C8C8CC', text: '#F4F4F6', pattern: 'm2m', ink: '#F4F4F6' }
+export const independentStyle = (dark = false) => (dark ? INDEPENDENT_STYLE_DARK : INDEPENDENT_STYLE)
+/** Light ink for the dark, muted software-layer bars of a dark full-stack diagram. */
+const DARK_SW_INK = '#EAF2FC'
+/** Frame colours of a dark full-stack diagram: gold → violet → vermilion → pink. No blue, cyan or green — those sink
+ *  into the dark canvas and collide with the blue / green hand-off arrows and the cyan selection edge. Four hues, as
+ *  far apart as the warm / violet range allows (any two HW fills ΔE ≥ 37, SW ≥ 35; violet and pink, the closest pair,
+ *  are never adjacent). `hw` / `sw` = [saturation, lightness]: HW keeps dark ink ≥ 6:1, SW light ink ≥ 4.5:1.
+ *  `swH`: hue of the software tint when it differs (a deep gold at 52° turns olive, so it shifts to amber). */
+export const DARK_FULLSTACK_FRAMES: { h: number; swH?: number; hw: [number, number]; sw: [number, number] }[] = [
+  { h: 52, swH: 40, hw: [95, 56], sw: [75, 30] },
+  { h: 270, hw: [75, 76], sw: [45, 38] },
+  { h: 12, hw: [90, 64], sw: [60, 30] },
+  { h: 330, hw: [85, 70], sw: [50, 34] },
+]
 const DARK_LIGHTNESS: Partial<Record<SliceCat, number>> = { RT: 63, NRT: 73, OUT: 68 }
 export function frameSliceStyle(frame: number, group: string, dark = false): SliceStyle {
   if (group in LAYER_COLORS) {
-    // full-stack: hue = frame; HW deep, software layers mid-tone (the layer is already the row group)
+    // full-stack: hue = frame; HW deep, software layers mid-tone (the layer is already the row group).
+    // Dark: HW stays the brightest, most saturated bar (dark ink) and the software layers recede to a deep tint
+    // of the same hue with a bright outline (light ink), so "HW stands out" still holds on a dark canvas.
+    if (dark) {
+      const p = DARK_FULLSTACK_FRAMES[((frame % DARK_FULLSTACK_FRAMES.length) + DARK_FULLSTACK_FRAMES.length) % DARK_FULLSTACK_FRAMES.length]
+      return group === 'HW'
+        ? { fill: `hsl(${p.h} ${p.hw[0]}% ${p.hw[1]}%)`, stroke: `hsl(${p.h} 90% 86%)`, text: '#071323', pattern: null, ink: '#071323' }
+        : { fill: `hsl(${p.swH ?? p.h} ${p.sw[0]}% ${p.sw[1]}%)`, stroke: `hsl(${p.h} 75% 70%)`, text: DARK_SW_INK, pattern: null, ink: DARK_SW_INK }
+    }
     const h = frameHue(frame)
     return group === 'HW'
-      ? { fill: `hsl(${h} 70% ${dark ? 64 : 48}%)`, stroke: `hsl(${h} 60% 30%)`, text: '#FFFFFF', pattern: null }
+      ? { fill: `hsl(${h} 70% 48%)`, stroke: `hsl(${h} 60% 30%)`, text: '#FFFFFF', pattern: null }
       : { fill: `hsl(${h} 62% 76%)`, stroke: `hsl(${h} 55% 38%)`, text: '#1F2430', pattern: null }
   }
   const cat = sliceCat(group)
@@ -203,3 +229,5 @@ export function frameSliceStyle(frame: number, group: string, dark = false): Sli
     dash: cat === 'SW' ? '3 2' : undefined,
   }
 }
+/** Hatch of the own-cadence legend swatch, per diagram theme (the bars use the tl-pat-m2m pattern). */
+export const HATCH_INK = { light: 'rgba(31,36,48,.35)', dark: 'rgba(255,255,255,.5)' }

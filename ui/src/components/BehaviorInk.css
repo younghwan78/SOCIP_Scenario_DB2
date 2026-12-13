@@ -1,0 +1,118 @@
+/* Behavior diagrams on a dark canvas (Appearance → diagram theme). Opt-in per pane through data-ink, so the light
+   diagrams and their frozen fingerprints keep every SVG attribute; this file only recolours those attributes.
+   The Full-stack timeline shares the Pipeline trace rules in pages/DiagramTheme.css (.pane[data-ink] .tl …).
+   Custom properties here repeat names that night.css / theme.css define later: tests/replay.ts resolves var()
+   from all CSS files in path order, so this file sits under components/ (before night.css). */
+
+/* Beats night.css, which keeps .behavior-pane light inside the dark app. The canvas is a low-chroma slate rather than
+   the shell's navy: frame f0 is blue (hue 212), and blue bars on a navy canvas share its hue and sink into it. */
+.app section.panel.pane.behavior-pane[data-ink],
+section.panel.pane.behavior-pane[data-ink] {
+  --bg: #080f1d;
+  --surface: #10151d;
+  --surface-soft: #161c26;
+  --surface-2: #1b222d;
+  --text: #edf4ff;
+  --text-2: #d4e1f2;
+  --muted: #b3c6dc;
+  --faint: #a2b6ce;
+  --disabled: #8a9cb0;
+  --line: #353f4d;
+  --line-soft: #252d38;
+  --primary: #66e1d6;
+  --primary-strong: #8ef3eb;
+  --primary-soft: #143944;
+  --primary-line: #358383;
+  --hover-bg: #1f2a38;
+  --good-text: #75e7ba;
+  --good-soft: #103c35;
+  --warn-text: #ffce84;
+  --warn-soft: #3a2c18;
+  --warn-line: #926536;
+  --bad-text: #ffaaa4;
+  --bad-soft: #44242b;
+  --info-text: #96ccff;
+  --info-soft: #173653;
+  --bar-ink: #071323;
+  --bar-spill: #eff7ff;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--surface);
+  border-color: #353f4d;
+}
+
+/* ---- Full-stack canvas (over the navy of the shared Pipeline trace rules in DiagramTheme.css) */
+section.behavior-pane[data-ink] :is(.tl, .tl-body) { background: #10151d; }
+section.behavior-pane[data-ink] .tl rect[fill="#fff" i] { fill: #141a23; }
+section.behavior-pane[data-ink] .tl rect[fill="#F3EFE8" i] { fill: #1d2531; }
+section.behavior-pane[data-ink] .tl line:is([stroke="#F4F0EA" i], [stroke="#F1ECE4" i]) { stroke: #232b36; }
+/* Chain members and the selected slice: a white / cyan edge with a dark halo reads on light HW bars and dark software
+   bars alike. Cyan is free for the selection because the dark frame colours have no blue, cyan or green. */
+section.behavior-pane[data-ink] .tl-body g > rect[stroke-width="1.4"] { stroke: #ffffff; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+section.behavior-pane[data-ink] .tl-body g > rect[stroke-width="2.2"] { stroke: #5ef2ff; filter: drop-shadow(0 0 1.2px #000) drop-shadow(0 0 1.2px #000); }
+
+/* ---- Hand-off arrows (Full-stack flows, Processing flow rows, their legend and arrowheads): ≥ 7:1 on the canvas.
+   cross-process is azure, not lavender: lavender matched the violet frame bars. */
+.behavior-pane[data-ink] [stroke="#2563EB" i] { stroke: #7db2ff; }
+.behavior-pane[data-ink] [fill="#2563EB" i] { fill: #7db2ff; }
+.behavior-pane[data-ink] [stroke="#15803D" i] { stroke: #5be38f; }
+.behavior-pane[data-ink] [fill="#15803D" i] { fill: #5be38f; }
+.behavior-pane[data-ink] [stroke="#7C3AED" i] { stroke: #4fd6ff; }
+.behavior-pane[data-ink] [fill="#7C3AED" i] { fill: #4fd6ff; }
+.behavior-pane[data-ink] [stroke="#B45309" i] { stroke: #ffb454; }
+.behavior-pane[data-ink] [fill="#B45309" i] { fill: #ffb454; }
+.behavior-pane[data-ink] [stroke="#6B7280" i] { stroke: #a9b8cc; }
+.behavior-pane[data-ink] [fill="#6B7280" i] { fill: #a9b8cc; }
+/* Cadence map arcs and their heads */
+.behavior-pane[data-ink] [stroke="#8A8274" i] { stroke: #b2c7e1; }
+.behavior-pane[data-ink] path[fill="#8A8274" i] { fill: #b2c7e1; }
+
+/* ---- Text: light ink on the dark canvas */
+.behavior-pane[data-ink] :is(text, tspan)[fill="#1F2430" i] { fill: #edf4ff; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#3B3F4A" i] { fill: #d3e1f4; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#4A4F5A" i] { fill: #d2e0f3; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#6B6558" i] { fill: #b5c7df; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#8A8274" i] { fill: #a9bdd8; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#9A5B13" i] { fill: #ffc861; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#B7791F" i] { fill: #ffc861; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#5B4A12" i] { fill: #ffe39a; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#2F6F68" i] { fill: #5fd8cb; }
+.behavior-pane[data-ink] :is(text, tspan)[fill="#8A6D3B" i] { fill: #d6b47a; }
+/* Halo behind row labels (inline style): canvas colour instead of white, so text still clears lifelines and arrows */
+.behavior-pane[data-ink] .handoff text[style*="paint-order"] { stroke: #10151d !important; }
+
+/* ---- Own-cadence hatch (Full-stack, neutral grey bars): light lines, label ≥ 5:1 on top of them */
+.behavior-pane[data-ink] #tl-pat-m2m line { stroke: rgba(255, 255, 255, .22); }
+
+/* ---- Processing flow: rows, gutters, headers, loop frames, notes, badges */
+.behavior-pane[data-ink] rect[fill="#F8F5F0" i] { fill: #161c26; }
+.behavior-pane[data-ink] rect[fill="#FBF3E4" i] { fill: #2a2416; }
+.behavior-pane[data-ink] rect[fill="#fff" i] { fill: #141a23; }
+.behavior-pane[data-ink] circle[fill="#3B3F4A" i] { fill: #3d5878; }
+.behavior-pane[data-ink] .handoff rect[opacity="0.2"] { opacity: .34; }
+.behavior-pane[data-ink] .handoff-layer:hover rect { opacity: .5; }
+.behavior-pane[data-ink] line[stroke="#D6CFC4" i] { stroke: #445163; }
+.behavior-pane[data-ink] [stroke="#2F6F68" i] { stroke: #5fd8cb; }
+.behavior-pane[data-ink] [stroke="#B7791F" i] { stroke: #f0b453; }
+.behavior-pane[data-ink] [stroke="#8A6D3B" i] { stroke: #d6b47a; }
+.behavior-pane[data-ink] [stroke="#6B6558" i] { stroke: #a9b6c8; }
+.behavior-pane[data-ink] [stroke="#9A927F" i] { stroke: #b3aa93; }
+.behavior-pane[data-ink] [stroke="#A8A091" i] { stroke: #6f8299; }
+.behavior-pane[data-ink] [fill="#E3EEEB" i] { fill: #173f44; }
+.behavior-pane[data-ink] [fill="#F6E3BF" i] { fill: #4a3a1c; }
+.behavior-pane[data-ink] [fill="#EFE5D2" i] { fill: #3e3526; }
+.behavior-pane[data-ink] [fill="#ECE8E1" i] { fill: #2c3440; }
+.behavior-pane[data-ink] [fill="#EEE8DD" i] { fill: #343b46; }
+.behavior-pane[data-ink] [fill="#E7ECF5" i] { fill: #1f2f47; }
+.behavior-pane[data-ink] rect[fill="#FFF6D6" i] { fill: #3b3419; }
+.behavior-pane[data-ink] [stroke="#E2CC7E" i] { stroke: #b59a45; }
+.behavior-pane[data-ink] .cad-chip { border-color: #6f8299; }
+.behavior-pane[data-ink] .cad-chip.on { background: #173f44; border-color: #5fd8cb; color: #9af5ea; }
+.behavior-pane[data-ink] .handoff-links { color: var(--text-2); }
+
+/* ---- Cadence: rate grid, table, basis chips */
+.behavior-pane[data-ink] line[stroke="#EFEAE2" i] { stroke: #252d38; }
+.behavior-pane[data-ink] .cad-table tbody tr:hover td { background: var(--hover-bg); }
+.behavior-pane[data-ink] :is(.basis.b-doc, .basis.b-trace) { background: #173f44; border-color: #358383; color: #9af5ea; }
+.behavior-pane[data-ink] .basis.b-frame { background: #1d2e47; border-color: #3b6895; color: #a9ccff; }
+.behavior-pane[data-ink] :is(.basis.b-window, .basis.b-borrowed) { border-color: var(--warn-line); }
