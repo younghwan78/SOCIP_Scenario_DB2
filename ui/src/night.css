@@ -141,6 +141,26 @@
   body[data-night] .status-toast-ok { border-left-color: var(--good-text); }
   body[data-night] .status-toast-error { border-left-color: var(--bad-text); }
   body[data-night] .status-toast-info { border-left-color: var(--info-text); }
+  /* The optional What-if review pane loads its own base styles when opened. */
+  body[data-night] .rv-shell {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  body[data-night] .rv-shell :is(aside, .rv-context, .rv-chart, .rv-metrics > div) {
+    background: var(--surface-soft);
+    border-color: var(--line);
+    color: var(--text-2);
+  }
+  body[data-night] .rv-shell :is(.rv-compose, article + article, .rv-chart td, .rv-chart th) { border-color: var(--line); }
+  body[data-night] .rv-shell :is(small, .rv-empty, .rv-log details) { color: var(--muted); }
+  body[data-night] .rv-shell :is(.rv-empty h3, .rv-author, .rv-compose .toolbar .btn) { color: var(--primary-strong); }
+  body[data-night] .rv-shell aside button[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary-strong); }
+  body[data-night] .rv-question { background: var(--info-soft); color: var(--text); }
+  body[data-night] .rv-alert { background: var(--warn-soft); color: var(--warn-text); }
+  body[data-night] .rv-bar svg { background: var(--line-soft); }
+  body[data-night] .rv-bar rect { fill: var(--primary); }
+  body[data-night] .rv-bar:nth-of-type(even) rect { fill: var(--info-text); }
   .app[data-night] .fg-resolution { --facet-ink: #86c4ff; }
   .app[data-night] .fg-fps { --facet-ink: #62efd1; }
   .app[data-night] .fg-stab { --facet-ink: #ffc361; }
