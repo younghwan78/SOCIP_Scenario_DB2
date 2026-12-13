@@ -145,7 +145,7 @@ export function SectionNav({ label = '이 화면' }: { label?: string }) {
       <span className="secnav-head">{label}</span>
       <div ref={chipsRef} className="secnav-chips">
         {cards.map((c, i) => (
-          <button key={i} type="button" className={`secnav-chip${c.folded ? ' folded' : ''}`} aria-current={i === cur ? 'location' : undefined}
+          <button key={i} type="button" data-target={c.el.dataset.card} className={`secnav-chip${c.folded ? ' folded' : ''}`} aria-current={i === cur ? 'location' : undefined}
             title={c.folded ? `${c.title}\n접힌 카드 — 누르면 펼쳐서 이동` : c.title} onClick={() => go(i)}>{c.label}</button>
         ))}
       </div>

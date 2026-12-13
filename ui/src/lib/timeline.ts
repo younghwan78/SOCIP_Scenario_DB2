@@ -178,21 +178,27 @@ export interface SliceStyle { fill: string; stroke: string; text: string; patter
 export function frameHue(frame: number): number { return FRAME_HUES[((frame % FRAME_HUES.length) + FRAME_HUES.length) % FRAME_HUES.length] }
 /** Own-cadence work in a full-stack trace when coloring by frame: it belongs to no frame. */
 export const INDEPENDENT_STYLE: SliceStyle = { fill: '#DCD7CF', stroke: '#8C8574', text: '#2B2F38', pattern: 'm2m' }
-export function frameSliceStyle(frame: number, group: string): SliceStyle {
+const DARK_LIGHTNESS: Partial<Record<SliceCat, number>> = { RT: 63, NRT: 73, OUT: 68 }
+export function frameSliceStyle(frame: number, group: string, dark = false): SliceStyle {
   if (group in LAYER_COLORS) {
     // full-stack: hue = frame; HW deep, software layers mid-tone (the layer is already the row group)
     const h = frameHue(frame)
     return group === 'HW'
-      ? { fill: `hsl(${h} 70% 48%)`, stroke: `hsl(${h} 60% 30%)`, text: '#FFFFFF', pattern: null }
+      ? { fill: `hsl(${h} 70% ${dark ? 64 : 48}%)`, stroke: `hsl(${h} 60% 30%)`, text: '#FFFFFF', pattern: null }
       : { fill: `hsl(${h} 62% 76%)`, stroke: `hsl(${h} 55% 38%)`, text: '#1F2430', pattern: null }
   }
   const cat = sliceCat(group)
   const h = frameHue(frame)
+  // Keep the frame hue even on short software slices. The gold dash also
+  // distinguishes them from HW lanes with similar lightness.
+  if (dark && group === 'SW') {
+    return { fill: `hsl(${h} 95% 72%)`, stroke: '#ffca57', text: '#071323', pattern: 'sw', dash: '3 2' }
+  }
   const sh = SHADE[cat]
   return {
-    fill: `hsl(${h} ${sh.s}% ${sh.l}%)`,
+    fill: `hsl(${h} ${sh.s}% ${dark ? DARK_LIGHTNESS[cat] ?? sh.l : sh.l}%)`,
     stroke: cat === 'SW' ? `hsl(${h} 55% 42%)` : `hsl(${h} 45% 34% / 0.55)`,
-    text: sh.text,
+    text: dark ? '#071323' : sh.text,
     pattern: cat === 'M2M' ? 'm2m' : cat === 'SW' ? 'sw' : null,
     dash: cat === 'SW' ? '3 2' : undefined,
   }

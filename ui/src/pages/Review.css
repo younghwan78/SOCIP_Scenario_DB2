@@ -1,0 +1,65 @@
+.review-context {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; grid-column: 1 / -1;
+  padding: 10px 14px; background: #f0f8f7; color: #284854; border-left: 3px solid #148780;
+  border-radius: 5px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.review-context > b { color: #075e60; }
+.review-context summary { cursor: pointer; color: #075e60; font-weight: 600; }
+.review-context details[open] { flex-basis: 100%; }
+.review-context details[open] summary { margin-bottom: 4px; }
+.fleet-target, .basis-link {
+  background: none; border: 0; color: #08635e; cursor: pointer; font: inherit; padding: 0;
+  text-align: left; text-decoration: underline; text-decoration-color: #76ada7; text-underline-offset: 2px;
+}
+.basis-link { vertical-align: baseline; line-height: inherit; }
+.err .basis-link { color: inherit; text-decoration-color: currentColor; }
+.fleet-target { font-family: var(--mono); }
+.dvfs-values :is(th,td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+@media print { .review-context .btn { display: none; } }
+
+
+/* The sticky navigation uses the same background as the surrounding review screen. */
+.app[data-surface=review] .secnav {
+  background: #f3f6f9;
+  box-shadow: -24px 0 0 #f3f6f9, 24px 0 0 #f3f6f9;
+  border-color: #d7e1ea;
+}
+.app[data-surface=review] .secnav-chip, .app[data-surface=review] .secnav-all {
+  border-color: #d4dee8; color: #3e5268; border-radius: 6px;
+}
+.app[data-surface=review] .secnav-chip[aria-current] {
+  background: #def2ef; color: #095853; border-color: #93c9c3;
+}
+.app[data-surface=review] .secnav-chip:hover { border-color: #198681; }
+.app[data-surface=review] .tb-card-head { border-bottom-color: #e2e9ef; }
+.app[data-surface=review] .tb-card-head h2 {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.4;
+}
+.app[data-surface=review] .tb-kpi { font-variant-numeric: tabular-nums; }
+.app[data-surface=review] .tb-kpi > .faint:first-child { color: #465c73; }
+.app[data-surface=review] .tb-card .tb-mini-table th { background: #f4f7fa; color: #384f65; }
+.app[data-surface=review] .tb-mini-table td.mono { font-variant-numeric: tabular-nums; }
+.app[data-surface=review] .dt-tools .btn, .app[data-surface=review] .review-context .btn.sm {
+  min-height: 26px; padding: 3px 8px;
+}
+@container (min-width: 1090px) {
+  .tb-kpis[aria-label="예측 정확도 요약"] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@container (min-width: 680px) and (max-width: 1089px) {
+  .tb-kpis[aria-label="예측 정확도 요약"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.risk-data :is(th,td):not(:nth-child(2), :nth-child(7), :nth-child(8)) { white-space: nowrap; }
+.risk-data td:nth-child(2) { min-width: 136px; overflow-wrap: anywhere; }
+.risk-data .risk-list .rk { word-break: keep-all; }
+.report-actions, .report-exports {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.report-actions .btn { white-space: nowrap; }
+.report-actions .report-title { font-size: var(--fs-body); overflow-wrap: anywhere; }
+.report-exports { margin-left: auto; }
+.report-recovery {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 32px 12px; flex-direction: column; font-size: var(--fs-body);
+}
+.report-recovery span { color: #4a6076; }
+.rpt-view .rpt-frame[hidden] { display: none; }

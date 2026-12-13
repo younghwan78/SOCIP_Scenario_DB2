@@ -42,6 +42,23 @@
   --faint: #8A8274;
   --sd-group: #8A8274;
   --accent: initial;
+  --surface-soft: #FBFAF7;
+  --line: #DED8CF;
+  --muted: #6B6558;
+  --primary: #2F6F68;
+  --text-2: #3B3F4A;
+  --primary-strong: #174D47;
+  --otf: #2563EB;
+  --m2m: #F97316;
+  --control: #A16207;
+  --ip-fill: #FED7AA;
+  --ip-line: #F97316;
+  --ip-text: #7C2D12;
+  --buf-fill: #CCFBF1;
+  --buf-line: #0F766E;
+  --buf-text: #064E3B;
+  --ext-fill: #E2E8F0;
+  --ext-line: #475569;
 }
 
 /* ---- Weak text without opacity ---------------------------------------------------- */

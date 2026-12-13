@@ -2,16 +2,18 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { BoxStats } from '../lib/cadence'
 import { deltaRow, useTip, type TipRow } from './ChartTip'
 
-export function useWidth<T extends HTMLElement>(fallback = 600): [React.RefObject<T>, number] {
+export function useWidth<T extends HTMLElement>(fallback = 600, hold?: React.RefObject<boolean>): [React.RefObject<T>, number] {
   const ref = useRef<T>(null)
   const [w, setW] = useState(fallback)
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.floor(e.contentRect.width))))
+    const ro = new ResizeObserver(([e]) => {
+      if (!hold?.current) setW(Math.max(260, Math.floor(e.contentRect.width)))
+    })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [hold])
   return [ref, w]
 }
 

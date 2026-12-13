@@ -1,3 +1,4 @@
+import './Review.css'
 import { useEffect, useRef, useState } from 'react'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
@@ -6,7 +7,7 @@ import { archApi, type ReportMeta } from '../lib/archExplore'
 import { reportsForProject } from '../lib/provenance'
 import { RiskRegisterCard } from '../components/RiskRegister'
 import { latestProjectReports } from '../lib/reportPortfolio'
-import { ReportList, toStaleState } from '../components/ReportList'
+import { ReportList, reportTime, toStaleState } from '../components/ReportList'
 import { ReportToc, frameDocument, readSections } from '../components/ReportToc'
 import { stripCommonPrefix } from '../lib/idLabels'
 import { pressRow } from '../lib/pressable'
@@ -34,6 +35,7 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
   // RPT-01: the project report (current predictions across runs) opens first; run snapshots stay selectable
   const id = ctx.params.report ?? (mine.find((r) => r.scope === 'project') ?? mine[0])?.id
   const cur = reports?.find((r) => r.id === id)
+  const canRegenerate = cur?.scope === 'project' ? !!cur.project_ref : !!cur?.run_ids[0]
   const stale = useAsync(() => (id ? archApi.reportStale(id) : Promise.resolve(null)), [id, tick])
   const [msg, setMsg] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -46,9 +48,12 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
   const [review, setReview] = useState<{ reviewer: string; note: string; acknowledge_gaps?: boolean } | null>(null)
   const [showStale, setShowStale] = useState(false)
   const [showSnap, setShowSnap] = useState(false) // R-3 · R-4: loads the snapshot only when opened
+  const [frameAttempt, setFrameAttempt] = useState(0)
+  const [failedFrame, setFailedFrame] = useState<string>()
+  const frameFailed = !!cur && cur.id === failedFrame
   const frame = useRef<HTMLIFrameElement>(null)
   const [frameDoc, setFrameDoc] = useState<Document | null>(null)   // R-1: the loaded report, for its table of contents
-  useEffect(() => { setReview(null); setMsg(undefined); setShowStale(false); setFrameDoc(null) }, [id]) // a review draft belongs to one report
+  useEffect(() => { setReview(null); setMsg(undefined); setShowStale(false); setFrameDoc(null); setFailedFrame(undefined) }, [id]) // a review draft belongs to one report
   const publish = async (r: ReportMeta) => {
     if (r.status === 'draft' && !review) { setReview({ reviewer: '', note: '' }); return }
     try {
@@ -90,10 +95,10 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       {(mine.length > 0 || others.length > 0) && <ReportList mine={mine} others={others} currentId={id} tick={tick}
         currentStale={stale.data ? toStaleState(stale.data) : stale.error ? null : undefined}
         onPick={(rid) => ctx.navigate(undefined, { report: rid }, true)} />}
-      <div className="toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
+      <div className="toolbar report-actions">
         <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>보고서</span>
-        {cur ? <b style={{ fontSize: 'var(--fs-body)' }}>{cur.title}</b> : <span className="faint" style={{ fontSize: 'var(--fs-body)' }}>{mine.length ? '목록에서 선택' : '이 과제의 보고서 없음'}</span>}
-        {ctx.project && <button className="btn primary" disabled={busy} onClick={() => created(archApi.createProjectReport(ctx.project))}
+        {cur ? <b className="report-title">{cur.title}</b> : <span className="faint" style={{ fontSize: 'var(--fs-body)' }}>{mine.length ? '목록에서 선택' : '이 과제의 보고서 없음'}</span>}
+        {ctx.project && <button className={cur ? "btn" : "btn primary"} disabled={busy} onClick={() => created(archApi.createProjectReport(ctx.project))}
           title="과제의 현재 등록 예측 전체(여러 run) + 실측 · 전과제 기준 · 발열 대응 · 모델 신뢰도로 보고서 생성, risk register 갱신">{busy ? '생성 중…' : '과제 보고서 생성'}</button>}
         {cur && <>
           <span className={`badge ${cur.status === 'published' ? 'v-ok' : 'v-warn'}`}>{cur.status}</span>
@@ -104,14 +109,22 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
           <span className="grow" />
           {msg && <span className="err" style={{ margin: 0 }}>{msg}</span>}
           {!review && <button className="btn" onClick={() => publish(cur)}>{cur.status === 'draft' ? '게시 (검토 기록)…' : 'draft로'}</button>}
-          <button className="btn" disabled={busy} onClick={() => regenerate(cur)} title={cur.scope === 'project' ? '과제의 현재 예측으로 새 snapshot 생성 (risk register 갱신)' : '같은 run과 해당 run에서 등록한 현재 예측으로 새 snapshot 생성'}>재생성</button>
+          <button className="btn" disabled={busy || !canRegenerate} onClick={() => regenerate(cur)} title={cur.scope === 'project' ? '과제의 현재 예측으로 새 snapshot 생성 (risk register 갱신)' : '같은 run과 해당 run에서 등록한 현재 예측으로 새 snapshot 생성'}>재생성</button>
+          <button className="btn" aria-pressed={showSnap} onClick={() => setShowSnap((v) => !v)}>variant 표 · 보고서 비교</button>
+          <div className="report-exports" role="group" aria-label="저장본 내보내기">
           <a className="btn" href={archApi.reportXlsxUrl(cur.id)} title="보고서 표를 sheet별로 (수치 원본)">XLSX</a>
           <a className="btn" href={archApi.reportPackageUrl(cur.id)} title="고정 본문 + cover(검토 상태·검토자·이력) + manifest(입력 hash·measurement ID·생략 건수) — 오프라인 보관용">검토본 ZIP</a>
-          <button className="btn" aria-pressed={showSnap} onClick={() => setShowSnap((v) => !v)}>variant 표 · 보고서 비교</button>
-          <button className="btn" onClick={printPdf} title="인쇄 대화상자에서 'PDF로 저장' 선택 · A4 가로">PDF</button>
+          <button className="btn" disabled={frameFailed} onClick={printPdf} title="인쇄 대화상자에서 'PDF로 저장' 선택 · A4 가로">PDF</button>
           <a className="btn primary" href={archApi.reportHtmlUrl(cur.id)} target="_blank" rel="noreferrer">HTML 열기 / 저장</a>
+          </div>
         </>}
       </div>
+      {cur && <div className="review-context" role="status">
+        <b>저장본 · {reportTime(cur)}</b>
+        {stale.error ? <button className="btn" onClick={stale.retry}>현재 예측 비교 다시 시도</button>
+          : <span>{stale.loading ? '현재 예측과 비교 중…' : !stale.data ? '비교 미확인' : stale.data.stale ? '저장 후 예측 변경' : '현재 예측과 일치'}</span>}
+        <span>{canRegenerate ? '재생성하면 기존 보고서를 유지하고 새 저장본을 만듭니다.' : '연결된 과제 또는 실행 기록이 없어 재생성할 수 없습니다.'}</span>
+      </div>}
       {cur && showStale && stale.data && (stale.data.stale || (stale.data.old_engine?.length ?? 0) > 0) && <div className="lib-note warn">
         {stale.data.changed.length > 0 && <div>보고서 이후 바뀐 예측: {stale.data.changed.slice(0, 12).map((c, _i, shown) => `${stripCommonPrefix(shown.map((x) => x.variant_id))(c.variant_id)}${c.snapshot ? '' : ' (신규 등록)'}${c.current ? '' : ' (등록 해제)'}`).join(', ')}{stale.data.changed.length > 12 ? ` 외 ${stale.data.changed.length - 12}` : ''} — “재생성”으로 새 snapshot을 만드세요.</div>}
         {(stale.data.old_engine?.length ?? 0) > 0 && <div>이전 engine 예측 {stale.data.old_engine!.length}건 ({[...new Set(stale.data.old_engine!.map((o) => o.engine_rev))].join(', ')} → {stale.data.engine_rev}) — 조합 탐색 · 재등록 후 재생성해야 현재 계산 방식이 반영됩니다.</div>}
@@ -138,9 +151,21 @@ export function ReportsPage({ ctx }: { ctx: Ctx }) {
       {cur && <div className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{cur.id} · <span title={cur.run_ids.join('\n')}>run {cur.run_ids.length > 1 ? `${cur.run_ids.length}개` : cur.run_ids[0]}</span> · DVFS {cur.dvfs_table_ref ?? '—'} · {cur.engine_rev} · sha256 {cur.html_sha256.slice(0, 12)} · snapshot 고정 (예측이 바뀌어도 보고서 수치 불변)</div>}
       {cur && showSnap && <ReportSnapshotPanel report={cur} reports={reports ?? []} ctx={ctx} />}
       {cur && <section className={`panel rpt-view${withToc ? ' with-toc' : ''}`}>
+        {frameFailed && <div className="report-recovery" role="status">
+          <b>저장된 보고서 본문을 불러오지 못했습니다.</b>
+          <span>목록과 저장 정보는 계속 확인할 수 있습니다.</span>
+          <button className="btn" onClick={() => { setFailedFrame(undefined); setFrameAttempt((n) => n + 1) }}>본문 다시 시도</button>
+        </div>}
         <ReportToc doc={frameDoc} />
-        <iframe ref={frame} key={cur.id} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)}
-          onLoad={() => setFrameDoc(frameDocument(frame.current))} />
+        <iframe ref={frame} key={cur.id + '/' + frameAttempt} hidden={frameFailed} className="rpt-frame" title={cur.title} src={archApi.reportHtmlUrl(cur.id)}
+          onLoad={(event) => {
+            const doc = frameDocument(event.currentTarget)
+            // API errors can arrive as a JSON document inside a successfully loaded iframe.
+            // Cross-origin HTML may be readable by the user even if we cannot inspect its DOM.
+            const invalid = !!doc && (doc.contentType.includes('json') || doc.contentType === 'text/plain')
+            setFailedFrame(invalid ? cur.id : undefined)
+            setFrameDoc(invalid ? null : doc)
+          }} />
       </section>}
     </div>
   )

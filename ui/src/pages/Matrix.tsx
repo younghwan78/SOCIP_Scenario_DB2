@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import './Selection.css'
+import { useListVisit, useListScroll, useVisitState } from '../lib/listVisit'
+import { useMemo } from 'react'
 import { usePref } from '../components/Layout'
 import type { Ctx } from '../App'
 import { ExperimentEntry } from '../components/CandidateReview'
@@ -31,10 +33,11 @@ const COLS = ['Res · fps', 'Mode · Format', 'Output · HDR', 'Stab', 'Camera',
 
 export function MatrixPage({ ctx }: { ctx: Ctx }) {
   const q = useAsync(() => api.matrix(ctx.project || undefined), [ctx.project])
-  const [open, setOpen] = useState<Set<string>>(() => new Set(ctx.catalog.filter((c) => ['uc-cam-recording', 'uc-cam-preview', 'uc-cam-capture'].includes(canonicalOf(c))).map((c) => c.scenario_id)))
-  const [search, setSearch] = useState('')
-  const [load, setLoad] = useState('')
-  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const visit = useListVisit('matrix:' + ctx.project)
+  const [open, setOpen] = useVisitState<Set<string>>(visit, 'open', () => new Set(ctx.catalog.filter((c) => ['uc-cam-recording', 'uc-cam-preview', 'uc-cam-capture'].includes(canonicalOf(c))).map((c) => c.scenario_id)))
+  const [search, setSearch] = useVisitState(visit, 'search', '')
+  const [load, setLoad] = useVisitState(visit, 'load', '')
+  const [picked, setPicked] = useVisitState<Set<string>>(visit, 'picked', new Set())
   const [grouped, setGrouped] = usePref('matrix.grouped', true)
   const [showPred, setShowPred] = usePref('matrix.pred', true)
   const scenIds = useMemo(() => [...new Set((q.data?.items ?? []).map((r) => r.scenario_id))].sort(), [q.data])
@@ -63,8 +66,11 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
       .sort((a, b) => Number(!a[0].includes('camera')) - Number(!b[0].includes('camera')))
   }, [q.data, ctx.catalog])
 
-  const [provFilter, setProvFilter] = useState('')
-  const match = (r: VariantRow) => (!load || r.severity === load) && (!provFilter || !predQ.data || provenanceText(predOf(r)).text.replace(/ \d+$/, '') === provFilter) && (!search || search.toLowerCase().split(/\s+/).every((t) => `${r.variant_id} ${Object.values(r.design_conditions).join(' ')}`.toLowerCase().includes(t)))
+  const [provFilter, setProvFilter] = useVisitState(visit, 'provFilter', '')
+  const scroll = useListScroll(visit, !!q.data && (!showPred || !predQ.loading))
+  const filtering = !!(search || load || (showPred && provFilter))
+  const clearFilters = () => { setSearch(''); setLoad(''); setProvFilter('') }
+  const match = (r: VariantRow) => (!load || r.severity === load) && (!showPred || !provFilter || !predQ.data || provenanceText(predOf(r)).text.replace(/ \d+$/, '') === provFilter) && (!search || search.toLowerCase().split(/\s+/).every((t) => `${r.variant_id} ${Object.values(r.design_conditions).join(' ')}`.toLowerCase().includes(t)))
   const provCount: Record<string, number> = {}
   if (predQ.data) for (const r of q.data?.items ?? []) { const t = provenanceText(predOf(r)).text.replace(/ \d+$/, ''); provCount[t] = (provCount[t] ?? 0) + 1 }
   const provSummary = `전체 ${q.data?.items.length ?? 0} = 등록 ${(provCount['입력 변경'] ?? 0) + (provCount['예측만'] ?? 0) + (provCount['실측'] ?? 0)} (실측 ${provCount['실측'] ?? 0} · 입력 변경 ${provCount['입력 변경'] ?? 0}) + 미등록 ${provCount['미등록'] ?? 0}`
@@ -92,7 +98,7 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
     ...(hasLever ? [leverColumn<VariantRow>((r) => r.memory_levers ?? null, (r) => { const ref = refs.get(r.scenario_id); return !ref || r.variant_id === ref.id ? undefined : rowsOf(r.scenario_id).find((x) => x.variant_id === ref.id)?.memory_levers ?? null })] : []),
     { key: 'load', label: 'Load', width: 84, firstDir: -1, sort: (r) => (r.severity ? SEVERITY_RANK[r.severity] ?? 0 : null), render: (r) => r.severity && <span className={`badge load-${r.severity}`}>{r.severity}</span> },
     ...(showPred ? [
-      { key: 'pred_mw', label: '등록 mW', width: 90, firstDir: -1, sort: (r) => predOf(r)?.row?.power.total_mw ?? null,
+      { key: 'pred_mw', align: 'right', label: '등록 mW', width: 90, firstDir: -1, sort: (r) => predOf(r)?.row?.power.total_mw ?? null,
         title: (r) => { const p = predOf(r)?.row; return p ? `CPU ${fmt(p.power.cpu_mw, 0)} · IP ${fmt(p.power.hw_mw, 0)} · BW ${fmt(p.power.bw_mw, 0)} mW · ${p.case_key}` : '' },
         render: (r) => { const p = predOf(r)?.row; return p ? <span className="mono">{fmt(p.power.total_mw, 0)}</span> : <span className="faint">—</span> } },
       { key: 'pred_verdict', label: '판정', width: 78, sort: (r) => predOf(r)?.row?.verdict ?? null,
@@ -106,14 +112,14 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
   const flatCols: Column<VariantRow>[] = [columns[0], { key: 'scenario', label: 'Scenario', width: 170, sort: (r) => r.scenario_name ?? r.scenario_id, title: (r) => r.scenario_id, render: (r) => r.scenario_name ?? r.scenario_id }, ...columns.slice(1)]
   const tableGroups: RowGroup<VariantRow>[] = groups.map(([sid, rows]) => {
     const shown = rows.filter(match)
-    const isOpen = open.has(sid) || !!search || !!load || !!provFilter
+    const isOpen = open.has(sid) || filtering
     const name = rows[0]?.scenario_name ?? sid
     return { id: sid, open: isOpen, onToggle: () => toggle(sid), rows: shown, header: (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-        <span className="faint" style={{ width: 12 }}>{isOpen ? '▾' : '▸'}</span><b>{name}</b> <span className="cnt">({rows.length})</span>
-        <span className="mono faint t-caption">{sid}</span>
+        <span className="faint" style={{ width: 12 }}>{isOpen ? '▾' : '▸'}</span><b>{name}</b>
+        <span className="mono faint t-caption">{shown.length} / {rows.length}</span>
         <span className="muted" style={{ fontSize: 'var(--fs-caption)', whiteSpace: 'normal' }}>{scenarioPurpose(sid).slice(0, 70)}{scenarioPurpose(sid).length > 70 ? '…' : ''}</span>
-        {(search || load) && <span className="muted" style={{ fontSize: 'var(--fs-caption)' }}>· {shown.length} 일치</span>}
+        <span className="sr-only">{sid}</span>
       </span>) }
   })
 
@@ -121,10 +127,11 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
     <PageLayout id="matrix" top={
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <h2 style={{ margin: 0, fontSize: 'var(--fs-title)' }}>전체 Variant Matrix</h2>
-        <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>{groups.length} scenarios · {total} variants · scenario별 묶음, 공통 열 기준</span>
+        <span className="match-count" role="status">Scenario {groups.length} · {flatRows.length} / {total}개 일치</span>
+        {filtering && <button className="btn sm" onClick={clearFilters}>필터 해제</button>}
         {showPred && predQ.data && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{provSummary}</span>}
         <span className="grow" />
-        <span className="input" style={{ width: 240 }}><Icon name="search" size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="variant, 조건 검색" aria-label="검색" /></span>
+        <span className="input variant-filter"><Icon name="search" size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Variant · 조건 검색" aria-label="Variant 검색" /></span>
         <select value={load} onChange={(e) => setLoad(e.target.value)} aria-label="Load">
           <option value="">Load: 전체</option>{['light', 'medium', 'heavy', 'critical'].map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
@@ -133,7 +140,7 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
           <button className={!grouped ? 'on' : ''} onClick={() => setGrouped(false)} title="전체 variant를 한 표로 · 정렬이 전체에 적용">전체 한 표</button>
         </div>
         <label className="faint" style={{ fontSize: 'var(--fs-caption)', display: 'inline-flex', gap: 4, alignItems: 'center' }} title="등록 예측 power · timing 판정 · 근거(실측 / 예측만 / 입력 변경 / 미등록)">
-          <input type="checkbox" checked={showPred} onChange={(e) => setShowPred(e.target.checked)} />예측 열</label>
+          <input type="checkbox" checked={showPred} onChange={(e) => { setShowPred(e.target.checked); setProvFilter('') }} />예측 열</label>
         {showPred && predQ.data && <select value={provFilter} onChange={(e) => setProvFilter(e.target.value)} aria-label="근거 filter" title={provSummary}>
           <option value="">근거: 전체</option>{['미등록', '입력 변경', '예측만', '실측'].map((x) => <option key={x} value={x}>{x} ({provCount[x] ?? 0})</option>)}
         </select>}
@@ -141,17 +148,18 @@ export function MatrixPage({ ctx }: { ctx: Ctx }) {
         <button className="btn" onClick={() => setOpen(new Set())}>모두 접기</button></>}
       </div>} main={<>
       {q.error && <ErrorState error={q.error} retry={q.retry} />}
-      <div className="panel table-scroll" style={{ flexGrow: 1 }}>
-        {grouped ? <DataTable id="matrix" columns={columns} groups={tableGroups.filter((g) => g.rows.length || (!search && !load && !provFilter))} rowKey={(r) => `${r.scenario_id}::${r.variant_id}`}
+      <div ref={scroll} className="panel table-scroll" style={{ flexGrow: 1 }}>
+        {grouped ? <DataTable visit={visit} id="matrix" columns={columns} groups={tableGroups.filter((g) => g.rows.length || !filtering)} rowKey={(r) => `${r.scenario_id}::${r.variant_id}`}
           rowClass={(r) => (r.variant_id === refs.get(r.scenario_id)?.id ? 'sel' : '')} pinTop={(r) => r.variant_id === refs.get(r.scenario_id)?.id} />
-          : <DataTable id="matrix.flat" columns={flatCols} rows={flatRows} rowKey={(r) => `${r.scenario_id}::${r.variant_id}`}
+          : <DataTable visit={visit} id="matrix.flat" columns={flatCols} rows={flatRows} rowKey={(r) => `${r.scenario_id}::${r.variant_id}`}
             rowClass={(r) => (r.variant_id === refs.get(r.scenario_id)?.id ? 'sel' : '')} />}
+        {q.data && !flatRows.length && <div className="empty">{filtering ? <>조건에 맞는 Variant가 없습니다. <button className="btn" onClick={clearFilters}>필터 해제</button></> : '등록된 Variant가 없습니다.'}</div>}
         {q.loading && <Busy label="전체 Matrix 불러오는 중" skeleton="table" />}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 'var(--fs-caption)', flexShrink: 0 }} className="muted">
-        <span>{grouped ? '헤더 클릭 = 각 scenario 그룹 안에서 정렬 (전체 정렬은 “전체 한 표”)' : '헤더 클릭 = 전체 정렬'} · 헤더 경계 drag = 폭 · 노란 셀 = scenario 안 대표 variant(음영 행)와 다른 값 · — = 해당 없음/미등록 · 열은 scenario 공통 축으로 정규화</span>
+      <div className="matrix-footer">
+        <span className="selection-help">{grouped ? 'Scenario 안에서 정렬' : '전체 정렬'} · 노란 셀은 대표 Variant와 다른 값입니다. —는 해당 없음 또는 미등록입니다.</span>
         <span className="grow" />
-        {picked.size > 0 && pickedScenarios.size > 1 && <span>scenario {pickedScenarios.size}개에 걸친 비교</span>}
+        {picked.size > 0 && <button className="selection-count" onClick={() => setPicked(new Set())}>Scenario {pickedScenarios.size}개 · 선택 해제 ×</button>}
         <button className="btn primary" disabled={picked.size < 2}
           onClick={() => ctx.navigate('compare', { items: formatItems([...picked].map((k) => { const [scenario, variant] = k.split('::'); return { scenario, variant } })), variants: undefined })}>선택 {picked.size}개 비교</button>
       </div>

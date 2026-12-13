@@ -51,6 +51,7 @@ export function pickProfile(profiles: SimProfile[], param: string | undefined, b
 }
 
 export interface SimProfileSel {
+  retry: () => void
   profiles: SimProfile[]; ref: string | null; ready: boolean; error: string | undefined
   /** the 과제's active 예측 기준 (null = none yet) */
   basis: ModelBasis | null
@@ -70,5 +71,5 @@ export function useSimProfiles(project: string, param: string | undefined): SimP
     try { ref = pickProfile(profiles, param, basis) } catch (e) { error = e instanceof Error ? e.message : String(e) }
   }
   const followsBasis = !!basis && (!param || param === FOLLOW_BASIS || (param === basis.config_profile_ref))
-  return { profiles, ref, ready: !loading && !error, error, basis, followsBasis }
+  return { profiles, ref, ready: !loading && !error, error, basis, followsBasis, retry: () => { q.retry(); bq.retry() } }
 }

@@ -1,0 +1,202 @@
+/* Screen-only palette. Portal dialogs share the shell theme. The four specialised
+   canvases keep their own palettes, including when the user pins a light diagram. */
+@media screen {
+  /* A detail popover may be opened from inside a deliberately light diagram. */
+  body[data-night], body[data-night] .verdict-pop {
+    --bg: #080f1d;
+    --on-primary: #082831;
+    --surface: #101b2b;
+    --surface-soft: #142236;
+    --surface-2: #19283d;
+    --text: #edf4ff;
+    --text-2: #d4e1f2;
+    --muted: #b3c6dc;
+    --faint: #a2b6ce;
+    --disabled: #8a9cb0;
+    --line: #334961;
+    --line-soft: #26384e;
+    --primary: #66e1d6;
+    --primary-strong: #8ef3eb;
+    --primary-soft: #143944;
+    --primary-line: #358383;
+    --hover-bg: #1b3046;
+    --hover-line: #45738b;
+    --active-bg: #153f4e;
+    --focus: #74f2e6;
+    --good-text: #75e7ba;
+    --good-soft: #103c35;
+    --good-line: #2a7561;
+    --warn-text: #ffce84;
+    --warn-soft: #3a2c18;
+    --warn-line: #926536;
+    --bad-text: #ffaaa4;
+    --bad-soft: #44242b;
+    --bad-line: #9f4e58;
+    --info-text: #96ccff;
+    --info-soft: #173653;
+    --info-line: #3b6895;
+    --del-soft: var(--bad-soft);
+    --del-text: var(--bad-text);
+    --add-soft: var(--info-soft);
+    --add-text: var(--info-text);
+    color-scheme: dark;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .app[data-night] :is(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home) {
+    color-scheme: light;
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface-soft: #FBFAF7;
+    --surface-2: #FAF8F4;
+    --line: #DED8CF;
+    --line-soft: #EFEAE2;
+    --text: #1F2430;
+    --text-2: #3B3F4A;
+    --muted: #6B6558;
+    --disabled: #A39B8D;
+    --primary: #2F6F68;
+    --primary-strong: #174D47;
+    --primary-soft: #E3EEEB;
+    --primary-line: #9CC3BA;
+    --warn-soft: #FCEFD6;
+    --warn-text: #7A4B12;
+    --bad-text: #B42318;
+    --bad-soft: #FBEAE7;
+    --good-text: #1E6B3A;
+    --good-soft: #E1F1E6;
+    --add-soft: #E2ECF8;
+    --add-text: #1E3A8A;
+    --del-soft: #F8E1DE;
+    --del-text: #7F1D1D;
+  }
+  .app[data-night] :is(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"]) { color: var(--text); }
+  .app[data-night] .home { color-scheme: dark; }
+  body[data-night] :is(.app .main > :is(.pl, .page), .app .main):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: var(--bg); }
+  body[data-night] :is(.app .topbar):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: #0b1423; border-color: var(--line); color: var(--text); }
+  body[data-night] :is(.app .topbar .crumbs, .app .topbar .crumbs > a, .app .topbar .crumbs .sep):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--muted); }
+  body[data-night] :is(.app .topbar :is(.find-btn, .find-btn .kbd, .proj-select select, .seg, .btn.appearance),
+    .dialog, .dialog-head, .dialog-foot, .app .main .panel, .app .tb-card-head):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) {
+      color: var(--text); border-color: var(--line); background-color: var(--surface);
+    }
+  body[data-night] :is(.app .topbar .find-btn:hover, .app .topbar .btn.appearance:hover):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: var(--hover-bg); }
+  body[data-night] :is(.app .panel, .app .tb-card-head, .app .tb-tile):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { box-shadow: none; }
+  body[data-night] :is(.app .topbar .crumb-variant, .app .topbar .pipeline-wide, .app .topbar .seg a.on, .seg .on,
+    .app .match-count, .app .selection-count:enabled, .app .secnav-chip[aria-current], .app .scn-item.sel,
+    .app .table-scroll table.grid.dt thead th:is(.sorted,.ref-col),
+    .app table.grid tr:is(.sel,.selected,.pin-sticky) td, .app .table-x tr.selected > td:not(:where(.clk-heat)),
+    .app .tpill.on, .app .facet.on:not(:where(.explorer .facet-group *)), .app .review-context):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) {
+      color: var(--primary-strong); background: var(--primary-soft); border-color: var(--primary-line);
+    }
+  body[data-night] :is(.app :is(.topbar .next-step, .btn.primary), .dialog .btn.primary):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) {
+      background: #0b706e; border-color: #248887; color: white;
+    }
+  body[data-night] :is(.app .btn.primary:hover, .dialog .btn.primary:hover):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: #0d7875; }
+  body[data-night] :is(.app .topbar .pipeline-wide[aria-pressed=true]):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: #15545b; color: white; }
+  body[data-night] :is(:is(.app,.dialog) :is(.seg, .facet-box, .grp-chip, .chip, .scn-item:hover, .btn:not(.primary):hover, .tpill:hover),
+    .app .table-scroll table.grid.dt thead th, .app table.grid tr.clickable:hover td,
+    .app table.grid tr.group-row td, .app .selection-count:disabled, .app .explorer .footer-bar):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) {
+      background: var(--surface-2); border-color: var(--line); color: var(--text-2);
+    }
+  body[data-night] :is(.app .seg :is(button,a):not(.on), .dialog .seg button:not(.on)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--muted); }
+  body[data-night] :is(.app .seg :is(button,a):hover, .dialog .seg button:hover):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: #20425a; color: var(--text); }
+  body[data-night] :is(.app .tpill.cat:not(.on), .app .facet:not(.on), .app .secnav-chip:not([aria-current]), .app .secnav-all,
+    .app .cs-card, .app .cs-head, .app .cad-card, .app .cmp-insight, .app .help-panel, .app .help-panel code,
+    .app .tb-mini-table th, .app .cs-table :is(td,th):first-child, .app .cs-table tr.cs-grp td, .app .focus,
+    .app .grp-chip.off, .app .tpill:not(.cat,.on)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) {
+      background: var(--surface); border-color: var(--line); color: var(--text-2);
+    }
+  body[data-night] :is(.app .tpill.cat svg):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: color-mix(in srgb, var(--cat) 55%, white); }
+  body[data-night] :is(.app .tpill.cat.on):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { border-color: var(--primary-line); }
+  body[data-night] :is(.app .variant-link, .app .basis-link, .app .fleet-target, .app .review-context b,
+    .app .review-context summary, .app .link-btn):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--primary); }
+  body[data-night] :is(:is(.app,.dialog) :is(.muted,.faint,.selection-help,.reference-choice,.report-recovery span,.scn-item,.cs-head)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--muted); }
+  body[data-night] :is(.app .secnav):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { background: var(--bg); box-shadow: -24px 0 0 var(--bg), 24px 0 0 var(--bg); border-color: var(--line); }
+  body[data-night] :is(:is(.app,.dialog) :is(select,input,textarea)):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color-scheme: dark; color: var(--text); border-color: var(--line); }
+  body[data-night] :is(.app .err, .app .v-fail, .app .t-bad.cs-chip):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--bad-text); background: var(--bad-soft); }
+  body[data-night] :is(.app .issue, .app .src-assumed, .app .src-synthetic):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--warn-text); background: var(--warn-soft); }
+  body[data-night] :is(.app .badge.src-calculated, .app .chip.mode-info):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { color: var(--info-text); background: var(--info-soft); }
+  body[data-night] :is(.app .tb-card svg text:is([fill="#4A4F5A" i],[fill="#1F2430" i],[fill="#6B6558" i],[fill="#2B2F38" i])):not(:where(.workspace, .ipv-page, .behavior-pane, section.tb-card[aria-label^="④"], .home, .sidebar, .hx-detail) *) { fill: var(--text-2); }
+  /* OPP cells have their own fixed ramp in either theme. */
+  .app[data-night] .clk-heat { color: #081525; }
+  /* Non-diagram lists, cards and comparison charts. */
+  .app[data-night] .main .tb-kpi > .faint:first-child,
+  .app[data-night] :is(.rb-strat-head, .wi-pal-label, .wi-baseline span, .pl-top .legend-item, .page .legend-item, .legend-row, .clk-table tr.clk-group td, .t-caption.mono):not(:where(.workspace, .behavior-pane, .ipv-page, section.tb-card[aria-label^="④"]) *) { color: var(--muted); }
+  body[data-night] :is(.verdict-pop, .ctip, .hint-pop, .dt-cols-menu, .card-export-menu, .dialog, .status-toast, .admission-wait) {
+    box-shadow: 0 12px 34px #0108148c;
+    border-color: #465f7b;
+  }
+  body[data-night] .verdict-pop {
+    color: var(--text-2);
+    background: var(--surface);
+    white-space: normal;
+    text-align: left;
+  }
+  body[data-night] .verdict-pop .vp-head { background: var(--surface-2); }
+  body[data-night] .verdict-pop .bd-sec h4 { color: var(--primary); }
+  body[data-night] .verdict-pop .tb-mini-table th { color: var(--text); background: var(--surface-2); }
+  body[data-night] .verdict-pop .tb-mini-table td { border-color: var(--line); }
+  body[data-night] .dialog .pick-row { color: var(--text); }
+  body[data-night] .dialog .pick-row.active { color: var(--primary-strong); }
+  body[data-night] .status-toast-ok { border-left-color: var(--good-text); }
+  body[data-night] .status-toast-error { border-left-color: var(--bad-text); }
+  body[data-night] .status-toast-info { border-left-color: var(--info-text); }
+  /* The optional What-if review pane loads its own base styles when opened. */
+  body[data-night] .rv-shell {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  body[data-night] .rv-shell :is(aside, .rv-context, .rv-chart, .rv-metrics > div) {
+    background: var(--surface-soft);
+    border-color: var(--line);
+    color: var(--text-2);
+  }
+  body[data-night] .rv-shell :is(.rv-compose, article + article, .rv-chart td, .rv-chart th) { border-color: var(--line); }
+  body[data-night] .rv-shell :is(small, .rv-empty, .rv-log details) { color: var(--muted); }
+  body[data-night] .rv-shell :is(.rv-empty h3, .rv-author, .rv-compose .toolbar .btn) { color: var(--primary-strong); }
+  body[data-night] .rv-shell aside button[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary-strong); }
+  body[data-night] .rv-question { background: var(--info-soft); color: var(--text); }
+  body[data-night] .rv-alert { background: var(--warn-soft); color: var(--warn-text); }
+  body[data-night] .rv-bar svg { background: var(--line-soft); }
+  body[data-night] .rv-bar rect { fill: var(--primary); }
+  body[data-night] .rv-bar:nth-of-type(even) rect { fill: var(--info-text); }
+  .app[data-night] .fg-resolution { --facet-ink: #86c4ff; }
+  .app[data-night] .fg-fps { --facet-ink: #62efd1; }
+  .app[data-night] .fg-stab { --facet-ink: #ffc361; }
+  .app[data-night] .fg-hdr { --facet-ink: #ff92b1; }
+  .app[data-night] .fg-camera { --facet-ink: #c29cff; }
+  .app[data-night] .facet-group {
+    background: color-mix(in srgb, var(--facet-ink) 18%, #071225);
+    border-color: color-mix(in srgb, var(--facet-ink) 46%, #091626);
+  }
+  .app[data-night] .facet-group .fg-label { color: var(--facet-ink); }
+  body[data-night] .app .explorer .facet-group .facet:not(.on) {
+    background: color-mix(in srgb, var(--facet-ink) 8%, #081423);
+    border-color: color-mix(in srgb, var(--facet-ink) 34%, #091626);
+    color: #eff6ff;
+  }
+  body[data-night] .app .explorer .facet-group .facet:hover:not(:disabled) { border-color: var(--facet-ink); }
+  body[data-night] .app .explorer .facet-group .facet.on {
+    color: #091426;
+    background: var(--facet-ink);
+    border-color: var(--facet-ink);
+  }
+  .app[data-night] .explorer .facet-group .facet.on .cnt { color: inherit; }
+  .app[data-night] .explorer .facet-group .facet:focus-visible { outline-color: var(--facet-ink); }
+  .app[data-night] :is(.cal-cell.e-ok, .badge.v-ok, .wi-job-status, .wi-sweep-selected) { background: var(--good-soft); color: var(--good-text); }
+  .app[data-night] :is(.cal-cell.e-fail, .wi-geometry-error) { background: var(--bad-soft); color: var(--bad-text); }
+  .app[data-night] .cal-t-fail { color: var(--bad-text); }
+  .app[data-night] .cal-t-warn { color: var(--warn-text); }
+  .app[data-night] :is(.cal-diag, .wi-baseline, .cpu-q) { background: var(--surface-soft); border-color: var(--line); color: var(--text-2); }
+  .app[data-night] :is(.wi-power-scope, .wi-result-state.is-stale) { background: var(--warn-soft); color: var(--warn-text); }
+  .app[data-night] .dom-group { background: var(--surface-soft) !important; }
+  .app[data-night] .cmp-table .lvc-llc { color: var(--good-text); }
+  .app[data-night] .cmp-table .lvc-sbwc { color: #ff9dca; }
+  .app[data-night] .cmp-table .lvc-votf { color: var(--primary); }
+  .app[data-night] .tb-card:not([aria-label^="④"]) svg text[fill="#3B3F4A" i] { fill: var(--text-2); }
+  .app[data-night] svg[aria-label="구성별 예측 오차 분포"] line[stroke="#1F2430"] { stroke: #e2f2ff; }
+  .app[data-night] svg[aria-label="구성별 예측 오차 분포"] line[stroke="#EFEAE2"] { stroke: #344b67; }
+  .app[data-night] svg[aria-label="구성별 예측 오차 분포"] rect[fill="#FBF0DA"] { fill: #413526; }
+  .app[data-night] svg[aria-label="구성별 예측 오차 분포"] rect[fill="#E1EEEA"] { fill: #19413f; }
+}

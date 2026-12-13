@@ -1,3 +1,4 @@
+import './Review.css'
 import { useEffect, useMemo, useState } from 'react'
 import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { Ctx } from '../App'
@@ -68,7 +69,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
   const risk = assessAll(rows, { target_mw: target, measured: covQ.data ?? undefined, references: refs?.references,
     tolerance_pct: refs?.tolerance_pct, max_latency_frames: refs?.policy.max_latency_frames, stale })
   const watch = (refs?.policy.thermal_watch.length ?? 0) > 0
-  const twQ = useAsync(() => (watch && ctx.project ? reviewApi.thermalWatch(ctx.project, simRef.ref) : Promise.resolve(null)), [watch, ctx.project, simRef.ref, tick])
+  const twQ = useAsync(() => (watch && ctx.project && simRef.ready ? reviewApi.thermalWatch(ctx.project, simRef.ref) : Promise.resolve(null)), [watch, ctx.project, simRef.ready, simRef.ref, tick])
   const staleRows = rows.filter((r) => r.throughput_model === 'stage' && refs?.policy.throughput_model === 'pipelined').length
   const sel = rows.find((r) => r.id === ctx.params.v)
   const choose = (vid: string) => ctx.navigate(undefined, { v: vid === ctx.params.v ? undefined : vid }, true)
@@ -93,7 +94,7 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
     { key: 'bwip', label: 'IP BW', width: 70, align: 'right', firstDir: -1, sort: (r) => r.power.bw_ip_mw ?? r.power.bw_mw, render: (r) => fmt(r.power.bw_ip_mw ?? r.power.bw_mw, 0) },
     { key: 'bwcpu', label: 'CPU BW', width: 74, align: 'right', firstDir: -1, sort: (r) => r.power.bw_cpu_mw ?? -1, render: (r) => fmt(r.power.bw_cpu_mw, 1) },
     { key: 'bw', label: 'BW MB/s', width: 84, align: 'right', firstDir: -1, sort: (r) => r.bw_mbs, render: (r) => fmt(r.bw_mbs, 0) },
-    { key: 'd', label: 'Δ 직전', width: 116, align: 'right', firstDir: -1, sort: (r) => Math.abs(r.previous?.delta_mw ?? 0), render: (r) => isReRegistration(r.previous) ? <span className="faint" title={`변경 기준(|Δ| ${SAME_VALUE_MW} mW) 미만 재등록`}>재등록 <span className="mono">{r.previous!.delta_mw >= 0 ? '+' : ''}{num(r.previous!.delta_mw, 3)}</span></span> : r.previous ? <span className="mono" style={{ color: r.previous.delta_mw > 0 ? 'var(--del-text)' : 'var(--primary-strong)' }}>{r.previous.delta_mw >= 0 ? '+' : ''}{fmt(r.previous.delta_mw, 1)}</span> : <span className="faint" title="직전 등록 예측 없음 (첫 등록)">—</span> },
+    { key: 'd', label: 'Δ 직전 mW', headTitle: '현재 등록 전력 − 직전 등록 전력 (mW)', width: 116, align: 'right', firstDir: -1, sort: (r) => Math.abs(r.previous?.delta_mw ?? 0), render: (r) => isReRegistration(r.previous) ? <span className="faint" title={`변경 기준(|Δ| ${SAME_VALUE_MW} mW) 미만 재등록`}>재등록 <span className="mono">{r.previous!.delta_mw >= 0 ? '+' : ''}{num(r.previous!.delta_mw, 3)}</span></span> : r.previous ? <span className="mono" style={{ color: r.previous.delta_mw > 0 ? 'var(--del-text)' : 'var(--primary-strong)' }}>{r.previous.delta_mw >= 0 ? '+' : ''}{fmt(r.previous.delta_mw, 1)}</span> : <span className="faint" title="직전 등록 예측 없음 (첫 등록)">—</span> },
     { key: 'opt', label: '절감 option (IQ)', width: 190, align: 'right', firstDir: 1, sort: (r) => r.power_options?.best?.delta_mw ?? 0,
       hint: (r) => r.power_options?.best ? `${r.power_options.best.labels.join(' + ')}\n${r.power_options.results.length}개 조합 · ${OPTION_NOTE}` : (r.power_options?.notes ?? []).join('\n'),
       render: (r) => { const po = r.power_options; const b = po?.best
@@ -163,10 +164,11 @@ export function PredictionsPage({ ctx }: { ctx: Ctx }) {
             coverage={{ targets: varsQ.data?.length ?? null, unregistered, stale: stale.size, freshChecked: !!freshQ.data }} />
           {watch && <Card id="pr-thermal" title="② 발열 대응 — power 감소 요청 대비 (thermal watch)" defaultWide minHeight={160}
             note="고객 board 발열로 power 감소 요청이 오는 scenario · 기준 = 화질·fps 유지 최적 · lever별 절감 mW/mA와 희생 · −10/−20% 요청 충족 여부">
-            {twQ.error ? <div className="err">{twQ.error}</div> : !twQ.data ? <Busy label="발열 대응 lever 계산 중 (IP clock level what-if 포함)" skeleton="table" rows={4} />
+            {simRef.error ? <div className="err">계산 프로필 확인 실패 · {simRef.error} <button className="btn" onClick={simRef.retry}>다시 시도</button></div>
+              : twQ.error ? <div className="err">{twQ.error} <button className="btn" onClick={twQ.retry}>다시 시도</button></div> : !twQ.data ? <Busy label="발열 대응 lever 계산 중 (IP clock level what-if 포함)" skeleton="table" rows={4} />
               : <ThermalWatchView data={twQ.data} battery={battery} onOpen={(sc, v) => ctx.navigate('timing', { scenario: sc, variant: v })} />}
           </Card>}
-          <Card id="pr-table" title="예측 현황 (current)" note="header 클릭 = 정렬 · 행 클릭 = 변경 원인" defaultWide minHeight={260}>
+          <Card id="pr-table" title="예측 현황 (current)" note="전력 단위 mW · Δ = 현재 − 직전 · 행을 선택해 적용 조건과 변경 원인 확인" defaultWide minHeight={260}>
             <SplitLegend />
             <div className="table-x">
               <DataTable id="arch.board" tools columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => choose(r.id)} defaultSort={{ key: 'tot', dir: -1 }}
@@ -197,6 +199,18 @@ function ChangeCard({ row }: { row: BoardRow }) {
   const a = c.data?.attribution
   return <>
     <Card id="pr-change" title={`${short(row.variant_id)} — 변경 원인`} note="CPU(SW) · IP workload/DVFS 전압(LMDI) · BW traffic · compression" defaultWide>
+      <div className="review-context">
+        <b>현재 등록 {fmt(row.power.total_mw, 1)} mW</b>
+        <span>Δ = 현재 − 선택한 이전 등록</span>
+        <span>SW {row.statistic ?? '미확인'} · 배율 {row.runtime_scale ?? '미확인'}</span>
+        <span>프로필 {row.condition?.config_profile_ref ?? '미기록'}</span>
+        <details><summary>등록 근거와 적용 조건</summary>
+          <div>등록 {row.id} · {row.created_at ?? '시각 미기록'} · 실행 {row.run_id}</div>
+          <div>비교 기준 {oldId ?? '이전 등록 없음'}</div>
+          <div>CPU {row.condition?.cpu_model ?? '미확인'} · 처리량 {row.condition?.throughput_model ?? row.throughput_model ?? '미확인'} · EIS {row.condition?.eis ?? '미확인'}</div>
+          <div>DVFS {Object.entries(row.dvfs).map(([d, level]) => d + ' L' + level).join(' · ') || '미기록'}</div>
+        </details>
+      </div>
       {!oldId && <div className="empty">비교할 이전 등록이 없습니다 (첫 등록).</div>}
       {c.error && <ErrorState error={c.error} retry={c.retry} />}
       {a && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(240px,1fr)', gap: 16 }}>
@@ -286,8 +300,8 @@ function RiskCard({ risk, target, battery, ctx, measuredKnown, onPick, refs, sta
         <span className="grow" />
         {[...levers].sort((a, b) => b[1].n - a[1].n).map(([k, v]) => <span key={k} className="chip" title="위험 행의 첫 번째 focus 기준">{LEVER[k] ?? k} {v.n}{v.gain ? ` · ${num(v.gain, 0)} mW` : ''}</span>)}
       </div>
-      <div className="table-x"><table className="tb-mini-table" style={{ width: '100%' }}>
-        <thead><tr><th>Risk</th><th>Variant</th><th style={{ textAlign: 'right' }}>Power</th><th style={{ textAlign: 'right' }}>{pr ? '전과제 대비' : '목표 대비'}</th><th style={{ textAlign: 'right' }}>BW</th><th>최대 비중</th><th>위험 요인</th><th>먼저 볼 것 (focus)</th></tr></thead>
+      <div className="table-x"><table className="tb-mini-table risk-data" style={{ width: '100%' }}>
+        <thead><tr><th>위험</th><th>Variant</th><th style={{ textAlign: 'right' }}>Power</th><th style={{ textAlign: 'right' }}>{pr ? '전과제 대비' : '목표 대비'}</th><th style={{ textAlign: 'right' }}>BW</th><th>최대 비중</th><th>위험 요인</th><th>우선 확인 항목</th></tr></thead>
         <tbody>{shown.map((x) => (
           <tr key={x.row.id} {...pressRow(() => onPick(x.row.id))} style={{ cursor: 'pointer' }}>
             <td><span className={`badge ${RISK_CLASS[x.level]}`}>{RISK_LABEL[x.level]}</span></td>

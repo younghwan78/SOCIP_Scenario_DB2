@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import './DiagramTheme.css'
 import type { Ctx } from '../App'
 import { api, traceIndex, useEvidenceDetail, type Evidence, type EvidenceSummary } from '../lib/api'
 import { useAsync } from '../lib/route'
@@ -67,7 +68,7 @@ export function rankTrace(e: Evidence | EvidenceSummary): number {
   return (outputs ? 100000 : 0) + t.nodes.length * 1000 + Math.min(t.frames, 99) * 10 + (evidenceSource(e) === 'measured' ? 1 : 0)
 }
 
-export function PipelinePage({ ctx }: { ctx: Ctx }) {
+export function PipelinePage({ ctx, wide, darkDiagram, focusLinks }: { ctx: Ctx; wide?: boolean; darkDiagram?: boolean; focusLinks?: boolean }) {
   const { scenario, variant } = ctx
   const viewQ = useAsync(() => api.view(scenario, variant, 1), [scenario, variant])
   const evidenceQ = useAsync(() => (variant ? api.evidenceList(scenario, variant, ctx.project) : Promise.resolve({ items: [], total: 0 })), [scenario, variant, ctx.project])
@@ -130,7 +131,10 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
   const fps = model?.fps ?? null
 
   // ---- graphs
-  const [paneRef, paneW] = useWidth<HTMLDivElement>(900)
+  // A new Sequence layout resets the viewport. Keep the current coordinates
+  // on panel resize after manual zoom/pan. GraphView still sizes its SVG to the pane.
+  const manualView = useRef(false)
+  const [paneRef, paneW] = useWidth<HTMLDivElement>(900, lens === 'sequence' ? manualView : undefined)
   const fitW = Math.round(paneW / 40) * 40 // quantise → no relayout on every resize pixel
   const merged = useMemo(() => {
     const m = new Map<string, string>()
@@ -277,12 +281,12 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
   const st: StageTiming | undefined = selectedPid ? timing?.get(selectedPid) : undefined
 
   return (
-    <PageLayout id="pipeline"
+    <PageLayout id="pipeline" wide={wide}
       top={<>
       <div className="toolbar">
         {lens !== 'ip' && <div className="seg" role="group" aria-label="화면 구성">
           {([['split', '나란히'], ['graph', 'Pipeline'], ['timing', 'Timing']] as [Mode, string][]).map(([k, l]) =>
-            <button key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}
+            <button key={k} aria-pressed={mode === k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}
         </div>}
         {lens === 'ip' && drillFrom && <button className="btn" onClick={() => window.history.back()}
           title="IP 내부 보기 전 화면으로 (브라우저 뒤로가기와 같음)">← {LENS.find((l) => l.id === drillFrom.lens)?.label ?? '이전'} 보기로</button>}
@@ -313,7 +317,8 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
       main={lens === 'ip' ? (model ? <IpInternalView model={model} selectedPid={selectedPid} onSelect={selectNode} />
         : <div className="empty">{viewQ.error ?? '불러오는 중…'}</div>) :
       <div className="workspace" ref={workRef}>
-        {mode !== 'timing' && <section className="panel pane" style={{ flex: mode === 'split' ? `0 0 ${split}%` : '1 1 auto' }}>
+        {mode !== 'timing' && <section className="panel pane" data-ink={darkDiagram && lens === 'sequence' ? 'sequence' : undefined}
+          style={{ flex: mode === 'split' ? `0 0 ${split}%` : '1 1 auto' }}>
           <div className="pane-head"><h2>{lens === 'dma' ? 'DMA · Memory' : lens === 'sim' ? 'Sim 입력' : 'Sequence'}</h2>
             {lens === 'sequence' && trace && <span className="faint" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>timing: {evidenceSource(trace)}</span>}{legend}</div>
           <div className="pane-body" ref={paneRef}>
@@ -322,13 +327,14 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
             {viewQ.error && <div className="err" style={{ margin: 12 }}>{viewQ.error}</div>}
             {lens === 'dma' && layoutErr && <div className="err" style={{ margin: 12 }}>Layout 실패: {layoutErr}</div>}
             {(viewQ.loading || (!layout && !layoutErr && !viewQ.error)) && <div className="empty">Layout 계산 중…</div>}
-            {layout && !viewQ.error && <GraphView layout={layout} selected={selected} related={related} onSelect={selectNode} showOps={false} tooltip={nodeTip}
+            {layout && !viewQ.error && <GraphView layout={layout} manualView={manualView} focusLinks={focusLinks && lens === 'sequence'} selected={selected} related={related} onSelect={selectNode} showOps={false} tooltip={nodeTip}
               onToggleGroup={(g) => setCollapsed((c) => { const s = new Set(c); if (s.has(g)) s.delete(g); else s.add(g); return s })} />}
             </>}
           </div>
         </section>}
         {mode === 'split' && <Resizer axis="x" label="Pipeline | Timing 폭" onStart={() => { splitBase.current = split }} onResize={onSplit} onReset={() => setSplit(50)} />}
-        {mode !== 'graph' && <section className="panel pane" style={{ flex: '1 1 0' }}>
+        {mode !== 'graph' && <section className="panel pane" data-ink={darkDiagram && tview === 'trace' ? 'trace' : undefined}
+          style={{ flex: '1 1 0' }}>
           <div className="pane-head">
             <h2>Timing</h2>
             <div className="seg sm" role="group" aria-label="Timing 보기">
@@ -351,7 +357,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
               <span className="grow" />
               {/* same controls in every Timing view: color and legend apply to both, Flow only draws in Trace */}
             <span className="timing-opts">
-              {colorBy === 'frame' && <FrameColorLegend />}
+              {colorBy === 'frame' && <FrameColorLegend dark={darkDiagram && tview === 'trace'} />}
               <select value={colorBy} onChange={(e) => setColorBy(e.target.value as 'group' | 'frame')} aria-label="색 기준" title="frame × 분류: 같은 frame = 같은 색 계열, RT·NRT·M2M·SW = 명도·무늬로 구분 (RT(N+1)과 NRT(N) 중첩이 보임)">
                 <option value="frame">색: frame × 분류</option><option value="group">색: stage</option></select>
               <label className="muted" style={{ fontSize: 12, display: 'flex', gap: 5, whiteSpace: 'nowrap', opacity: tview === 'trace' ? 1 : 0.45 }} title={tview === 'trace' ? 'slice 간 의존 화살표' : 'Trace 보기에서만 표시'}>
@@ -364,7 +370,7 @@ export function PipelinePage({ ctx }: { ctx: Ctx }) {
             {(evidenceQ.loading || (selectedTrace && tview !== 'compare' && detailQ.loading)) && <div className="empty">Evidence 불러오는 중…</div>}
             {!evidenceQ.loading && !selectedTrace && <div className="empty">이 variant에는 timeline event가 있는 evidence가 없습니다. Timing Budget에서 조건을 정하고 “Sim evidence 저장”하거나 Camera Profiling에서 trace를 import하세요.</div>}
             {timeline && tview === 'trace' && <TimelineView timeline={timeline} selectedSlice={slice?.id ?? null} colorBy={colorBy}
-              highlightNode={slice ? null : highlightPid} showFlows={showFlows} onSelect={selectSlice} />}
+              highlightNode={slice ? null : highlightPid} showFlows={showFlows} onSelect={selectSlice} dark={darkDiagram} focusLinks={focusLinks} />}
             {tview === 'compare' && canCompare && <div style={{ overflow: 'auto', padding: 12 }}><TimingCompare traces={traces} view={view} fps={fps} laneOfPid={laneOfPid}
               onPickPid={(pid) => { const ip = model?.byPid.get(pid); if (ip) selectNode(ip.viewId) }} /></div>}
             {selectedTrace && tview === 'compare' && !canCompare && <div className="empty">예측(simulation) trace와 실측 trace가 모두 있어야 비교할 수 있습니다.</div>}

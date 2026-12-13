@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MotionTier } from '../lib/motion'
 import {
   BLOCKS, BREATH, KIND_COLOR, KIND_LABEL, MAP_DOMAIN_LABEL, RIPPLE, TILT, cometKeyframes, dustPlan, fitStage, flowSummary,
   hexA, hoverInfo, mapSvg, overlayPlan, type BlockId, type MapDomain, type OverlayKind,
 } from '../lib/socmap'
+import { mountChip } from '../lib/homeChip'
 import { num } from '../lib/format'
 
 const FADE_MS = 1200 // type switch and tier change: slow crossfade, never a cut
@@ -224,7 +225,39 @@ export function createSocMap(scene: HTMLElement, domain0: MapDomain, tier0: Moti
 }
 
 /** Home hero: the SoC Live Map for one scenario type at the governor's tier. */
-export function SocMap({ domain, tier }: { domain: MapDomain; tier: MotionTier }) {
+type MapProps = { domain: MapDomain; tier: MotionTier }
+
+export function SocMap({ domain, tier, compact }: MapProps & { compact?: boolean }) {
+  return compact ? <Chip domain={domain} tier={tier} /> : <DetailMap domain={domain} tier={tier} />
+}
+
+function Chip({ domain, tier }: MapProps) {
+  const board = useRef<HTMLCanvasElement>(null)
+  const lights = useRef<HTMLCanvasElement>(null)
+  const tip = useRef<HTMLDivElement>(null)
+  const engine = useRef<ReturnType<typeof mountChip>>(null)
+  const [fallback, setFallback] = useState(false)
+  useLayoutEffect(() => {
+    if (fallback || !board.current || !lights.current || !tip.current) return
+    if (typeof CanvasRenderingContext2D === 'undefined' || typeof ResizeObserver === 'undefined') {
+      setFallback(true)
+      return
+    }
+    const e = mountChip(board.current, lights.current, tip.current, domain)
+    if (!e) { setFallback(true); return }
+    engine.current = e
+    return () => { e.destroy(); engine.current = null }
+  }, [domain, fallback])
+  useEffect(() => engine.current?.setTier(tier), [domain, tier])
+  if (fallback) return <DetailMap domain={domain} tier={tier} />
+  return <div className="hx-chip" role="img" aria-label={MAP_DOMAIN_LABEL[domain] + (domain === 'camera' ? ' · ISP' : '') + ' 처리 경로 예시 · ' + flowSummary(domain).order.join(' → ')}>
+    <canvas ref={board} />
+    <canvas ref={lights} aria-hidden="true" />
+    <div ref={tip} className="hx-tip" hidden />
+  </div>
+}
+
+function DetailMap({ domain, tier }: MapProps) {
   const ref = useRef<HTMLDivElement>(null)
   const engine = useRef<SocMapEngine | null>(null)
   const latest = useRef({ domain, tier })

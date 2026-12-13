@@ -15,9 +15,11 @@ export function VerdictPopover({ d, at, onClose, onTiming }: { d: VerdictDetail;
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('mousedown', click); clearTimeout(t) }
   }, [onClose])
   const chip = verdictChip(d.status as 'ok' | 'clock_up' | 'fail')
-  const left = Math.min(at.x, window.innerWidth - 440), top = Math.min(at.y + 8, window.innerHeight - 360)
+  const left = Math.max(8, Math.min(at.x, window.innerWidth - 438))
+  const top = Math.max(8, Math.min(at.y + 8, window.innerHeight - 448))
+  const maxHeight = Math.min(window.innerHeight * .7, window.innerHeight - top - 8)
   return (
-    <div ref={ref} className="verdict-pop" role="dialog" aria-label="판정 상세" style={{ left: Math.max(8, left), top: Math.max(8, top) }}>
+    <div ref={ref} className="verdict-pop" role="dialog" aria-label="판정 상세" style={{ left, top, maxHeight }}>
       <div className="vp-head"><span className={`badge ${chip.cls}`}>{chip.label}</span>
         <b>{d.status === 'ok' ? '모든 stage가 budget 안' : d.status === 'clock_up' ? 'NRT clock 상향 필요' : 'timing 위반'}</b>
         <span className="grow" /><button className="btn tb-mini" aria-label="닫기" onClick={onClose}>✕</button></div>

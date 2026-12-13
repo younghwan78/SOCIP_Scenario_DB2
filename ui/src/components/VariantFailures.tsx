@@ -41,7 +41,7 @@ export function groupFailures(errors: VariantFailure[]): { key: string; category
   return [...groups.values()].sort((a, b) => b.items.length - a.items.length)
 }
 
-export function VariantFailures({ errors }: { errors: VariantFailure[] }) {
+export function VariantFailures({ errors, onOpen }: { errors: VariantFailure[]; onOpen?: (variant: string) => void }) {
   if (!errors.length) return null
   const groups = groupFailures(errors)
   const causes = [...new Set(groups.map((g) => CATEGORY_LABEL[g.category] ?? g.category))]
@@ -58,7 +58,7 @@ export function VariantFailures({ errors }: { errors: VariantFailure[] }) {
             <thead><tr><th>variant</th><th>단계</th><th>예외</th><th>메시지</th><th>위치</th></tr></thead>
             <tbody>{g.items.map((e) => (
               <tr key={`${e.scenario_id ?? ''}:${e.variant_id}`}>
-                <td className="mono">{e.variant_id}{e.scenario_id ? <div className="faint">{e.scenario_id}</div> : null}</td>
+                <td className="mono">{onOpen ? <button className="fleet-target" onClick={() => onOpen(e.variant_id)}>{e.variant_id} · 미계산</button> : e.variant_id}{e.scenario_id ? <div className="faint">{e.scenario_id}</div> : null}</td>
                 <td>{e.stage ?? '—'}</td>
                 <td className="mono">{e.error_type ?? '—'}</td>
                 <td><pre className="vf-msg">{e.error}</pre></td>

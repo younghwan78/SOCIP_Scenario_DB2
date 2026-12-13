@@ -1,3 +1,4 @@
+import './Review.css'
 import type { Ctx } from '../App'
 import { useAsync } from '../lib/route'
 import { fmt } from '../lib/timingBudget'
@@ -80,7 +81,7 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
           <button className={!realOnly ? 'on' : ''} onClick={() => ctx.navigate(undefined, { real: '0', m: undefined }, true)}>전체 근거 (합성 {synthCount} · 출처 미상 {unknownCount})</button>
           <button className={realOnly ? 'on' : ''} onClick={() => ctx.navigate(undefined, { real: '1', m: undefined }, true)}>실제 측정만</button>
         </div>}
-        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>실측 rail을 CPU · IP · BW(MIF·DRAM) · 기타로 묶어 예측과 비교합니다. 색 = total이 아닌 <b>구성(CPU·IP·BW) 최대 |Δ|</b> 기준 · ≤10% 녹색 · ≤25% 주황 · 그 이상 빨강 · “상쇄” = total은 맞지만 구성 오차가 서로 상쇄</span>
+        <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>Δ% = (예측 − 측정) ÷ 측정 × 100 · 측정값이 0이거나 없으면 —로 표시합니다. 색은 <b>CPU·IP·BW 중 가장 큰 |Δ%|</b> 기준입니다. 10% 이하는 녹색, 25% 이하는 주황, 그 이상은 빨강입니다.</span>
       </div>
       {list.error && <ErrorState error={list.error} retry={list.retry} />}
       {list.loading && <Busy label="실측 목록 불러오는 중" skeleton="table" rows={3} />}
@@ -145,16 +146,21 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
   const curFit = cur ? categoryFit(cur.rows, cur.delta_pct) : null
   const simFit = sim ? categoryFit(sim.rows, sim.delta_pct) : null
   const kpis: [string, string, string, string, Prov | null][] = [
-    ['실측 total', `${fmt(d.total.mean, 1)}`, totalStats(d.total), '',
-      { kind: d.synthetic ? 'synthetic' : 'measured', id: d.id, at: d.measured_at, notes: [`rail map: ${d.rail_domain_map_ref ?? '이름 규칙'}${d.rail_map_basis === 'latest' ? ' (최신 profile — 측정 시점 미고정)' : ''}`] }],
-    ['등록 예측', cur ? fmt(cur.total_mw, 1) : '—', cur ? `${pctText(cur.delta_pct)} · 구성 최대 ${pctText(curFit?.worst_delta_pct)} · ${cur.statistic ?? ''}${condText(cur.conditions)}` : '조합 탐색에서 등록 필요', cur ? errClass(curFit?.worst_delta_pct ?? cur.delta_pct) : '',
+    [d.synthetic ? '합성 total · mW' : d.origin === 'physical_capture' ? '실측 total · mW' : '출처 미상 · mW', `${fmt(d.total.mean, 1)}`, totalStats(d.total), '',
+      d.synthetic || d.origin === 'physical_capture' ? { kind: d.synthetic ? 'synthetic' : 'measured', id: d.id, at: d.measured_at, notes: [`rail map: ${d.rail_domain_map_ref ?? '이름 규칙'}${d.rail_map_basis === 'latest' ? ' (최신 profile — 측정 시점 미고정)' : ''}`] } : null],
+    ['등록 예측 · mW', cur ? fmt(cur.total_mw, 1) : '—', cur ? `${pctText(cur.delta_pct)} · 구성 최대 ${pctText(curFit?.worst_delta_pct)} · ${cur.statistic ?? ''}${condText(cur.conditions)}` : '조합 탐색에서 등록 필요', cur ? errClass(curFit?.worst_delta_pct ?? cur.delta_pct) : '',
       cur ? { kind: 'registered', engine: 'Arch exploration', scope: powerScope(cur.split), id: cur.id, notes: [`선택: ${cur.selection_rule ?? '—'}`] } : null],
-    ['Simulation evidence (최신)', sim ? fmt(sim.total_mw, 1) : '—', sim ? `${pctText(sim.delta_pct)} · 구성 최대 ${pctText(simFit?.worst_delta_pct)} · ${sims.length}건${condText(sim.conditions)}` : '없음', sim ? errClass(simFit?.worst_delta_pct ?? sim.delta_pct) : '',
+    ['Simulation evidence (최신) · mW', sim ? fmt(sim.total_mw, 1) : '—', sim ? `${pctText(sim.delta_pct)} · 구성 최대 ${pctText(simFit?.worst_delta_pct)} · ${sims.length}건${condText(sim.conditions)}` : '없음', sim ? errClass(simFit?.worst_delta_pct ?? sim.delta_pct) : '',
       sim ? { kind: 'simulation', engine: 'Timeline sim (runner)', scope: powerScope(sim.split), id: sim.id, notes: sim.split && !(sim.split.cpu > 0) ? ['CPU power 미포함 — total 비교 시 주의'] : [] } : null],
     ['fps · latency', `${fmt(d.fps, 2)}`, d.frame_latency ? `latency mean ${fmt(d.frame_latency.mean, 1)} / p95 ${fmt(d.frame_latency.p95, 1)} ms` : '', '', null],
   ]
   const offset = [curFit?.offsetting ? '등록 예측' : null, simFit?.offsetting ? 'Simulation evidence' : null].filter(Boolean)
   return <>
+    <div className="review-context" role="note">
+      <b>비교 조건</b>
+      {([cur, sim] as const).map((p, i) => <span key={i}>{i ? 'Simulation' : '등록 예측'} · {!p ? '근거 없음' : p.conditions ? CONDITION_LABEL[p.conditions.overall] : '조건 미확인'}</span>)}
+      <span>표의 Δ%가 양수면 예측이 더 높습니다. 실제 측정과 조건이 일치하는 항목만 검증에 사용하세요.</span>
+    </div>
     {d.synthetic && <div className="lib-note warn" style={{ gridColumn: '1 / -1' }}>합성 fixture — silicon 측정이 아닙니다. 기준 capture를 이 variant의 simulation(IP core · BW)과 SW 부하(CPU)로 rescale한 값이라 예측 오차는 모델 검증 근거가 되지 않습니다{d.derived_from?.length ? ` (source: ${d.derived_from.join(', ')})` : ''}.</div>}
     {offset.length > 0 && <div className="lib-note warn" style={{ gridColumn: '1 / -1' }}>{offset.join(' · ')}: total은 실측과 ±10% 안이지만 CPU · IP · BW 중 25% 넘게 틀린 항목이 있습니다. 구성 오차가 서로 상쇄된 결과라 what-if(예: BW 절감) 예측은 신뢰하기 어렵습니다.</div>}
     <section className="tb-kpis" style={{ gridColumn: '1 / -1' }} aria-label="요약">
@@ -166,7 +172,7 @@ function Detail({ d, ctx }: { d: MeasDetail; ctx: Ctx }) {
     <Card id="cal-split" title={`${short(d.variant_id)} — CPU · IP · BW 예측 vs 실측`} note={`rail 합 ${fmt(d.measured.rail_total_mw, 1)} mW · 미귀속 ${fmt(d.unexplained_mw, 1)} mW · rail map ${d.rail_domain_map_ref ?? '이름 규칙'}`} defaultWide>
       <SplitChart d={d} />
       <table className="tb-mini-table" style={{ width: '100%', marginTop: 10 }}>
-        <thead><tr><th>구분</th><th>실측 mW</th>{cols.map((p) => <th key={p.id} title={p.id}>{predLabel(p)} mW (Δ%)</th>)}</tr></thead>
+        <thead><tr><th>구분</th><th>{d.synthetic ? '합성' : d.origin === 'physical_capture' ? '실측' : '출처 미상'} mW</th>{cols.map((p) => <th key={p.id} title={p.id}>{predLabel(p)} mW (Δ%)</th>)}</tr></thead>
         <tbody>{CATS.map((c) => (
           <tr key={c}><td><span className="legend-item"><span style={{ width: 10, height: 10, background: CAT_COLOR[c] }} />{CAT_LABEL[c]}</span></td>
             <td className="mono">{fmt(d.measured.categories[c], 1)} <span className="faint">±{fmt(d.measured.category_std[c], 1)}</span></td>
@@ -218,7 +224,7 @@ function totalStats(t: MeasDetail['total']): string {
 }
 
 function condText(c: Conditions | undefined): string {
-  return c ? ` · ${CONDITION_LABEL[c.overall]}` : ''
+  return c ? ` · ${CONDITION_LABEL[c.overall]}` : ' · 조건 미확인'
 }
 
 const COND_ITEM: Record<string, string> = { silicon_rev: 'Silicon', sw_baseline_ref: 'SW build', thermal: 'Thermal', power_state: 'Power state', ambient_temp_c: '온도 °C' }

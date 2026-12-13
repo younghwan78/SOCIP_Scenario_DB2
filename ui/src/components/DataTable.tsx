@@ -1,3 +1,4 @@
+import { useVisitState, type ListVisit } from '../lib/listVisit'
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePref } from './Layout'
 import { downloadText, filterRows, headText, presetHidden, toDelimited, type ColumnPreset } from './tableTools'
@@ -70,6 +71,7 @@ interface Props<T> {
   className?: string
   empty?: ReactNode
   /** Bound mounted data rows. Sticky reference rows remain visible on every page. */
+  visit?: ListVisit
   pageSize?: number
   /** U-09 shared tools: quick filter, column choice, copy / CSV */
   tools?: boolean | TableTools
@@ -98,10 +100,10 @@ export function sortRows<T>(rows: T[], get: ((r: T) => SortValue) | undefined, d
   return idx.map((x) => x.r)
 }
 
-export function DataTable<T>({ id, columns: allColumns, rows: allRows, groups: allGroups, rowKey, rowClass, onRowClick, pinTop, stickyTop, defaultSort, className = '', empty, pageSize = 100, tools }: Props<T>) {
+export function DataTable<T>({ id, columns: allColumns, rows: allRows, groups: allGroups, rowKey, rowClass, onRowClick, pinTop, stickyTop, defaultSort, className = '', empty, pageSize = 100, visit, tools }: Props<T>) {
   const toolOpts: TableTools | null = tools ? (tools === true ? {} : tools) : null
   const [hidden, setHidden] = usePref<string[]>(`table.${id}.hidden`, [])
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useVisitState(visit, id + '.query', '')
   const [copied, setCopied] = useState(false)
   const columns = toolOpts ? allColumns.filter((c) => c.sticky || !hidden.includes(c.key)) : allColumns
   const q = toolOpts ? query : ''
@@ -116,7 +118,7 @@ export function DataTable<T>({ id, columns: allColumns, rows: allRows, groups: a
   const [widths, setWidths] = usePref<Record<string, number>>(`table.${id}.w`, {})
   const [sort, setSort] = usePref<{ key: string; dir: 1 | -1 } | null>(`table.${id}.sort`, defaultSort ?? null)
   const drag = useRef<{ key: string; x: number; w: number } | null>(null)
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useVisitState(visit, id + '.page', 0)
   const widthOf = (c: Column<T>) => Math.max(c.minWidth ?? 48, widths[c.key] ?? c.width ?? 140)
   const total = columns.reduce((s, c) => s + widthOf(c), 0)
   const sortCol = allColumns.find((c) => c.key === sort?.key && c.sort) // a hidden column keeps its sort
@@ -205,6 +207,7 @@ export function DataTable<T>({ id, columns: allColumns, rows: allRows, groups: a
         <input type="search" className="dt-filter" value={query} placeholder="표 안에서 찾기" aria-label="표 안에서 찾기 (공백 = 그리고)"
           onChange={(e) => { setQuery(e.target.value); setPage(0) }} />
         <span className="faint dt-count" aria-live="polite">{q.trim() ? `${count} / ${totalRows}행` : `${totalRows}행`}</span>
+        {q && !count && <button className="btn tb-mini" onClick={() => { setQuery(''); setPage(0) }}>필터 해제</button>}
         {toolOpts.presets && toolOpts.presets.length > 0 && <span className="seg dt-presets" role="group" aria-label="열 묶음">
           <button type="button" className={hidden.length === 0 ? 'on' : ''} aria-pressed={hidden.length === 0} onClick={() => setHidden([])}>전체</button>
           {toolOpts.presets.map((p) => <button key={p.id} type="button" className={activePreset?.id === p.id ? 'on' : ''} aria-pressed={activePreset?.id === p.id}

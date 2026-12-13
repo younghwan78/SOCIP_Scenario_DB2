@@ -1,0 +1,124 @@
+/* These panes opt in independently of the rest of the work area. No layout rules. */
+.workspace .pane[data-ink] {
+  --surface-soft: #152335;
+  --line: #3a4c64;
+  --muted: #cfddf1;
+  --faint: #b0c5df;
+  --primary: #60dbdb;
+  --text-2: #e9f3ff;
+  --primary-strong: #64ffec;
+  --otf: #73b8ff;
+  --m2m: #ff9e54;
+  --control: #ffe28a;
+  --ip-fill: #53301e;
+  --ip-line: #ff9e50;
+  --ip-text: #ffe1ba;
+  --buf-fill: #123c40;
+  --buf-line: #57e5d4;
+  --buf-text: #b4fff5;
+  --ext-fill: #293c55;
+  --ext-line: #c2d3ed;
+  --bar-ink: #071323;
+  --bar-spill: #eff7ff;
+  background: #101c2d;
+  border-color: #33485f;
+  color: #e2edfc;
+  color-scheme: dark;
+}
+.pane[data-ink] :is(.pane-head, .timing-opts, .timing-ctx, .tl-ctl, .canvas-ctl) {
+  background: #142236;
+  border-color: #32485f;
+  color: #e0ecfb;
+}
+.pane[data-ink] .pane-head h2 { color: #ecf5ff; }
+.pane[data-ink] :is(.faint, .muted, .legend-mini, .legend-item) { color: #b5c7df; }
+.pane[data-ink] :is(.seg, select, .chip, .btn, .badge) {
+  background: #0f1a2b;
+  border-color: #334a61;
+  color: #c3d7ee;
+}
+.pane[data-ink] .seg button { color: #c3d7ee; }
+.pane[data-ink] :is(.seg button.on, .badge.src-calculated, .mode-info, .btn:hover) {
+  background: #163e49;
+  color: #86f2e5;
+}
+.pane[data-ink] .timing-opts select { background: #17283d; }
+.pane[data-ink] :is(button,select):focus-visible { outline-color: #79edda; }
+.workspace:has([data-ink]) .resizer-x::after { background: #48627d; }
+
+/* Recolour the existing SVG palette without changing its geometry or dash patterns. */
+.pane[data-ink] .graph-canvas,.pane[data-ink] .tl,.pane[data-ink] .tl-body { background: #0d1829; color-scheme: dark; }
+
+.pane[data-ink] .graph-canvas [fill^="rgba(255"] { fill: #122037; }
+.pane[data-ink] .graph-canvas [fill^="rgba(243"] { fill: #0f1c2d; }
+.pane[data-ink] .graph-canvas line[stroke="#E8E1D6"] { stroke: #24354a; }
+.pane[data-ink] .graph-canvas [fill="#F8D9BF"] { fill: #654632; }
+.pane[data-ink] .graph-canvas [fill="#F3E3B3"] { fill: #54492c; }
+.pane[data-ink] .graph-canvas [fill="#F4C7A6"] { fill: #5c3b33; }
+.pane[data-ink] .graph-canvas [fill="#E2D6EE"] { fill: #493b64; }
+.pane[data-ink] .graph-canvas [fill="#CFE5DF"] { fill: #194849; }
+.pane[data-ink] .graph-canvas [fill="#E5E1DA"] { fill: #394456; }
+.pane[data-ink] .graph-canvas text:is([fill="#2B2F38"],[fill="#4A4F5A"],[fill="#1E293B"],[fill="#1F2937"]) { fill: #eaf2fc; }
+.pane[data-ink] .graph-canvas .node rect[fill="#FFFFFF"] { fill: #423717; }
+.pane[data-ink] .graph-canvas text[stroke="#fff" i] { stroke: #111e31; }
+.pane[data-ink] .graph-canvas path[stroke="#15803D"] { stroke: #54e58f; }
+.pane[data-ink] .graph-canvas path[stroke="#BE185D"] { stroke: #ff7bb8; }
+.pane[data-ink] .graph-canvas path[stroke="#0D9488"] { stroke: #59e8d7; }
+.pane[data-ink] .graph-canvas #m-llc path { fill: #54e58f; }
+.pane[data-ink] .graph-canvas #m-sbwc path { fill: #ff7bb8; }
+.pane[data-ink] .graph-canvas #m-votf path { fill: #59e8d7; }
+.pane[data-ink] .graph-canvas #m-m2m path { fill: #ff9e54; }
+.pane[data-ink] .graph-canvas #m-ctl path { fill: #ffe28a; }
+.pane[data-ink] .tl rect[fill="#fff"] { fill: #111f32; }
+.pane[data-ink] .tl rect[fill="#F3EFE8"] { fill: #22354c; }
+.pane[data-ink] .tl text[fill="#4A4F5A"] { fill: #d2e0f3; }
+.pane[data-ink] .tl tspan[fill="#8A8274"] { fill: #a9bdd8; }
+.pane[data-ink] .tl line[stroke="#F4F0EA"],.pane[data-ink] .tl line[stroke="#F1ECE4"] { stroke: #25364a; }
+.pane[data-ink] .tl line[stroke="#B9B0A2"] { stroke: #6d829b; }
+.pane[data-ink] .tl [stroke="#9A9184"] { stroke: #b2c7e1; stroke-width: 1.15; }
+.pane[data-ink] .tl #f-lo path { fill: #b2c7e1; }
+.pane[data-ink] .tl marker path {
+  paint-order: stroke fill;
+  stroke: var(--bar-ink);
+  stroke-width: 2;
+}
+.pane[data-ink] .tl #f-hi path { fill: #63ffde; }
+.pane[data-ink] .tl [stroke="#174D47"],.pane[data-ink] .tl [stroke="#2F6F68"] { stroke: #63ffde; }
+.pane[data-ink] .tl path[stroke="#6B6558"] { stroke: #7795b2; }
+.pane[data-ink] .tl g[opacity="0.45"] { opacity: .76; }
+.pane[data-ink] .tl g[opacity="0.45"] rect[rx] { filter: saturate(.57); }
+.pane[data-ink] .tl g[opacity="0.25"] { opacity: .65; }
+.pane[data-ink] .tl path[opacity="0.25"] { opacity: .46; }
+.pane[data-ink] .graph-canvas .node[opacity="0.3"] { opacity: .63; }
+.pane[data-ink] .graph-canvas path[opacity="0.18"] { opacity: .42; }
+.pane[data-ink] .graph-canvas text[opacity="0.65"] { opacity: .83; }
+.pane[data-ink] .graph-canvas .node rect[stroke-width="2.6"] { fill: #135354; }
+.pane[data-ink] .graph-canvas #m-otf path { fill: #82c2ff; }
+.pane[data-ink] .tl [stroke-width="2.2"] { stroke: #fefeff; }
+.pane[data-ink] .tl [stroke-width="1.4"] { stroke: #9efbf4; }
+/* Selected links sit above the crossings. Keep line caps and marker colours paired. */
+.pane[data-ink] .tl path[marker-end][stroke-width="1.8"] {
+  opacity: 1;
+  filter: drop-shadow(0 0 1px #041119);
+}
+.pane[data-ink] .graph-canvas path[opacity="0.4"] { opacity: .67; }
+
+/* Hover and parked node details share the pane palette even in a light shell. */
+.pane[data-ink] .gtip {
+  --line-soft: #37516b;
+  --primary-soft: #15464c;
+  --disabled: #a4b7cb;
+  color: #eaf3ff;
+  background: #112238;
+  border-color: #54708d;
+  box-shadow: 0 8px 28px #010914a6;
+}
+.pane[data-ink] .gtip.pinned { border-color: #52c6be; }
+.pane[data-ink] .gtip-bar { background: #153748; color: #87fbee; }
+.pane[data-ink] .gtip .tt-chips span:not(.on) { color: #d4e3f7; background: #263c55; }
+.pane[data-ink] .gtip .tt-chips span.on { color: #9affea; }
+.pane[data-ink] .canvas-hint { background: #0d1829ed; }
+.pane[data-ink] #tl-pat-sw circle { fill: #091830; fill-opacity: .32; }
+.pane[data-ink] .timing-opts .legend-item:has([fill="url(#tl-pat-sw)"]) { color: #ffd277; }
+.pane[data-ink] .tl rect[fill="#E7CF86"] { fill: #ffca57; }
+.pane[data-ink] .tl g:is([opacity="0.45"], [opacity="0.25"]) rect[stroke="#ffca57"] { filter: none; }

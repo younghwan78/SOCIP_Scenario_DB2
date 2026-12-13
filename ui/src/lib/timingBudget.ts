@@ -312,6 +312,7 @@ export function dvfsDomains(r: TimingReport): { domain: string; ips: IpRow[]; re
 // ---------------------------------------------------------------- helpers
 export const STAGE_COLOR: Record<StageId, string> = { rt: '#2F6F68', nrt: '#C2410C', post: '#EA8A4E', output: '#4C5E8C' }
 export const SW_COLOR = '#B7791F'
+export const DARK_GANTT = { rt: '#50deca', nrt: '#ff9768', post: '#ffbd94', output: '#9dbbff', sw: '#ffce58', pair: '#c0a3ff', late: '#ff908c', interval: '#bdd3e5' }
 export const LAT_COLOR = '#D6CFC2'
 export const OVH_COLOR = '#8B5E34'
 

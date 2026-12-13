@@ -61,7 +61,7 @@ function PaletteBody({ onClose, pages, link, variantHash, catalog, scenario, var
       ...(onCompareAdd && variant ? [{ id: 'act:compare', group: '동작' as const, label: `비교에 추가 — ${variant}`, keywords: 'compare 비교', run: () => { onClose(); onCompareAdd() } }] : []),
       { id: 'act:side', group: '동작', label: '사이드바 접기 · 펴기', detail: 'Ctrl+B', keywords: 'sidebar menu', run: () => { onToggleSidebar(); onClose() } },
       { id: 'act:print', group: '동작', label: '인쇄 · PDF로 저장', detail: '메뉴 · 도구 없이 카드만', keywords: 'print pdf', run: () => { onClose(); window.setTimeout(() => window.print(), 50) } },
-      { id: 'act:help', group: '동작', label: '단축키 도움말', detail: '?', keywords: 'shortcut keyboard help', run: () => { onClose(); onHelp() } },
+      { id: 'act:help', group: '동작', label: '단축키 도움말', detail: '?', keywords: 'shortcut keyboard help behavior pipeline 도움말', run: () => { onClose(); onHelp() } },
       ...pinned.map((v) => ({ id: `pin:${v.hash}`, group: '고정' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
       ...saved.map((v) => ({ id: `saved:${v.label}`, group: '저장된 보기' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),
       ...recent.filter((v) => v.hash !== here).map((v) => ({ id: `recent:${v.hash}`, group: '최근' as const, label: v.label, detail: v.hash, hash: v.hash, run: go(v.hash) })),

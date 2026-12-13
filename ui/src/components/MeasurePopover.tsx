@@ -51,7 +51,7 @@ export function MeasureBody({ d, battery, compact }: { d: MeasDetail; battery: B
     <Sec title="측정" badge={<span className={`badge ${d.synthetic ? 'v-warn' : 'v-ok'}`} style={{ marginLeft: 6 }}>{d.synthetic ? '합성 fixture' : d.origin === 'unknown' ? '출처 미기록' : '실측'}</span>}>
       <KV k="evidence"><span className="mono">{shortId(d.id, 8)}</span> · {day(d.measured_at)}</KV>
       {ctxKeys.length > 0 && <KV k="조건">{ctxKeys.map(([k, v]) => `${k} ${v}`).join(' · ')}</KV>}
-      <KV k="total"><b className="mono">{fmt(d.total.mean, 1)} mW</b> <span className="mono faint">{maText(d.total.mean, battery)}{d.total.std ? ` · ±${fmt(d.total.std, 1)}` : ''} · n={d.total.n ?? '—'}{d.total.ci_95?.length === 2 ? ` · CI ${fmt(d.total.ci_95[0], 0)}–${fmt(d.total.ci_95[1], 0)}` : ''}</span></KV>
+      <KV k="total"><b className="mono">{fmt(d.total.mean, 1)} mW</b> · <span className="mono faint">{maText(d.total.mean, battery)}{d.total.std ? ` · ±${fmt(d.total.std, 1)}` : ''} · n={d.total.n ?? '—'}{d.total.ci_95?.length === 2 ? ` · CI ${fmt(d.total.ci_95[0], 0)}–${fmt(d.total.ci_95[1], 0)}` : ''}</span></KV>
       <KV k="fps · latency"><span className="mono">{fmt(d.fps, 2)} fps{d.frame_latency ? ` · mean ${fmt(d.frame_latency.mean, 1)} / p95 ${fmt(d.frame_latency.p95, 1)} ms` : ''}</span></KV>
       <KV k="rail map"><span className="mono faint">{d.rail_domain_map_ref ?? '이름 규칙'}{d.rail_map_basis === 'latest' ? ' (최신 profile)' : ''} · 미귀속 {fmt(d.unexplained_mw, 1)} mW</span></KV>
       {d.synthetic && <div className="faint" style={{ marginTop: 2 }}>합성 fixture — silicon 측정이 아니라 예측 오차를 모델 검증 근거로 쓰지 않습니다.</div>}
@@ -110,7 +110,7 @@ function PredictionSec({ b, battery }: { b: BoardRow; battery: Battery }) {
   const v = b.verdict ? verdictChip(b.verdict as 'ok' | 'clock_up' | 'fail') : null
   const p = b.power
   return <Sec title="등록 예측" badge={v ? <span className={`badge ${v.cls}`} style={{ marginLeft: 6 }}>timing {v.label}</span> : undefined}>
-    <KV k="total"><b className="mono">{fmt(p.total_mw, 1)} mW</b> <span className="mono faint">{maText(p.total_mw, battery)}</span>
+    <KV k="total"><b className="mono">{fmt(p.total_mw, 1)} mW</b> · <span className="mono faint">{maText(p.total_mw, battery)}</span>
       {b.previous ? <span className="mono faint"> · 이전 등록 대비 {b.previous.delta_mw >= 0 ? '+' : ''}{fmt(b.previous.delta_mw, 1)} mW</span> : null}</KV>
     <KV k="구성"><span className="mono">CPU {fmt(p.cpu_mw, 1)} · IP {fmt(p.hw_mw, 1)} · BW {fmt(p.bw_mw, 1)} mW{p.bw_cpu_mw != null ? ` (그중 CPU BW ${fmt(p.bw_cpu_mw, 1)})` : ''}</span></KV>
     <KV k="BW · fps"><span className="mono">{fmt(b.bw_mbs, 0)} MB/s · {fmt(b.fps, 2)} fps</span></KV>

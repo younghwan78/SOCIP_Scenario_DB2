@@ -1,3 +1,4 @@
+import './Selection.css'
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Ctx } from '../App'
 import { CandidateReview } from '../components/CandidateReview'
@@ -260,7 +261,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     { key: 'item', label: '항목', width: 280, sticky: true, sort: (it) => it.sortLabel, title: (it) => it.sortLabel, render: (it) => <span className="muted">{it.label}</span> },
     ...ids.map((id, i): Column<Item> => ({
       key: `v:${id}`, label: <span className="mono" title={itemLbl[i]?.full}>{labels[id]}{i === 0 ? ' ★' : ''}</span>, width: 170, headClass: i === 0 ? 'ref-col' : '',
-      sort: (it): SortValue => it.nums[i] ?? it.values[i], title: (it) => it.values[i] ?? '', cellClass: (it) => `mono ${it.cls[i]}`,
+      sort: (it): SortValue => it.nums[i] ?? it.values[i], title: (it) => it.values[i] ?? '', cellClass: (it) => `mono ${it.cls[i]} ${it.section === "perf" || it.section === "kpi" ? "compare-number" : ""}`,
       render: (it) => it.values[i] ?? <span className="dim">—</span>,
     })),
   ]
@@ -278,7 +279,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
     ...(models.some((m) => m && (m.levers.llc || m.levers.sbwc || m.levers.votf)) ? [{ key: 'lever', label: 'Lever', width: 96, headTitle: 'Memory power lever (LLC · SBWC · vOTF)',
       sort: (r: VRow) => leverPillsOf(r.i).length || null, title: (r: VRow) => leverPillsOf(r.i).map((p) => p.title ?? p.text).join('\n'),
       render: (r: VRow) => <LeverTags pills={leverPillsOf(r.i)} empty="없음" /> }] : []),
-    ...perKeys.map((it): Column<VRow> => ({ key: it.id, label: it.sortLabel, width: 130, headTitle: it.sortLabel, sort: (r) => it.nums[r.i] ?? it.values[r.i],
+    ...perKeys.map((it): Column<VRow> => ({ key: it.id, label: it.sortLabel, align: it.section === "perf" || it.section === "kpi" ? "right" : undefined, width: 130, headTitle: it.sortLabel, sort: (r) => it.nums[r.i] ?? it.values[r.i],
       title: (r) => it.values[r.i] ?? '', cellClass: (r) => `mono ${it.cls[r.i]}`, render: (r) => it.values[r.i] ?? <span className="dim">—</span> })),
   ]
 
@@ -358,7 +359,7 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
   })
   const analysis = ids.length > 1 && (
     <section className="panel fit" style={{ padding: 10 }}>
-      <div className="panel-head" style={{ padding: '0 0 8px' }}><h2>분석 요약 · 기준(★) 대비 Power · BW · Latency</h2>
+      <div className="panel-head" style={{ padding: '0 0 8px' }}><h2>분석 요약 · Δ = 후보 − 기준(★)</h2>
         <span className="muted" style={{ fontSize: 'var(--fs-caption)' }}>★ {itemLbl[0]?.full}</span><span className="grow" />
         <div className="seg sm" role="group" aria-label="KPI 출처">
           <button className={kpiMode === 'evidence' ? 'on' : ''} onClick={() => setKpiMode('evidence')} title="실측/등록 evidence 우선, 없으면 즉석 예측">Evidence 우선</button>
@@ -416,13 +417,13 @@ export function ComparePage({ ctx }: { ctx: Ctx }) {
         <span className="muted" style={{ fontSize: 'var(--fs-body)' }}>비교 대상</span>
         {ids.map((id, i) => (
           <span key={id} className="mono" title={itemLbl[i]?.full} style={{ fontSize: 'var(--fs-caption)', padding: '5px 8px', borderRadius: 6, display: 'inline-flex', gap: 6, alignItems: 'center',
-            background: i === 0 ? 'var(--primary)' : '#fff', color: i === 0 ? '#fff' : 'var(--text)', border: i === 0 ? 0 : '1px solid var(--line)', borderLeft: `4px solid ${color(i)}` }}>
-            {labels[id]}{i === 0 ? ' · 기준' : <>
-              <button className="btn" style={{ padding: '0 5px', minHeight: 0, fontSize: 'var(--fs-caption)' }} onClick={() => makeRef(i)} title="기준으로">★</button>
+            background: i === 0 ? 'var(--primary)' : 'var(--surface)', color: i === 0 ? 'var(--on-primary, #fff)' : 'var(--text)', border: i === 0 ? 0 : '1px solid var(--line)', borderLeft: `4px solid ${color(i)}` }}>
+            {labels[id]}{i === 0 ? ' · 기준' : <> · 후보 {i}
+              <button className="btn" style={{ padding: '0 5px', minHeight: 0, fontSize: 'var(--fs-caption)' }} onClick={() => makeRef(i)} aria-label={`${labels[id]} 기준으로 변경`}>★</button>
               <button className="btn" style={{ padding: '0 5px', minHeight: 0, fontSize: 'var(--fs-caption)' }} onClick={() => remove(i)} aria-label={`${labels[id]} 제거`}>×</button></>}
           </span>
         ))}
-        <button className="btn" onClick={() => ctx.openPicker('compare')} title="과제 · scenario · variant 선택 (여러 과제/scenario 혼합 가능)">+ 항목 추가 (Ctrl K)</button>
+        <button className="btn" onClick={() => ctx.openPicker('compare')} title="과제 · scenario · variant 선택 (여러 과제/scenario 혼합 가능)">+ 비교에 추가</button>
         {ids.length > 1 && <button className="btn" onClick={clearSet} title="비교 세트는 다른 화면에 다녀와도 유지됩니다. 초기화하면 현재 variant 하나로 다시 시작합니다.">비교 초기화</button>}
         <span className="grow" />
         <div className="seg sm" role="group" aria-label="표시">

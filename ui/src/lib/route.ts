@@ -56,7 +56,7 @@ export function useRoute(): [Route, (next: NavTarget, replace?: boolean) => void
       else params[k] = v
     }
     const hash = formatHash({ page, params })
-    if (replace) window.history.replaceState(null, '', hash)
+    if (replace) window.history.replaceState(page === cur.page ? window.history.state : null, '', hash)
     else window.history.pushState(null, '', hash)
     setRoute({ page, params })
   }, [])

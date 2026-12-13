@@ -1,3 +1,4 @@
+import './Review.css'
 import { Fragment, useMemo, useRef, useState } from 'react'
 import { UiCalcBadge } from '../components/ui/UiCalcBadge'
 import type { Ctx } from '../App'
@@ -74,7 +75,7 @@ export function ExplorePage({ ctx }: { ctx: Ctx }) {
         </select>
         <label className="ax-check" title="다른 과제의 run도 목록에 표시 (비교 보기 전용 · 예측 등록 불가)">
           <input type="checkbox" checked={allProjects} onChange={() => setAllProjects((x) => !x)} />다른 과제 포함 (비교)</label>
-        {runsQ.error && <span className="err" style={{ margin: 0 }}>run 목록 조회 실패: {runsQ.error}</span>}
+        {runsQ.error && <span className="err" style={{ margin: 0 }}>run 목록 조회 실패: {runsQ.error} <button className="btn" onClick={runsQ.retry}>다시 시도</button></span>}
         <button className={`btn ${showForm ? 'primary' : ''}`} onClick={() => setShowForm((s) => !s)}>{showForm ? '새 탐색 닫기' : '＋ 새 탐색'}</button>
         <span className="grow" />
         <a className="btn" href={`#/predictions?scenario=${encodeURIComponent(ctx.scenario)}`}>예측 현황 →</a>
@@ -303,6 +304,11 @@ function RunView({ run, ctx }: { run: RunDetail; ctx: Ctx }) {
         <button className="btn primary" disabled={busy || !guard.ready} onClick={promoteAll}>{busy ? '등록 중…' : `${targets.length}개 등록`}</button>
         <button className="btn" disabled={busy} onClick={() => setConfirm(false)}>취소</button></div>
     </section>}
+    <div className="review-context" role="status">
+      <b>{run.errors.length ? run.variants.length ? '일부 실패' : '계산 실패' : '탐색 완료'}</b>
+      <span>계산 {run.variants.length}개 · 실패 {run.errors.length}개</span>
+      {sel && !foreign && <a className="btn" href={experimentHref('whatif', { project_ref: ctx.project, scenario_id: sel.scenario_id, variant_id: sel.variant_id })}>{short(sel.variant_id)} 조건 실험 열기 →<span className="sr-only">선택한 Variant의 기준으로 열리며 조합은 자동 적용되지 않습니다.</span></a>}
+    </div>
     <VariantFailures errors={run.errors} />
     <div className="tb-grid">
       {sel && <VariantDetail key={variantKey(sel)} v={sel} run={run} readOnly={foreign} />}
@@ -337,7 +343,7 @@ function VariantDetail({ v, run, readOnly }: { v: VariantResult; run: RunDetail;
   // list rows are summaries; slices, buffers, DVFS domains, IP modes and option results load per variant
   const fullQ = useAsync(() => (v.detail === false ? archApi.runVariant(run.id, v.scenario_id, v.variant_id) : Promise.resolve(v)),
     [run.id, v.scenario_id, v.variant_id])
-  if (fullQ.error) return <div className="err" style={{ gridColumn: '1 / -1' }}>{short(v.variant_id)} 상세 조회 실패: {fullQ.error}</div>
+  if (fullQ.error) return <div className="err" style={{ gridColumn: '1 / -1' }}>{short(v.variant_id)} 상세 조회 실패: {fullQ.error} <button className="btn" onClick={fullQ.retry}>다시 시도</button></div>
   if (!fullQ.data) return <div style={{ gridColumn: '1 / -1' }}><Busy label="variant 상세 불러오는 중" subject={short(v.variant_id)} skeleton="cards" rows={2} /></div>
   return <VariantDetailBody key={JSON.stringify([run.id, v.scenario_id, v.variant_id, readOnly])} v={fullQ.data} run={run} readOnly={readOnly} battery={battery} iqKeep={refs?.policy.register_baseline === 'iq_keep'} />
 }

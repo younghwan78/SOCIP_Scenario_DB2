@@ -16,6 +16,9 @@ const PAD = 16
 
 interface Props {
   layout: Layout
+  /** A responsive parent may defer re-layout while the user is panning or zooming. */
+  manualView?: { current: boolean }
+  focusLinks?: boolean
   selected: string | null
   related: ReadonlySet<string>
   onSelect: (id: string | null) => void
@@ -85,7 +88,7 @@ export function fitView(layout: Layout, w: number, h: number, mode: 'all' | 'wid
  * SVG pipeline canvas with viewport pan/zoom (Figma-style):
  * wheel / trackpad = scroll, Ctrl(⌘)+wheel or pinch = zoom at cursor, drag = pan, double-click = fit.
  */
-export function GraphView({ layout, selected, related, onSelect, onToggleGroup, showOps, tooltip }: Props) {
+export function GraphView({ layout, manualView, focusLinks, selected, related, onSelect, onToggleGroup, showOps, tooltip }: Props) {
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   // hover follows the pointer (summary); resting ~400 ms on a node (or pressing P) parks it: fixed, scrollable, full detail
   const [pinned, setPinned] = useState<{ id: string; x: number; y: number } | null>(null)
@@ -129,13 +132,15 @@ export function GraphView({ layout, selected, related, onSelect, onToggleGroup, 
     return () => ro.disconnect()
   }, [])
 
-  const touched = useRef(false)
-  const fit = useCallback((mode: 'all' | 'width') => { touched.current = false; update(() => fitView(layout, size.w, size.h, mode)) }, [layout, size, update])
+  const localView = useRef(false)
+  const touched = manualView ?? localView
+  useEffect(() => () => { touched.current = false }, [touched])
+  const fit = useCallback((mode: 'all' | 'width') => { touched.current = false; update(() => fitView(layout, size.w, size.h, mode)) }, [layout, size, update, touched])
   // Re-fit when a new layout arrives (lens / group / variant change), keep the user's view on resize.
   useEffect(() => {
     if (fitted.current !== layout) { fitted.current = layout; fit('width') }
     else if (!touched.current) fit('width') // panel resized before any manual pan/zoom → keep fitted
-  }, [layout, fit])
+  }, [layout, fit, touched])
 
   const zoomAt = useCallback((factor: number, cx?: number, cy?: number) => {
     touched.current = true
@@ -144,7 +149,7 @@ export function GraphView({ layout, selected, related, onSelect, onToggleGroup, 
       const px = cx ?? size.w / 2, py = cy ?? size.h / 2
       return { s, x: v.x + px / v.s - px / s, y: v.y + py / v.s - py / s }
     })
-  }, [size, update])
+  }, [size, update, touched])
 
   // Native (non-passive) wheel listener so preventDefault stops page scroll / browser zoom.
   useEffect(() => {
@@ -165,7 +170,7 @@ export function GraphView({ layout, selected, related, onSelect, onToggleGroup, 
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [zoomAt])
+  }, [zoomAt, touched])
 
   // Bring an externally selected node (timing slice / DMA row) into view.
   useEffect(() => {
@@ -196,7 +201,10 @@ export function GraphView({ layout, selected, related, onSelect, onToggleGroup, 
   }
 
   const dim = selected !== null
-  const edges = useMemo(() => [...layout.edges].sort((a, b) => Number(related.has(a.source) && related.has(a.target)) - Number(related.has(b.source) && related.has(b.target))), [layout.edges, related])
+  const edges = useMemo(() => {
+    if (focusLinks && selected) return layout.edges.filter(e => e.source === selected || e.target === selected)
+    return [...layout.edges].sort((a, b) => Number(related.has(a.source) && related.has(a.target)) - Number(related.has(b.source) && related.has(b.target)))
+  }, [layout.edges, related, focusLinks, selected])
   const vb = `${view.x} ${view.y} ${size.w / view.s} ${size.h / view.s}`
 
   return (

@@ -1,3 +1,5 @@
+import './Selection.css'
+import { useListVisit, useListScroll, useVisitState } from '../lib/listVisit'
 import { useCallback, useMemo, useState, type CSSProperties } from 'react'
 import type { Ctx } from '../App'
 import { ExperimentEntry } from '../components/CandidateReview'
@@ -93,14 +95,20 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
   const byId = useMemo(() => new Map(rows.map((r) => [r.variant_id, r])), [rows])
 
   const listW = useResizable('explorer.list.w', 260, 180, 480)
-  const [facets, setFacets] = useState<Partial<Record<FacetKey, Set<string>>>>({})
-  const [showDerived, setShowDerived] = useState(false)
-  const [picked, setPicked] = useState<Set<string>>(new Set())
-  const [refChoice, setRefChoice] = useState<Record<string, string>>({})
-  const [search, setSearch] = useState('')
+  const visit = useListVisit(JSON.stringify(['explorer', ctx.project, ctx.scenario, ctx.params.type]))
+  const [facets, setFacets] = useVisitState<Partial<Record<FacetKey, Set<string>>>>(visit, 'facets', {})
+  const [showDerived, setShowDerived] = useVisitState(visit, 'showDerived', false)
+  const [picked, setPicked] = useVisitState<Set<string>>(visit, 'picked', new Set())
+  const [refChoice, setRefChoice] = useVisitState<Record<string, string>>(visit, 'refChoice', {})
+  const [search, setSearch] = useVisitState(visit, 'search', '')
+  const scroll = useListScroll(visit, !!variantsQ.data)
+  const scenarioScroll = useListScroll(visit, !!ctx.catalog.length, 'scenario-scroll')
+  const filtering = !!search || Object.values(facets).some((s) => s?.size)
+  const clearFilters = () => { setFacets({}); setSearch('') }
   const medoid = useMemo(() => medoidId(rows), [rows])
-  const reference = (selected && refChoice[selected.scenario_id]) || preferredReference(selected ? canonicalOf(selected) : undefined, rows.map((r) => r.variant_id), medoid)
+  const reference = (selected && byId.has(refChoice[selected.scenario_id]) && refChoice[selected.scenario_id]) || preferredReference(selected ? canonicalOf(selected) : undefined, rows.map((r) => r.variant_id), medoid)
   const refRow = byId.get(reference)
+  const compareIds = [...new Set([reference, ...picked])].filter((id) => byId.has(id))
   const isRef = useCallback((r: VariantRow) => r.variant_id === reference, [reference])
   // closed by default: the one-line summary keeps the table high on the page (G-07)
   const [descOpen, setDescOpen] = usePref('explorer.desc.open', false)
@@ -156,8 +164,8 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
     { key: 'pick', label: '', width: 34, minWidth: 30, render: (r) => <input type="checkbox" aria-label={`${r.variant_id} 선택`} checked={picked.has(r.variant_id)} onChange={() => togglePick(r.variant_id)} onClick={(e) => e.stopPropagation()} /> },
     { key: 'variant', label: 'Variant', width: 290, sticky: true, sort: (r) => r.variant_id, title: (r) => r.variant_id, render: (r) => {
       const isRef = r.variant_id === reference
-      return <span className="mono" style={{ fontWeight: isRef ? 600 : 400 }}>{r.variant_id}
-        {isRef && <span className="badge" style={{ background: 'var(--primary)', color: '#fff', marginLeft: 6 }}>기준</span>}
+      return <span className="mono" style={{ fontWeight: isRef ? 600 : 400 }}><button className="variant-link" aria-label={r.variant_id + ' Pipeline 열기'} onClick={() => ctx.navigate('pipeline', { scenario: r.scenario_id, variant: r.variant_id })}>{r.variant_id}</button>
+        {isRef && <span className="badge" style={{ background: 'var(--primary)', color: 'var(--on-primary, #fff)', marginLeft: 6 }}>기준</span>}
         {r.derived_from_variant && <span className="faint" style={{ marginLeft: 6, fontSize: 'var(--fs-caption)' }}>← {r.derived_from_variant}</span>}</span>
     } },
     // 예측 = which model basis the registered number rests on + whether today's inputs still give it (not a count)
@@ -249,7 +257,7 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
       <div className="explorer">
         <section className="panel scn-list" aria-label="Scenario 목록" style={{ width: listW.size }}>
           <div className="panel-head"><span className="muted" style={{ fontSize: 'var(--fs-caption)', fontWeight: 600 }}>{(CATEGORY_LABEL[type] ?? '전체').toUpperCase()} · scenario ({scenarios.length}) · variant ({scenarios.reduce((n, s) => n + s.variant_count, 0)})</span></div>
-          <div style={{ overflowY: 'auto' }}>
+          <div ref={scenarioScroll} style={{ overflowY: 'auto' }}>
             {scenarios.map((s, i) => { const cat = primaryCategory(s.category); const head = type === 'all' && (i === 0 || primaryCategory(scenarios[i - 1].category) !== cat)
               const inCat = scenarios.filter((x) => primaryCategory(x.category) === cat)
               return <div key={s.scenario_id} className="scn-wrap" style={catStyle(cat)}>
@@ -266,12 +274,13 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
         <Resizer axis="x" label="Scenario 목록 폭" {...listW.bind} onReset={listW.reset} />
         <section className="panel" aria-label="Variant 목록" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {selected && <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 16px', borderBottom: '1px solid var(--line-soft)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <h2 style={{ margin: 0, fontSize: 'var(--fs-title)' }}>{selected.scenario_name}</h2>
-              <span className="mono faint" style={{ fontSize: 'var(--fs-caption)' }}>{selected.scenario_id}</span>
+            <div className="selection-heading">
+              <h2>{selected.scenario_name}</h2>
+              <span className="match-count" role="status">{visible.length} / {rows.length}개 일치</span>
+              {filtering && <button className="btn sm" onClick={clearFilters}>필터 해제</button>}
               <span className="grow" />
-              <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-body)' }}>기준
-                <select value={reference} onChange={(e) => setRefChoice((r) => ({ ...r, [selected.scenario_id]: e.target.value }))}>
+              <label className="reference-choice">기준
+                <select value={reference} aria-label="기준 Variant" onChange={(e) => setRefChoice((r) => ({ ...r, [selected.scenario_id]: e.target.value }))}>
                   {rows.filter((r) => !r.derived_from_variant).map((r) => <option key={r.variant_id} value={r.variant_id}>{r.variant_id}{selected && preferredReference(selected.scenario_id, [r.variant_id], '') === r.variant_id ? ' (기본 기준)' : r.variant_id === medoid ? ' (대표·자동)' : ''}</option>)}
                 </select>
               </label>
@@ -302,22 +311,22 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
                   <span key={k} className={`facet-group fg-${k}`} role="group" aria-label={`${FACET_LABEL[k]} filter`}>
                     <span className="fg-label">{FACET_LABEL[k]}</span>
                     {[...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([v, n]) => (
-                      <button key={v} className={`facet ${facets[k]?.has(v) ? 'on' : ''}`} onClick={() => toggleFacet(k, v)}>{v} <span className="cnt">({n})</span></button>
+                      <button key={v} aria-pressed={!!facets[k]?.has(v)} className={`facet ${facets[k]?.has(v) ? 'on' : ''}`} onClick={() => toggleFacet(k, v)}>{v} <span className="cnt">({n})</span></button>
                     ))}
                   </span>
                 )
               })}
-              <span className="input" style={{ width: 200 }}><Icon name="search" size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="variant·조건 검색" aria-label="variant 검색" /></span>
+              <span className="input variant-filter"><Icon name="search" size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Variant · 조건 검색" aria-label="variant 검색" /></span>
               {idle.length > 0 && <button className="btn sm" onClick={() => setShowIdle((s) => !s)} aria-pressed={showIdle}
                 title={`${showIdle ? '비교 신호 없는 열 다시 숨기기' : '숨긴 열 보기'} — 이 scenario variant 전체에서\n${idleTitle}`}>
                 {showIdle ? `${idle.length}열 숨기기` : `숨김 ${idle.length}열: 빈 ${idle.filter((i) => i.kind === 'empty').length} · 같은 값 ${idle.filter((i) => i.kind === 'constant').length}`}</button>}
             </div>
           </div>}
-          <div className="table-scroll" style={{ flexGrow: 1 }}>
+          <div ref={scroll} className="table-scroll" style={{ flexGrow: 1 }}>
             {variantsQ.error && <ErrorState error={variantsQ.error} retry={variantsQ.retry} style={{ margin: 12 }} />}
-            <DataTable id="explorer.variants" columns={shownColumns} rows={visible} rowKey={(r) => r.variant_id}
+            <DataTable visit={visit} id="explorer.variants" columns={shownColumns} rows={visible} rowKey={(r) => r.variant_id}
               rowClass={(r) => (r.variant_id === reference ? 'sel' : '')} stickyTop={isRef} />
-            {!variantsQ.loading && !visible.length && <div className="empty">조건에 맞는 variant가 없습니다.</div>}
+            {variantsQ.data && !visible.length && <div className="empty">{filtering ? <>조건에 맞는 Variant가 없습니다. <button className="btn" onClick={clearFilters}>필터 해제</button></> : '표시할 Variant가 없습니다.'}</div>}
             {variantsQ.loading && <Busy label="variant 목록 불러오는 중" skeleton="table" rows={5} />}
           </div>
           {measAt && <MeasurePopover measId={measAt.id} at={measAt} project={ctx.project} onClose={() => setMeasAt(null)}
@@ -325,15 +334,15 @@ export function ExplorerPage({ ctx }: { ctx: Ctx }) {
           {verdictAt && board.get(verdictAt.id)?.verdict_detail && <VerdictPopover d={board.get(verdictAt.id)!.verdict_detail!} at={verdictAt} onClose={() => setVerdictAt(null)}
             onTiming={() => { const id = verdictAt.id; setVerdictAt(null); ctx.navigate('timing', { scenario: selected?.scenario_id, variant: id }) }} />}
           <div className="footer-bar">
-            <span style={{ fontSize: 'var(--fs-body)' }}><b>{picked.size}개</b> 선택됨</span>
+            <button className="selection-count" disabled={!picked.size} onClick={() => setPicked(new Set())} aria-label={picked.size + '개 선택 · 모두 해제'}>{picked.size}개 선택{picked.size > 0 && ' ×'}</button>
             {covQ.data && (() => { const base = rows.filter((r) => !r.derived_from_variant); const p = base.filter((r) => (cov(r.variant_id)?.simulation ?? 0) > 0 || cov(r.variant_id)?.current_prediction).length; const m = base.filter((r) => (cov(r.variant_id)?.measurement ?? 0) > 0).length
               return <span style={{ fontSize: 'var(--fs-caption)', whiteSpace: 'nowrap' }} title="파생 제외 기본 variant 기준">예측 <b>{p}</b>/{base.length} · 실측 <b>{m}</b>/{base.length}</span> })()}
-            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{rows.length}개 중 {visible.length}개 표시 · 노란 셀 = 기준(파생은 부모)과 다른 조건 · 헤더 클릭 정렬 · 헤더 경계 drag 폭 조절</span>
+            <span className="selection-help">노란 셀은 기준과 다른 값입니다. 파생 항목은 부모와 비교합니다.</span>
             {derivedCount > 0 && <label className="muted" style={{ fontSize: 'var(--fs-caption)', display: 'flex', gap: 6 }}><input type="checkbox" checked={showDerived} onChange={(e) => setShowDerived(e.target.checked)} />파생 {derivedCount}개 표시</label>}
             <span className="grow" />
-            <button className="btn" disabled={!picked.size} onClick={() => ctx.navigate('pipeline', { scenario: selected?.scenario_id, variant: [...picked][0] })}>Pipeline 열기</button>
-            <button className="btn primary" disabled={!picked.size} onClick={() => ctx.navigate('compare', { scenario: selected?.scenario_id, variants: [reference, ...[...picked].filter((p) => p !== reference)].join(',') })}>
-              기준 + 선택 {picked.size}개 비교</button>
+            <button className="btn" disabled={!picked.size || !byId.has([...picked][0])} onClick={() => ctx.navigate('pipeline', { scenario: selected?.scenario_id, variant: [...picked][0] })}>Pipeline 열기</button>
+            <button className="btn primary" disabled={compareIds.length < 2} onClick={() => ctx.navigate('compare', { scenario: selected?.scenario_id, variants: compareIds.join(',') })}>
+              {compareIds.length < 2 ? '기준과 비교' : '기준 포함 ' + compareIds.length + '개 비교'}</button>
           </div>
         </section>
       </div>} />

@@ -1,3 +1,4 @@
+import './Review.css'
 import { useState } from 'react'
 import type { Ctx } from '../App'
 import { listExperimentContexts } from '../lib/experimentContext'
@@ -22,6 +23,10 @@ export const LEGACY_TOOLS: { page: string; label: string; react: string | null; 
   { page: 'Variant_Compare', label: 'Variant Compare', react: '#/compare', note: 'React로 대체 완료' },
 ]
 
+// Only presentation preferences. Saved views, identity, project and CPU runs must survive.
+export const isLayoutKey = (key: string) =>
+  /^sdb\.(?:sidebar\.(?:open|w)|tb\.card\..+\.(?:wide|h|folded)|table\..+\.(?:w|sort|hidden)|explorer\.(?:list\.w|desc\.open|idleCols)|matrix\.(?:grouped|pred)|pipeline\.(?:split|mode|sw|timing\.(?:color|view))|[\w-]+\.(?:top|bottom)\.(?:open|h|tab))$/.test(key)
+
 export function SettingsPage({ ctx }: { ctx?: Ctx }) {
   const activeKey = useCredentialKeyId()
   const who = useWhoAmI()
@@ -35,9 +40,11 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
     params.set('project', ctx.project); params.set('scenario', ctx.scenario); params.set('variant', ctx.variant)
     return `${page}?${params}`
   }
+  const [confirmReset, setConfirmReset] = useState(false)
   const clearPrefs = () => {
+    setConfirmReset(false)
     let n = 0
-    try { Object.keys(localStorage).filter((k) => k.startsWith('sdb.')).forEach((k) => { localStorage.removeItem(k); n++ }) } catch { /* storage blocked */ }
+    try { Object.keys(localStorage).filter(isLayoutKey).forEach((k) => { localStorage.removeItem(k); n++ }) } catch { /* storage blocked */ }
     setCleared(n)
   }
   return (
@@ -47,6 +54,16 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
           <div className="workflow-note"><b>{ctx?.project || '과제 미선택'}</b><span>{ctx?.scenario || 'Scenario 미선택'} / {ctx?.variant || 'Variant 미선택'}</span>
             <span>브라우저 실험 초안 {listExperimentContexts().filter((item) => !ctx || item.scope.project_ref === ctx.project).length}개 범위 · API 키 / 기록자 ID별로 분리 · 이 탭의 sessionStorage에만 보관</span></div>
           <p className="faint">서버에 저장한 실험·검토 이력과 브라우저 초안은 별도입니다. API 키나 기록자 ID를 바꾸면 그 이름의 초안만 표시합니다.</p>
+        </Card>
+        <Card id="set-prefs" title="화면 설정">
+          <p className="faint" style={{ fontSize: 'var(--fs-body)', marginTop: 0 }}>카드 폭, 표 정렬·열 폭, sidebar 상태는 이 브라우저에만 저장됩니다.</p>
+          <p className="faint">이 브라우저의 공통 배치만 초기화합니다. 과제 선택, 최근·고정 작업, CPU 실행 기록과 기록자 ID는 유지됩니다.</p>
+          {confirmReset ? <div className="review-context">
+            <b>표·카드·패널 배치를 기본값으로 되돌릴까요?</b>
+            <button className="btn" onClick={() => setConfirmReset(false)}>취소</button>
+            <button className="btn primary" onClick={clearPrefs}>배치 초기화</button>
+          </div> : <button className="btn" onClick={() => setConfirmReset(true)}>화면 설정 초기화</button>}
+          {cleared !== null && <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginLeft: 8 }}>{cleared}개 항목 초기화 · 새로고침하면 적용</span>}
         </Card>
         <Card id="set-legacy" title="기존 도구 (Streamlit)" note="React 대체 전까지 유지 · 대체되면 은퇴" defaultWide>
           <table className="tb-mini-table" style={{ width: '100%' }}>
@@ -59,7 +76,7 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
           </table>
           <div className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: 6 }}>Streamlit 주소: <span className="mono">{STREAMLIT}</span> (빌드 시 <span className="mono">VITE_STREAMLIT_BASE</span>로 변경)</div>
         </Card>
-        <Card id="set-recorder" title="기록자 ID" note="사내 SSO 연동 전 임시">
+        <Card id="set-recorder" title="기록자 ID" note="작성 이력에 표시하는 이름 · 접근 권한과 무관">
           <RecorderForm />
           <p className="faint">서버가 기록하는 이름: {who.error ? '확인 실패' : <WhoAmIText who={who.data} />}</p>
         </Card>
@@ -76,11 +93,7 @@ export function SettingsPage({ ctx }: { ctx?: Ctx }) {
             <div><button className="btn primary" disabled={!keyId.trim() || !secret}>현재 창에 연결</button> <button className="btn" type="button" onClick={() => { setApiCredential(null); setSecret(''); setKeyId('') }}>연결 해제</button></div>
           </form>
         </Card>
-        <Card id="set-prefs" title="화면 설정">
-          <p className="faint" style={{ fontSize: 'var(--fs-body)', marginTop: 0 }}>카드 폭, 표 정렬·열 폭, sidebar 상태는 이 브라우저에만 저장됩니다.</p>
-          <button className="btn" onClick={clearPrefs}>화면 설정 초기화</button>
-          {cleared !== null && <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginLeft: 8 }}>{cleared}개 항목 초기화 · 새로고침하면 적용</span>}
-        </Card>
+
       </div>
     </div>
   )
