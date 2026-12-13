@@ -40,7 +40,7 @@ def test_sources_skip_missing_values_and_cite_only_real_changes():
     moved["ips"][0] = {**moved["ips"][0], "set_clock_mhz": 133.2, "power_mw": 15.0}
     data = detail_sources(review_detail(moved), "c", "src", "fps 30", base)
     assert "c.stage.rt.fill_pct" not in data                     # None is not a number
-    assert data["c.ip.msnr.set_clock_mhz"]["label"] == "msnr 설정 clock · fps 30"
+    assert data["c.ip.msnr.set_clock_mhz"]["label"] == "msnr [rt] 설정 clock · fps 30"
     assert "c.delta.ip.msnr.set_clock_mhz" not in data           # 0.2 MHz: below the 0.5 MHz step
     assert data["c.delta.ip.msnr.power_mw"]["value"] == 3.0
     assert data["c.delta.stage.output.slack_ms"]["value"] == 0.0

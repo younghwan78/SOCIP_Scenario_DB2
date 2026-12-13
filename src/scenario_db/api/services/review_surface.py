@@ -112,7 +112,8 @@ def detail_sources(detail: dict, prefix: str, source: str, tag: str, base: dict 
                 continue
             note = IP_NOTES["hw_ms_otf"].format(group=ip["otf_group"]) if field == "hw_ms" and ip.get("otf_group") \
                 else IP_NOTES.get(field)
-            put(f"ip.{_key(node)}.{field}", f"{node} {word} · {tag}", ip.get(field), unit, note)
+            where = f" [{ip['stage']}]" if ip.get("stage") else ""   # the stage the IP belongs to
+            put(f"ip.{_key(node)}.{field}", f"{node}{where} {word} · {tag}", ip.get(field), unit, note)
     for n, event in enumerate(detail.get("timeline") or []):
         start, end = event.get("start_ms"), event.get("end_ms")
         if numeric(start) and numeric(end) and 0 <= start <= end:
