@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { getJson, postJson } from '../lib/api'
+import { ApiError, getJson, postJson } from '../lib/api'
 import { useActorIdentity } from '../lib/auth'
 import { useAsync } from '../lib/route'
 import type { WhatIfScope, WhatIfSettings, WhatIfTargets } from '../lib/scenarioWhatIf'
@@ -8,7 +8,7 @@ import styles from './WhatIfConversation.css?inline'
 
 type Summary = { id: string; title: string; revision: number; updated: string }
 type Turn = {
-  id: string; seq: number; question: string; created: string; state: 'queued' | 'running' | 'done' | 'cancelled'
+  id: string; seq: number; question: string; created: string; state: 'queued' | 'running' | 'done' | 'cancelled' | 'failed'
   basis: { model: WhatIfScope & WhatIfSettings; baseline_hash: string; analysis_hash: string; plans?: Record<string, unknown>; limitations: string[] }
   answer?: { text: string; surface: Surface; suggestions: string[] } | null
 }
@@ -16,6 +16,8 @@ type Thread = Pick<Summary, 'id' | 'revision' | 'title'> & { turns: Turn[] }
 type Props = { scope: WhatIfScope; model: WhatIfSettings; targets?: WhatIfTargets; refresh: () => void }
 const pending = (t?: Turn) => t?.state === 'queued' || t?.state === 'running'
 const errorText = (e: unknown) => e instanceof Error ? e.message : '대화 요청에 실패했습니다.'
+// A 4xx other than timeout / rate limit will not heal by itself (deleted thread, lost access); anything else may be a blip.
+const transient = (e: unknown) => !(e instanceof ApiError && e.status !== undefined && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429)
 // Intranet Vite deployments may not have crypto.randomUUID.
 function uuid() {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
@@ -53,7 +55,8 @@ function SavedTurn({ turn }: { turn: Turn }) {
       <p className="rv-text">{answer.text}</p>
       <ReviewSurface surface={answer.surface} />
     </> : <p role="status">{turn.state === 'queued' ? '세션 연결 대기 중 · 화면을 닫아도 요청이 유지됩니다.' :
-        turn.state === 'running' ? '세션에서 검토 중…' : '요청이 취소되었습니다.'}</p>}
+        turn.state === 'running' ? '세션에서 검토 중…' : turn.state === 'failed' ?
+        '세션이 여러 번 답하지 못해 요청을 종료했습니다. 질문을 나누거나 조건을 구체적으로 적어 다시 보내세요.' : '요청이 취소되었습니다.'}</p>}
     <details><summary>검토 당시 기준 · {basis.model.scenario_id}</summary>
       <p>과제 {basis.model.project_ref} · {basis.model.variant_id}</p>
       <small>기준 {basis.baseline_hash} · 모델 {basis.analysis_hash}</small>
@@ -65,12 +68,14 @@ function SavedTurn({ turn }: { turn: Turn }) {
 
 export default function WhatIfConversation({ scope, model, targets, refresh }: Props) {
   const path = '/conversations/' + encodeURIComponent(scope.project_ref)
-  const tabKey = JSON.stringify(['reviewThread', useActorIdentity(), scope.project_ref])
+  const actor = useActorIdentity()
+  const tabKey = JSON.stringify(['reviewThread', actor, scope.project_ref])
   const [selected, setSelected] = useState<string | null>(() => {
     try { return sessionStorage.getItem(tabKey) } catch { return null }
   })
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
+  const [pollError, setPollError] = useState('')
   const [busy, setBusy] = useState(false)
   const [filter, setFilter] = useState('')
   const [thread, setThread] = useState<Thread>()
@@ -97,13 +102,19 @@ export default function WhatIfConversation({ scope, model, targets, refresh }: P
     if (!id) return
     const ctrl = new AbortController()
     let timer: ReturnType<typeof setTimeout>
+    let delay = 3000
     async function load() {
       try {
         const result = await getJson<Thread>(path + '/' + id, {}, false, ctrl.signal)
         if (ctrl.signal.aborted) return
-        setThread(result)
-        if (pending(result.turns[result.turns.length - 1])) timer = setTimeout(load, 3000)
-      } catch (e) { if (!ctrl.signal.aborted) setError(errorText(e)) }
+        setThread(result); setPollError(''); delay = 3000
+        if (pending(result.turns[result.turns.length - 1])) timer = setTimeout(load, delay)
+      } catch (e) {
+        if (ctrl.signal.aborted) return
+        setPollError(errorText(e))
+        // An API restart or network blip must not freeze a pending answer: keep polling, slower each time.
+        if (transient(e)) { delay = Math.min(delay * 2, 30000); timer = setTimeout(load, delay) }
+      }
     }
     void load()
     return () => { ctrl.abort(); clearTimeout(timer) }
@@ -116,9 +127,9 @@ export default function WhatIfConversation({ scope, model, targets, refresh }: P
       if (next) sessionStorage.setItem(tabKey, next)
       else sessionStorage.removeItem(tabKey)
     } catch { /* The server still holds the transcript. */ }
-    setSelected(next); setError(''); setEdit(null); setApproved('')
+    setSelected(next); setError(''); setPollError(''); setEdit(null); setApproved('')
   }
-  function reload() { setError(''); setTick(v => v + 1) }
+  function reload() { setError(''); setPollError(''); setTick(v => v + 1) }
   async function send() {
     const q = draft.trim()
     if (!ready || !q || !targets) return
@@ -176,7 +187,7 @@ export default function WhatIfConversation({ scope, model, targets, refresh }: P
           <p>선택한 기준과 함께 사내 검토 세션에 전달합니다.<br />답변과 근거는 이 과제의 내 대화에 저장됩니다.</p></div>}
         {turns.map(t => <SavedTurn key={t.id} turn={t} />)}
       </div>
-      {(error || list.error) && <div className="rv-alert" role="alert">{error || list.error}
+      {(error || pollError || list.error) && <div className="rv-alert" role="alert">{error || pollError || list.error}
         <button className="btn" onClick={() => { reload(); refresh() }}>기준과 대화 새로고침</button></div>}
       {blocked && <div className="rv-alert">이전 답변과 기준이 다릅니다. 저장된 결과는 그대로 유지됩니다.
         <button className="btn" onClick={() => setApproved(token)}>현재 기준으로 이어 묻기</button></div>}
@@ -188,7 +199,8 @@ export default function WhatIfConversation({ scope, model, targets, refresh }: P
           value={draft} placeholder="이전 조건을 이어서 질문하세요 · Shift + Enter 줄바꿈" onChange={e => setDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); void send() } }} />
           <button className="btn primary" disabled={!ready || !draft.trim()}>{busy ? '처리 중…' : '보내기 ↑'}</button></div>
-        <small>사내 승인 범위의 자료만 입력하세요. AI 해석은 연결된 근거와 함께 확인하세요.</small>
+        <small>사내 승인 범위의 자료만 입력하세요. AI 해석은 연결된 근거와 함께 확인하세요.
+          {actor.startsWith('user:') && <> 대화는 기록자 ID({actor.slice(5)}) 기준으로 모입니다. 같은 ID를 입력하면 누구나 볼 수 있으니 민감한 내용은 적지 마세요.</>}</small>
       </form>
     </div>
   </section>

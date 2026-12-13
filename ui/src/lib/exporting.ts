@@ -26,8 +26,15 @@ export function tableRows(table: HTMLTableElement): string[][] {
   return out
 }
 
-const csvCell = (s: string) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
-const tsvCell = (s: string) => s.replace(/[\t\r\n]+/g, ' ')
+// A cell that starts with = + - @ (or a tab / CR) runs as a formula when a spreadsheet opens the file or takes the
+// paste, and cell text includes user-written titles and comments. Plain numbers (-1.5, +3%, 1,200) stay numbers.
+const NUMBER = /^[+-]?(\d[\d,]*)?(\.\d+)?([eE][+-]?\d+)?%?$/
+export const spreadsheetSafe = (s: string) => (/^[=+\-@\t\r]/.test(s) && !NUMBER.test(s) ? `'${s}` : s)
+export const csvCell = (raw: string) => {
+  const s = spreadsheetSafe(raw)
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+export const tsvCell = (s: string) => spreadsheetSafe(s.replace(/[\t\r\n]+/g, ' '))
 export function delimited(rows: string[][], kind: 'csv' | 'tsv'): string {
   return rows.map((r) => r.map(kind === 'csv' ? csvCell : tsvCell).join(kind === 'csv' ? ',' : '\t')).join(kind === 'csv' ? '\r\n' : '\n')
 }

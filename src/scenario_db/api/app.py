@@ -136,7 +136,7 @@ def create_app() -> FastAPI:
     # Internal ops router stays off unless explicitly enabled (VPN-only tool).
     if settings.admin_endpoints_enabled:
         routers.append(admin.router)
-    if settings.review_database_url and settings.review_access:
+    if settings.review_database_url and (settings.review_access or settings.review_operator):
         from scenario_db.api.routers.conversations import router as conversations
 
         routers.append(conversations)

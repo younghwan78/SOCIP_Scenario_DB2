@@ -26,6 +26,15 @@ afterEach(() => {
   localStorage.clear()
 })
 
+it('starts dark when no theme has been chosen, even on a light OS', () => {
+  act(() => root.render(<Example />))
+  expect(document.body.hasAttribute('data-night')).toBe(true)
+  expect(host.firstElementChild?.getAttribute('data-diagram')).toBe('dark')
+  act(() => host.querySelector('button')!.click())
+  const dark = [...document.querySelectorAll<HTMLButtonElement>('[role=dialog] button')].find(b => b.textContent === '다크')
+  expect(dark?.getAttribute('aria-pressed')).toBe('true')
+})
+
 it('uses the saved home palette and keeps the independent diagram and link choices after remount', () => {
   localStorage.setItem('sdb.home.light', 'false')
   const render = () => act(() => root.render(<Example />))

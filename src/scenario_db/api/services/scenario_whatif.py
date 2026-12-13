@@ -149,7 +149,7 @@ def _targets_from(base: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def targets(db: Session, scope: WhatIfScope, settings: WhatIfModelSettings | None = None) -> dict:
+def targets(db: Session, scope: WhatIfScope, settings: WhatIfModelSettings | None = None, *, detail: bool = False) -> dict:
     try:
         base = _baseline(db, scope, settings)
         graph, out = base["graph"], _targets_from(base)
@@ -169,7 +169,8 @@ def targets(db: Session, scope: WhatIfScope, settings: WhatIfModelSettings | Non
             "model_lineage": {**base.get("lineage", {}), "engine_rev": ENGINE_REV,
                               "power_params_ref": base["config"].power_params_ref, "dvfs_table_ref": base["ref"]},
             "jobs": {"supported": True, "max_cases": 256},
-            "soc_ref": out["capability"]["soc_ref"], "asks": ASK_KINDS, "llm": llm_status()}
+            "soc_ref": out["capability"]["soc_ref"], "asks": ASK_KINDS, "llm": llm_status(),
+            **({"review_detail": review_detail(base["case"]["report"])} if detail else {})}
 
 
 def _resolve_relative_clocks(out: dict, available: dict) -> None:
@@ -528,13 +529,50 @@ def _combine_answer(combo: dict) -> dict[str, Any]:
                         f" · 최소 여유 {pick['tight_stage']} {pick['min_slack_ms']:.2f} ms" + (" · IQ 평가 필요" if iq else "")}
 
 
-def _diagnose(base: dict, domains: list[dict]) -> dict[str, Any]:
-    report = base["case"]["report"]
+def stage_rows(report: dict) -> list[dict[str, Any]]:
+    """Stage slack of one Timing Budget case, tightest first (the rows the What-if diagnosis shows)."""
     slack = _stage_slack(report)
     stages = {st["id"]: st for st in report["stages"]}
-    rows = [{"id": sid, "name": stages[sid]["name"], "slack_ms": value, "fill_pct": stages[sid].get("fill_pct"),
+    return [{"id": sid, "name": stages[sid]["name"], "slack_ms": value, "fill_pct": stages[sid].get("fill_pct"),
              "hw_ms": stages[sid].get("hw_ms"), "sw_ms": stages[sid].get("sw_ms"), "budget_ms": stages[sid].get("budget_ms")}
             for sid, value in sorted(slack.items(), key=lambda kv: kv[1]) if sid in stages]
+
+
+_REVIEW_IP_FIELDS = ("node", "stage", "dvfs_group", "dvfs_level", "set_clock_mhz", "required_clock_mhz", "hw_ms",
+                     "standalone_hw_ms", "otf_group", "power_mw")
+
+
+def review_detail(report: dict) -> dict[str, Any]:
+    """What a review session may cite from one case besides the scalar metrics.
+
+    Stage slack (``stage_rows``), per-IP clock / time / power rows and the first timeline frame, read from the
+    same report rows the What-if screen uses. A part the report does not provide (or provides in another shape)
+    is left empty, so a changed engine narrows the answer instead of failing the question.
+    """
+    out: dict[str, Any] = {"period_ms": report.get("period_ms"), "verdict": None, "stages": [], "ips": [], "timeline": []}
+    try:
+        out["verdict"] = report["verdict"]["status"]
+    except (KeyError, TypeError):
+        pass
+    try:
+        # throughput decides what slack and fill mean for NRT / Post (see review_surface.STAGE_NOTES)
+        throughput = {st["id"]: st.get("throughput") for st in report["stages"]}
+        out["stages"] = [{**row, "throughput": throughput.get(row["id"])} for row in stage_rows(report)]
+    except (KeyError, TypeError, ValueError, AttributeError):
+        _log.warning("review detail: stage slack unavailable", exc_info=True)
+    out["ips"] = [{k: ip.get(k) for k in _REVIEW_IP_FIELDS} for ip in report.get("ips") or []
+                  if isinstance(ip, dict) and ip.get("node")]
+    events = [e for e in report.get("timeline") or [] if isinstance(e, dict) and isinstance(e.get("frame"), int)]
+    if events:
+        first = min(e["frame"] for e in events)
+        out["timeline"] = sorted(({k: e.get(k) for k in ("node", "type", "stage", "start_ms", "end_ms")}
+                                  for e in events if e["frame"] == first), key=lambda e: (e["start_ms"] or 0, str(e["node"])))[:64]
+    return out
+
+
+def _diagnose(base: dict, domains: list[dict]) -> dict[str, Any]:
+    report = base["case"]["report"]
+    rows = stage_rows(report)
     tight = rows[0] if rows else None
     dom_of = {ip: d for d in domains for ip in d["ips"]}
     top = sorted([ip for ip in report["ips"] if tight and ip["stage"] == tight["id"] and ip.get("hw_ms") is not None],
@@ -748,11 +786,15 @@ def _list_scope(db: Session, project_ref: str, scenario_id: str | None = None):
             raise NotFoundError("What-if scenario not found in selected project")
 
 
-def list_experiments(db: Session, subject: str, project_ref: str, *, scenario_id: str | None = None,
+def _owners(subject: str | tuple[str, ...]) -> tuple[str, ...]:
+    return (subject,) if isinstance(subject, str) else tuple(subject)
+
+
+def list_experiments(db: Session, subject: str | tuple[str, ...], project_ref: str, *, scenario_id: str | None = None,
                      variant_id: str | None = None, limit=30, offset=0):
     _list_scope(db, project_ref, scenario_id)
     query = db.query(WhatIfExperiment).filter(WhatIfExperiment.project_ref == project_ref,
-                or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by == subject))
+                or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by.in_(_owners(subject))))
     if scenario_id:
         query = query.filter(WhatIfExperiment.scenario_ref == scenario_id)
     if variant_id:
@@ -766,9 +808,9 @@ def list_experiments(db: Session, subject: str, project_ref: str, *, scenario_id
             "offset": offset, "has_next": offset + limit < total}
 
 
-def get_experiment(db: Session, experiment_id: str, subject: str):
+def get_experiment(db: Session, experiment_id: str, subject: str | tuple[str, ...]):
     row: Any = db.query(WhatIfExperiment).filter(WhatIfExperiment.id == experiment_id,
-              or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by == subject)).one_or_none()
+              or_(WhatIfExperiment.visibility == "shared", WhatIfExperiment.created_by.in_(_owners(subject)))).one_or_none()
     if row is None:
         raise NotFoundError("What-if experiment not found")
     _list_scope(db, row.project_ref, row.scenario_ref)

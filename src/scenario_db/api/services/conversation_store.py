@@ -1,4 +1,4 @@
-"""Independent PostgreSQL store. Run this module once to provision the review database."""
+"""Independent PostgreSQL store. Run this module to provision (or upgrade) the review database."""
 
 from __future__ import annotations
 
@@ -47,10 +47,13 @@ turns = Table(
     Column("state", Text, nullable=False),
     Column("lease", Text),
     Column("expires", DateTime(timezone=True)),
+    # Session hand-offs so far; a turn that keeps expiring stops at MAX_ATTEMPTS as "failed".
+    Column("attempts", Integer, nullable=False, server_default="0"),
     Column("answer", JSONB),
     UniqueConstraint("thread", "seq"),
 )
 Index("review_queue", turns.c.state, turns.c.created)
+MAX_ATTEMPTS = 3
 
 
 @lru_cache(maxsize=1)
@@ -68,5 +71,14 @@ def review_engine() -> Engine:
     return create_engine(url, pool_pre_ping=True, pool_size=4, max_overflow=2)
 
 
+def provision(engine: Engine) -> None:
+    """Create missing tables and add columns introduced after a database was first provisioned."""
+    schema.create_all(engine)
+    with engine.begin() as conn:
+        conn.exec_driver_sql(
+            "ALTER TABLE review_turns ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0"
+        )
+
+
 if __name__ == "__main__":
-    schema.create_all(review_engine())
+    provision(review_engine())

@@ -17,6 +17,8 @@
 - `investigations/`: read-only 조사와 후보 분석
 - `validation/`: 과거 benchmark와 검증 증적
 - `release_checklists/`: staging, merge, rollback 승인 양식
+- `operations/`: 사내 운영 절차와 그대로 복사해 쓰는 스크립트
+  - [What-if 검토 대화 사내 운영 키트](operations/review-operator/README.md): 기록자 ID + 운영자 Claude Code 세션
 
 ## Current internal design notes
 

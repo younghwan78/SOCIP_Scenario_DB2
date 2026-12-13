@@ -16,15 +16,26 @@ from sqlalchemy.orm import Session
 from scenario_db.api.auth import ApiPrincipal, PROTECTED_ROLES, require_roles
 from scenario_db.api.deps import get_db
 from scenario_db.api.resource_limits import enforce_request_size
-from scenario_db.api.routers.scenario_whatif import ask, configured_targets
+from scenario_db.api.routers.scenario_whatif import ask, targets_for
 from scenario_db.api.schemas.scenario_whatif import (
     WhatIfAskRequest,
     WhatIfChange,
     WhatIfModelSettings,
 )
-from scenario_db.api.services.conversation_store import review_engine, threads, turns
-from scenario_db.api.services.review_surface import View, evidence_sources, metrics, surface
+from scenario_db.api.services.conversation_store import MAX_ATTEMPTS, review_engine, threads, turns
+from scenario_db.api.services.review_surface import (
+    View,
+    detail_sources,
+    evidence_sources,
+    group_of,
+    groups,
+    metrics,
+    surface,
+)
+from scenario_db.api.services.scenario_whatif import review_detail
 from scenario_db.config import get_settings
+
+BASE_SOURCE = "Timing Budget · 기준"
 
 
 def private_response(response: Response):
@@ -38,21 +49,43 @@ router = APIRouter(
 )
 T, M = threads.c, turns.c
 active = ("queued", "running")
+# Worker path subject of the operator session; recorder IDs start with a letter or digit, so no user has it.
+OPERATOR = "_operator"
 
 
 def user(project: str, principal: ApiPrincipal = Depends(require_roles(*PROTECTED_ROLES))) -> str:
     settings = get_settings()
-    if (
-        principal.source not in ("key", "sso")
-        or principal.subject not in settings.api_principals
-        or principal.subject not in settings.review_access.get(project, {})
+    if principal.source in ("key", "sso"):
+        if principal.subject in settings.api_principals and (
+            principal.subject in settings.review_access.get(project, {})
+            or project in settings.review_operator
+        ):
+            return principal.subject
+    elif settings.review_declared_ids and (
+        project in settings.review_access or project in settings.review_operator
     ):
-        raise HTTPException(403, "개인 인증과 과제 검토 권한이 필요합니다.")
-    return principal.subject
+        if principal.source == "declared":
+            return principal.subject
+        raise HTTPException(403, "상단의 기록자 ID를 입력하면 검토 대화를 사용할 수 있습니다.")
+    raise HTTPException(403, "개인 인증과 과제 검토 권한이 필요합니다.")
 
 
-def worker(project: str, subject: str, token: str = Header(alias="X-Review-Session")) -> str:
+def secret_matches(token: str, secret) -> bool:
+    return bool(
+        secret
+        and len(secret.get_secret_value()) >= 24
+        and secrets.compare_digest(token.encode(), secret.get_secret_value().encode())
+    )
+
+
+def worker(project: str, subject: str, token: str = Header(alias="X-Review-Session")) -> str | None:
+    """Per-user session -> that owner; operator session -> None (every owner of the project).
+    The operator session is configured explicitly per project and works with authentication disabled."""
     settings = get_settings()
+    if subject == OPERATOR:
+        if secret_matches(token, settings.review_operator.get(project)):
+            return None
+        raise HTTPException(403, "Session unavailable")
     secret = settings.review_access.get(project, {}).get(subject)
     member = settings.api_principals.get(subject)
     if (
@@ -85,7 +118,26 @@ class Manage(BaseModel):
 
 
 def owned(project, owner):
+    """owner None = the operator session: every conversation of the project. Each claim still carries
+    only its own thread's history, so one user's turns never reach another user's answer."""
+    if owner is None:
+        return T.project == project
     return and_(T.project == project, T.owner == owner)
+
+
+def give_up(conn, project, owner):
+    """End turns whose last session hand-off expired MAX_ATTEMPTS times, so a question that keeps
+    failing the session neither loops forever nor blocks the thread."""
+    conn.execute(
+        update(turns)
+        .where(
+            M.thread.in_(select(T.id).where(owned(project, owner))),
+            M.state == "running",
+            M.expires <= func.now(),
+            M.attempts >= MAX_ATTEMPTS,
+        )
+        .values(state="failed", lease=None, expires=None)
+    )
 
 
 def lookup(conn, project, owner, thread_id, lock=False):
@@ -112,7 +164,8 @@ def listing(project: str, owner: str = Depends(user)):
 
 @router.get("/{thread_id}")
 def history(project: str, thread_id: UUID, owner: str = Depends(user)):
-    with review_engine().connect() as conn:
+    with review_engine().begin() as conn:
+        give_up(conn, project, owner)
         thread = lookup(conn, project, owner, thread_id)
         rows = (
             conn.execute(
@@ -137,13 +190,14 @@ def send(
     model = request.model
     if model.project_ref != project:
         raise HTTPException(422, "다른 과제의 기준을 사용할 수 없습니다.")
-    target = configured_targets(model, db)
+    target = targets_for(model, db, detail=True)
     if (target["baseline_hash"], target["analysis_hash"]) != (
         request.baseline_hash,
         request.analysis_hash,
     ):
         raise HTTPException(409, "검토 기준이 변경되었습니다. 기준을 새로 불러오세요.")
-    sources = metrics(target["baseline"]["metrics"], "base", "Timing Budget · 기준")
+    sources = metrics(target["baseline"]["metrics"], "base", BASE_SOURCE)
+    sources.update(detail_sources(target.get("review_detail") or {}, "base", BASE_SOURCE, "기준"))
     fps = target.get("fps")
     if fps and any(n["id"] == "lme" for n in target.get("nodes", [])):
         for count in (1, 2, 4):
@@ -167,6 +221,7 @@ def send(
     uid, mid = str(thread_id), str(request.id)
     conflict = HTTPException(409, "다른 질문이 먼저 등록됐습니다. 대화를 갱신하세요.")
     with review_engine().begin() as conn:
+        give_up(conn, project, owner)
         if request.revision == 0:
             conn.execute(
                 pg_insert(threads)
@@ -266,8 +321,9 @@ def leased(conn, project, owner, request: Lease):
 
 
 @router.post("/worker/{subject}/claim")
-def claim(project: str, owner: str = Depends(worker)):
+def claim(project: str, owner: str | None = Depends(worker)):
     with review_engine().begin() as conn:
+        give_up(conn, project, owner)
         row = conn.execute(
             select(turns)
             .join(threads)
@@ -285,7 +341,12 @@ def claim(project: str, owner: str = Depends(worker)):
         conn.execute(
             update(turns)
             .where(M.id == row.id)
-            .values(state="running", lease=token, expires=func.now() + timedelta(minutes=15))
+            .values(
+                state="running",
+                lease=token,
+                expires=func.now() + timedelta(minutes=15),
+                attempts=M.attempts + 1,
+            )
         )
         previous = conn.execute(
             select(M.seq, M.question, M.answer, M.basis)
@@ -300,6 +361,8 @@ def claim(project: str, owner: str = Depends(worker)):
             "question": row.question,
             "basis": row.basis,
             "seq": row.seq,
+            # read_review(prefix=...) reads one group, e.g. "base.stage" (stage slack) or "base.ip" (IP clocks)
+            "sources": groups(row.sources),
             "history": [
                 {
                     "seq": p.seq,
@@ -315,10 +378,11 @@ def claim(project: str, owner: str = Depends(worker)):
 class Read(Lease):
     seq: int | None = Field(default=None, ge=1)
     offset: int = Field(default=0, ge=0)
+    prefix: str | None = Field(default=None, max_length=160)
 
 
 @router.post("/worker/{subject}/read")
-def read(project: str, request: Read, owner: str = Depends(worker)):
+def read(project: str, request: Read, owner: str | None = Depends(worker)):
     with review_engine().begin() as conn:
         current = leased(conn, project, owner, request)
         row = current
@@ -333,21 +397,37 @@ def read(project: str, request: Read, owner: str = Depends(worker)):
             ).first()
             if not row:
                 raise HTTPException(404, "Unknown turn")
-        keys = list(row.sources)
+        prefix = (request.prefix or "").split(":", 1)[-1]
+        # a group name ("base", "base.ip") reads just that group; any other prefix reads keys under it
+        keys = [k for k in row.sources if group_of(k) == prefix] or [
+            k for k in row.sources if k == prefix or k.startswith(prefix + ".")
+        ] if prefix else list(row.sources)
         end = request.offset + 40
         return {
             "seq": row.seq,
             "basis": row.basis,
             "question": row.question,
             "answer": row.answer,
+            "groups": groups(row.sources),
             "sources": {f"{row.seq}:{k}": row.sources[k] for k in keys[request.offset : end]},
             "next_offset": end if end < len(keys) else None,
         }
 
 
+def condition_tag(changes: list[WhatIfChange]) -> str:
+    """Short label of a condition for table rows, e.g. "fps 30" or "node_clock_mhz msnr 400"."""
+    parts = []
+    for change in changes:
+        c = change.model_dump(exclude_none=True)
+        value = next((c[k] for k in ("value", "level", "option", "width") if k in c), "")
+        who = c.get("node_id") or c.get("domain") or c.get("stream_id") or ""
+        parts.append(" ".join(f"{x:g}" if isinstance(x, float) else str(x) for x in (c["target"], who, value) if x != ""))
+    return ", ".join(parts)[:60]
+
+
 @router.post("/worker/{subject}/calculate")
 def calculate(
-    project: str, request: Calculation, owner: str = Depends(worker), db: Session = Depends(get_db)
+    project: str, request: Calculation, owner: str | None = Depends(worker), db: Session = Depends(get_db)
 ):
     with review_engine().begin() as conn:
         current = leased(conn, project, owner, request)
@@ -368,7 +448,14 @@ def calculate(
     out = ask(query, db)
     result = out["result"]
     code = result["condition_hash"]
-    extra = metrics(result["candidate"]["metrics"], code, "Timing Budget · 변경 " + code[:12])
+    label = "Timing Budget · 변경 " + code[:12]
+    base = review_detail(result["baseline"]["report"])
+    extra = metrics(result["candidate"]["metrics"], code, label)
+    extra.update(
+        detail_sources(
+            review_detail(result["candidate"]["report"]), code, label, condition_tag(request.changes), base
+        )
+    )
     with review_engine().begin() as conn:
         row = leased(conn, project, owner, request)
         plans = row.basis.get("plans", {})
@@ -377,16 +464,23 @@ def calculate(
         plans[code] = [
             change.model_dump(mode="json", exclude_none=True) for change in request.changes
         ]
+        if not any(group_of(k) == "base.stage" for k in row.sources):
+            # questions sent before stage detail existed: the baseline of this calculation fills it in
+            extra.update(detail_sources(base, "base", BASE_SOURCE, "기준"))
         conn.execute(
             update(turns)
             .where(M.id == row.id)
             .values(sources={**row.sources, **extra}, basis={**row.basis, "plans": plans})
         )
-    return {"answer": out["answer"], "sources": {f"{row.seq}:{k}": v for k, v in extra.items()}}
+    # Metrics, stage slack and the deltas inline; per-IP rows and the timeline through read_review(prefix=...).
+    inline = {
+        f"{row.seq}:{k}": v for k, v in extra.items() if group_of(k) not in (f"{code}.ip", f"{code}.tl")
+    }
+    return {"answer": out["answer"], "sources": inline, "groups": groups(extra)}
 
 
 @router.post("/worker/{subject}/submit")
-def submit(project: str, request: Answer, owner: str = Depends(worker)):
+def submit(project: str, request: Answer, owner: str | None = Depends(worker)):
     enforce_request_size(request, 65536)
     if not request.text.strip() or any(len(q) > 300 or not q.strip() for q in request.suggestions):
         raise HTTPException(422, "Invalid review text")

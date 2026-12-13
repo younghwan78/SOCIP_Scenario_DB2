@@ -301,7 +301,7 @@ function WhatIfBody({ scope, entry, chat, setChat }: {
       }} />}
       {resp?.result && request && <Card id="wi-save" title="실험 기록 저장" note="작성자와 계산 근거를 함께 기록합니다." defaultWide>
         <div className="collab-form">{([{ key: 'title', label: '실험 제목', max: 200 }, { key: 'purpose', label: '검토 목적', max: 4000 }, { key: 'description', label: '실험 상세 설명', max: 12000 }, { key: 'assumptions', label: '실험 가정 · 제약', max: 6000 }, { key: 'conclusion', label: '실험 결론', max: 6000 }] as const).map(({ key, label, max }) => <label key={key}>{label}<textarea className="input" aria-label={label} rows={key === 'description' ? 3 : 1} maxLength={max} value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} /></label>)}
-          <label>공개 범위<select aria-label="실험 공개 범위" value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as 'private' | 'shared' })}><option value="private">개인 · 기록자 본인</option><option value="shared">공유 · 모든 사용자 열람</option></select></label>
+          <label>공개 범위<select aria-label="실험 공개 범위" value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as 'private' | 'shared' })}><option value="private">{credential.startsWith('key:') ? '개인 · 내 키 ID만 열람' : '개인 · 내 목록에만 표시 (인증 없음 · 보호 아님)'}</option><option value="shared">공유 · 모든 사용자 열람</option></select></label>
           <RecorderLine />
           <p className="faint">개인 실험은 기록자 ID(API 키를 연결하면 Key ID) 기준으로 구분됩니다. SSO 연동 전에는 본인 확인을 하지 않습니다.</p>
           <div><button className="btn primary" disabled={busy || !draft.title.trim()} onClick={save}>실험 저장</button></div>
